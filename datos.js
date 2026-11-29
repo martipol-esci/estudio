@@ -1,6 +1,6 @@
 /* Datos leídos de AulaESCI. Son una foto del momento indicado en «actualizado»: se regeneran cada vez que Claude vuelve a leer el aula. */
 window.DATOS = {
-  actualizado: '2026-11-27T18:00',
+  actualizado: '2026-11-29T12:00',
 
   /* Nombres y colores de las asignaturas que aparecen en tareas y notas */
   asig: {
@@ -87,7 +87,7 @@ window.DATOS = {
         { n: 'Activity 1: Internship letter', nota: 6.5 },
         { n: 'Activity 2: Communicator analyses', nota: 6.0 },
         { n: 'Activity 3: Andy Coles 1', nota: 8.2 },
-        { n: 'Activity 4: Essay', nota: 4.2, det: 'No consta entrega online. El aula todavía no la incluye en el 6,90' },
+        { n: 'Activity 4: Essay', nota: 4.2, det: 'Descartada en el aula (peso 0 %): no cuenta en el 6,90' },
         { n: 'Final Presentations', nota: 6.0, det: 'AulaESCI la cuenta aparte, no entra en el 6,90' }
       ],
       pend: ['Final Exam (communication block)'] }
