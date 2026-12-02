@@ -1,6 +1,6 @@
 /* Datos leídos de AulaESCI. Son una foto del momento indicado en «actualizado»: se regeneran cada vez que Claude vuelve a leer el aula. */
 window.DATOS = {
-  actualizado: '2026-12-01T12:00',
+  actualizado: '2026-12-02T17:46',
 
   /* Nombres y colores de las asignaturas que aparecen en tareas y notas */
   asig: {
@@ -14,6 +14,8 @@ window.DATOS = {
      El color de importancia lo calcula cal.js a partir de tipo, peso y fecha. */
   /* Tareas, ya ordenadas por prioridad (la primera es la más urgente). estado: 'pendiente' | 'entregada' */
   tareas: [
+    { t: 'Self-assessment', asig: 'business', donde: 'Class Participation', vence: '2026-12-02T11:17', estado: 'pendiente', tipo: 'otro',
+      porque: 'Sin entregar: se abrió y cerró el mismo 2 de diciembre (11:17). AulaESCI sigue mostrando «Agregar entrega», con retraso. No indica qué hay que entregar.' },
     { t: 'Seminar Activity 7', asig: 'business', donde: 'Seminarios (grupo 302)', vence: '2026-11-11T23:30', estado: 'entregada', tipo: 'seminario',
       porque: 'Calificada: 8,8.' },
     { t: 'Problem Set H', asig: 'mates', donde: 'Seminaris', vence: '2026-11-12T08:00', estado: 'entregada', tipo: 'seminario',
