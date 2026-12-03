@@ -82,7 +82,7 @@ let tick=null,cur=null;
 function home(){clearInterval(tick);cur=null;try{speechSynthesis.cancel()}catch(e){}
   const done=LS.get('ex-done',{});
   $('#app').innerHTML=`<main><h1>📝 Modelos de examen</h1>
-  <p class="mut">Cinco modelos por asignatura, hechos con el formato real de cada examen según AulaESCI. Al abrir un modelo empieza una cuenta atrás de 2 horas. Responde en papel; al acabar el tiempo, o si pulsas «Ver soluciones», aparece la solución de cada pregunta.</p>
+  <p class="mut">Varios modelos por asignatura, hechos con el formato real de cada examen según AulaESCI. Al abrir un modelo empieza una cuenta atrás de 2 horas. Responde en papel; al acabar el tiempo, o si pulsas «Ver soluciones», aparece la solución de cada pregunta.</p>
   <div class="grid">${ORDEN.filter(k=>EX[k]).map(k=>{const e=EX[k];return `<section class="subj" style="--c:${e.color}">
     <h2>${e.emoji} ${e.nombre}</h2><div class="when">${e.fecha}</div>
     <ul>${e.formato.map(f=>`<li>${f}</li>`).join('')}</ul>${e.estimado?`<span class="est">${e.estimado}</span>`:''}
