@@ -10,6 +10,7 @@
 .vrow{display:flex;gap:14px;align-items:center}
 .vplay{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px}
 .subj.vid .nm{display:block}
+.vplay.em{background:color-mix(in srgb,var(--c) 16%,#fff);padding-left:0}
 .subj.vid .pg{display:block;border:0;padding:0;margin:2px 0 0}
 #subs{grid-auto-rows:auto}
 @media(min-width:1000px){#subs{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#subs .subj{padding:18px}#subs .subj .nm{font-size:18px}.vrow{gap:10px}.vplay{width:38px;height:38px;font-size:15px}}
@@ -45,7 +46,10 @@
 <script src="datos.js"></script>
 <script src="cal.js"></script>
 <script>
-const VIDEOS={'business.html':['video-business.html','Repaso de Business con voz, temas 1–9'],'francais.html':['video-francais.html','Repaso de francés con voz, para el examen'],'mates.html':['video-mates.html','Repaso de mates con ejemplos resueltos']};
+/* Tarjetas extra debajo de cada asignatura, en este orden: [enlace, título, texto, icono] */
+const EXTRAS={'business.html':[['video-business.html','Vídeo','Repaso de Business con voz, temas 1–9','▶'],['mapa-business.html','Mapa mental','Árbol con las palabras clave, temas 1–9','🌳']],
+  'francais.html':[['video-francais.html','Vídeo','Repaso de francés con voz, para el examen','▶']],
+  'mates.html':[['video-mates.html','Vídeo','Repaso de mates con ejemplos resueltos','▶']]};
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('subs').innerHTML=ASIG.map(a=>{
@@ -54,15 +58,16 @@ document.getElementById('subs').innerHTML=ASIG.map(a=>{
   return `<a class="subj" href="${a.pagina}" style="--c:${a.color}">
     <span class="ico">${a.emoji}</span><span class="nm">${a.nombre}</span>
     <span class="tags">${a.secciones.map(s=>`<span class="tag">${s}</span>`).join('')}</span>
-    <span class="pg">${pg}</span><span class="go">Abrir →</span></a>`+(VIDEOS[a.pagina]?`<a class="subj vid" data-of="${a.pagina}" href="${VIDEOS[a.pagina][0]}" style="--c:${a.color}">
-    <span class="vrow"><span class="vplay">▶</span><span><span class="nm">Vídeo</span><span class="pg">${VIDEOS[a.pagina][1]}</span></span></span><span class="go">Ver →</span></a>`:'')}).join('');
-/* Cada vídeo va justo debajo de su asignatura: fila de asignaturas y, debajo, fila de vídeos */
+    <span class="pg">${pg}</span><span class="go">Abrir →</span></a>`+(EXTRAS[a.pagina]||[]).map(([href,t,txt,ic],k)=>`<a class="subj vid" data-of="${a.pagina}" data-k="${k}" href="${href}" style="--c:${a.color}">
+    <span class="vrow"><span class="vplay${ic!=='▶'?' em':''}">${ic}</span><span><span class="nm">${t}</span><span class="pg">${txt}</span></span></span><span class="go">Ver →</span></a>`).join('')}).join('');
+/* Las tarjetas extra (vídeo, mapa…) van justo debajo de su asignatura, una debajo de otra */
 function colocaVideos(){const g=document.getElementById('subs');
   const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
   const subs=[...g.children].filter(x=>!x.classList.contains('vid'));
-  subs.forEach((s,i)=>{const v=g.querySelector(`.vid[data-of="${s.getAttribute('href')}"]`);
-    if(cols>1){const r=Math.floor(i/cols)*2+1,c=i%cols+1;s.style.gridRow=String(r);s.style.gridColumn=String(c);if(v){v.style.gridRow=String(r+1);v.style.gridColumn=String(c)}}
-    else{s.style.gridRow=s.style.gridColumn='';if(v)v.style.gridRow=v.style.gridColumn=''}})}
+  const maxX=Math.max(0,...Object.values(EXTRAS).map(x=>x.length));
+  subs.forEach((s,i)=>{const ex=[...g.querySelectorAll(`.vid[data-of="${s.getAttribute('href')}"]`)];
+    if(cols>1){const r=Math.floor(i/cols)*(maxX+1)+1,c=i%cols+1;s.style.gridRow=String(r);s.style.gridColumn=String(c);ex.forEach(v=>{v.style.gridRow=String(r+1+(+v.dataset.k));v.style.gridColumn=String(c)})}
+    else{s.style.gridRow=s.style.gridColumn='';ex.forEach(v=>v.style.gridRow=v.style.gridColumn='')}})}
 colocaVideos();addEventListener('resize',colocaVideos);
 try{
   const h=CAL.hoy(),dom=new Date(h);dom.setDate(h.getDate()+(7-(h.getDay()||7)));const fin=CAL.ymd(dom);
