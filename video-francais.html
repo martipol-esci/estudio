@@ -185,7 +185,7 @@ const T=[
   ['Vale el 60 % del trimestre','Vale el sesenta por ciento de la nota del trimestre.'],
   ['Repaso de la profesora: verbos, negación, preposiciones','La profesora mandó un repaso con estos temas: conjugar verbos, la forma negativa y las preposiciones.'],
   ['Posesivos, preguntas, femenino, frecuencia','Los posesivos, hacer preguntas, poner en femenino y la frecuencia.'],
-  ['Familia, gustos, el tiempo y comprensión escrita','La familia, los gustos, el tiempo que hace y una comprensión escrita.']]}
+  ['Familia, gustos, estaciones y tiempo, comprensión escrita','La familia, los gustos, las estaciones y el tiempo que hace, y una comprensión escrita.']]}
 ]},
 {n:'Verbos esenciales',tag:'V',lab:'Verbos',s:[
  {h:'ÊTRE (ser, estar)',p:[
@@ -329,6 +329,12 @@ const T=[
   ['Il y a + du / des + nombre: du soleil · du vent · des nuages','Il y a va con un nombre: {fr:Il y a du soleil. Il y a du vent. Il y a des nuages.}'],
   ['Il pleut. · Le ciel est nuageux.','{fr:Il pleut. Le ciel est nuageux.}'],
   ['Persona: J’ai froid · tiempo: Il fait froid','No lo confundas: la persona tiene frío, {fr:j’ai froid}; el tiempo hace frío, {fr:il fait froid.}']]},
+ {h:'Las estaciones',p:[
+  ['le printemps · l’été · l’automne · l’hiver','Las cuatro estaciones: {fr:le printemps, l’été, l’automne, l’hiver.} Son todas masculinas.'],
+  ['au printemps (con «au»)','Para decir en primavera se usa au: {fr:au printemps.}'],
+  ['en été · en automne · en hiver (con «en»)','Las otras tres van con en, porque empiezan por vocal: {fr:en été, en automne, en hiver.}'],
+  ['En hiver, il fait froid. · En été, il fait chaud.','Se combinan con el tiempo: {fr:En hiver, il fait froid. En été, il fait chaud.}'],
+  ['Au printemps, il y a du soleil. · En automne, il pleut.','{fr:Au printemps, il y a du soleil. En automne, il pleut.}']]},
  {h:'Negación del tiempo',p:[
   ['Il ne fait pas froid.','{fr:Il ne fait pas froid.}'],
   ['Il n’y a pas de vent. (du → de)','{fr:Il n’y a pas de vent.} Fíjate: du pasa a de.']]}
@@ -368,9 +374,10 @@ Object.assign(FIGS,{
  fr_prep:()=>tbl(['Preposición','Con…','Ejemplo'],[['à','ciudad','à Paris'],['en','país femenino','en France'],['au','país masculino','au Portugal'],['aux','país plural','aux États-Unis'],['chez','empresa / persona','chez Nofisa']]),
  fr_gus:()=>{const g=[['adorer','😍😍'],['aimer','😍'],['préférer','⚖'],['ne pas aimer','🙁'],['détester','🙁🙁']],f=['toujours','souvent','parfois','rarement','ne … jamais'];return `<text x="100" y="20" text-anchor="middle" class="y">Gustos</text><text x="300" y="20" text-anchor="middle" class="y">Frecuencia</text><line x1="200" y1="36" x2="200" y2="290" stroke="${G}"/>`+g.map((v,i)=>box(10,34+i*52,180,44,v[1]+'  '+v[0],i===0,14)).join('')+f.map((v,i)=>box(210,34+i*52,180,44,v,i===0,14)).join('')},
  fr_met:()=>tbl(['IL FAIT + adjetivo','IL Y A + du / des'],[['beau','du soleil'],['froid','du vent'],['chaud','des nuages'],['19 degrés','—'],['Il pleut.','Le ciel est nuageux.']]),
+ fr_sai:()=>tbl(['Estación','«en…»','Tiempo típico'],[['le printemps','au printemps','il y a du soleil'],['l’été','en été','il fait chaud'],['l’automne','en automne','il pleut'],['l’hiver','en hiver','il fait froid']]),
  fr_fem:()=>tbl(['Masculino','Femenino'],[['français','française'],['australien','australienne'],['directeur','directrice'],['vendeur','vendeuse'],['infirmier','infirmière'],['architecte','architecte']])
 });
-const FIG={'ÊTRE (ser, estar)':'fr_etre','AVOIR (tener)':'fr_etre','ALLER (ir, estar de salud)':'fr_aller','FAIRE (hacer)':'fr_aller','Conjugación de los verbos en -ER':'fr_er','NE … PAS':'fr_neg','NE … JAMAIS y NE … RIEN':'fr_neg','MON, TON, SON…':'fr_pos','Trampas de los posesivos':'fr_pos','À, EN, AU, AUX':'fr_prep','DANS y CHEZ':'fr_prep','Expresar gustos':'fr_gus','La frecuencia':'fr_gus','IL FAIT o IL Y A':'fr_met','Negación del tiempo':'fr_met','Nacionalidades':'fr_fem','Profesiones':'fr_fem'};
+const FIG={'ÊTRE (ser, estar)':'fr_etre','AVOIR (tener)':'fr_etre','ALLER (ir, estar de salud)':'fr_aller','FAIRE (hacer)':'fr_aller','Conjugación de los verbos en -ER':'fr_er','NE … PAS':'fr_neg','NE … JAMAIS y NE … RIEN':'fr_neg','MON, TON, SON…':'fr_pos','Trampas de los posesivos':'fr_pos','À, EN, AU, AUX':'fr_prep','DANS y CHEZ':'fr_prep','Expresar gustos':'fr_gus','La frecuencia':'fr_gus','IL FAIT o IL Y A':'fr_met','Las estaciones':'fr_sai','Negación del tiempo':'fr_met','Nacionalidades':'fr_fem','Profesiones':'fr_fem'};
 const VOZKEY='voz-business';
 const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
 let figFor=-1;
