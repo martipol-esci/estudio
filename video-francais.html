@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}.volver{display:inline-block;margin:0 0 8px;color:inherit;font-weight:700;text-decoration:none}.volver:hover{text-decoration:underline}</style>
+<title>Francés en vídeo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: repaso de examen que se ve como un vídeo
+   IDEA un reproductor de vídeo: pantalla, barra de tiempo arrastrable con marcas de capítulo, pantalla completa
+   PICTURE la pantalla 16:9 negra, donde los conceptos aparecen al ritmo de la voz
+   COLOUR blanco y negro, gris hormigón #d8d8d4, amarillo de seguridad #ffe600 solo para lo que se está diciendo
+   TYPE Hanken Grotesk 800 para títulos + Hanken Grotesk para texto
+   LAYOUT portátil: pantalla grande arriba, controles debajo, capítulos en rejilla; móvil: pantalla, controles, capítulos apilados */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ef);--mut:light-dark(#5b5b57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--panel:light-dark(#f2f2ef,#242423);--y:#ffe600;--scr:#121212}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(16px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 18px}
+.pts.sm{gap:4px}.pts.sm li{font-size:clamp(12px,1.35vw,16px);line-height:1.25}
+.screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;min-height:clamp(380px,52vw,680px);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;gap:12px;padding:18px 24px 0;font-size:14px;color:#b9b9b4}
+.top b{color:var(--y);font-weight:700}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px clamp(18px,4vw,56px)}
+.body.hasfig{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(12px,2.5vw,32px);align-items:center}
+.fig{width:100%;aspect-ratio:4/3}
+.fig svg{width:100%;height:100%;display:block}
+.fig text{font-family:"Hanken Grotesk",system-ui,sans-serif;fill:#d8d8d4;font-size:13px}
+.fig .y{fill:#ffe600}.fig .yl{stroke:#ffe600}
+@media(max-width:700px){.body.hasfig{grid-template-columns:1fr}.fig{max-height:230px}}
+.st{font-size:clamp(22px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 clamp(10px,1.8vw,20px)}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:clamp(5px,1vw,11px)}
+.pts li{font-size:clamp(13px,1.65vw,20px);line-height:1.3;padding-left:18px;border-left:3px solid #3c3c3a;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s,border-color .35s}
+.pts li.on{opacity:1;transform:none}
+.pts li.now{border-left-color:var(--y)}
+.pts li.f{font-family:"Cambria Math","Times New Roman",serif;font-size:clamp(15px,1.9vw,23px);background:#1f1f1e;border-radius:8px;padding:5px 14px;border-left-color:var(--y)}
+.screen{cursor:pointer;user-select:none;padding-bottom:18px}
+.flash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;opacity:0;pointer-events:none}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.3)}}
+.seek{position:relative;margin:26px 0 6px;height:26px}
+.seek input{position:absolute;inset:0;width:100%;margin:0;accent-color:#e0c800;cursor:pointer;background:transparent;z-index:1}
+.marks{position:absolute;left:0;right:0;top:50%;height:18px;margin-top:-9px;pointer-events:none;z-index:2}
+.marks i{position:absolute;top:0;width:3px;height:18px;margin-left:-1px;background:#e5484d;border-radius:2px}
+.marks i b{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);font:700 11px/1 "Hanken Grotesk",system-ui,sans-serif;color:#e5484d;white-space:nowrap}
+.marks i:first-child{margin-left:0}.marks i:first-child b{left:0;transform:none}
+.marks i.cur{background:#ff2e36;width:4px}.marks i.cur b{color:#ff2e36;font-size:12px}
+#player.full{position:relative;padding:0}
+#player.full .screen{border-radius:0}
+#player.full .dock{position:absolute;left:0;right:0;bottom:0;padding:34px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000d 40%);transition:opacity .3s;z-index:5}
+#player.full.idle .dock{opacity:0;pointer-events:none}
+#player.full.idle,#player.full.idle .screen{cursor:none}
+.tip{position:absolute;bottom:30px;transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+#player.full{background:#000;display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#f4f4f1;--mut:#a9a9a4;--line:#3a3a37;--panel:#1f1f1e;--ink:#f2f2ef;--bg:#000}
+#player.full .screen{flex:1;min-height:0;border-radius:8px}
+#player.fb{position:fixed;inset:0;z-index:100}
+#player.full .ctl{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px}
+#player.full .ctl button,#player.full .ctl select{min-height:38px;font-size:14px;padding:0 10px;flex:none}
+#player.full .ctl button.pri{min-width:0}
+#player.full .ctl .time{width:auto;margin-left:auto}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}}
+.big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#121212e6;border:0;color:#fff;font:inherit;cursor:pointer;flex-direction:column;gap:10px}
+.big[hidden]{display:none}
+.big i{font-style:normal;width:84px;height:84px;border-radius:50%;background:var(--y);color:#111;display:flex;align-items:center;justify-content:center;font-size:34px}
+.big span{font-size:18px}
+.bar{display:flex;height:6px;gap:3px;margin:14px 0 10px}
+.bar button{flex:var(--n) 1 0;border:0;padding:0;background:var(--line);border-radius:3px;cursor:pointer;position:relative;overflow:hidden}
+.bar button i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.bar button.cur i{background:#e0c800}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.ctl select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;max-width:100%}
+.ctl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;min-width:120px}
+.ctl .time{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+.chap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:22px}
+.chap button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:44px}
+.chap button b{font-size:20px;font-weight:800;min-width:1.4em}
+.chap button small{display:block;color:var(--mut);font-size:13px}
+.chap button.cur{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--y)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media(max-width:700px){.screen{min-height:480px}.top{padding:14px 16px 0}.ctl .time{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.pts li{transition:none;transform:none}}
+</style>
+</head><body>
+
+<div class="band">
+  <a class="volver" href="francais.html">← Français A1</a>
+  <h1>Français A1 en vídeo</h1>
+  <p class="sub">Todo lo que entra en el examen de francés, explicado en español con los ejemplos leídos en francés. Sale del temario de la web.</p>
+
+  <div id="player">
+  <div class="screen" id="scr" title="Toca para reproducir o pausar">
+    <div class="top"><span id="tp"></span><span id="cnt"></span></div>
+    <div class="body" id="body"><div><h2 class="st" id="st"></h2><ul class="pts" id="pts"></ul></div><div class="fig" id="fig" hidden></div></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <button class="big" id="big" type="button" aria-label="Reproducir"><i>▶</i><span>Reproducir</span></button>
+  </div>
+
+  <div class="dock" id="dock">
+  <div class="seek"><div class="marks" id="marks"></div><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Posición del vídeo"><span class="tip" id="tip" hidden></span></div>
+  <div class="ctl">
+    <button type="button" id="prev" aria-label="Diapositiva anterior">⏮ Atrás</button>
+    <button type="button" class="pri" id="play">▶ Reproducir</button>
+    <button type="button" id="next" aria-label="Diapositiva siguiente">Siguiente ⏭</button>
+    <select id="rate" aria-label="Velocidad"><option value="0.9">Lento</option><option value="1" selected>Normal</option><option value="1.15">Rápido</option><option value="1.3">Muy rápido</option></select>
+    <select id="voz" aria-label="Voz"></select>
+    <button type="button" id="mute" aria-pressed="false">🔊 Voz</button>
+    <span class="time" id="time"></span>
+    <button type="button" id="fs" aria-label="Pantalla completa" title="Pantalla completa (F)">⛶</button>
+  </div>
+  </div>
+  </div>
+  <p class="note" id="note">Toca la pantalla para pausar o seguir. Arrastra la barra para ir a un minuto concreto. Elige la voz en el desplegable: las más naturales dicen «Natural» u «Online» (Edge) o «Google» (Chrome). Teclado: espacio pausa, flechas ← → retroceden o avanzan 5 segundos, F pantalla completa.</p>
+
+  <div class="chap" id="chap"></div>
+</div>
+
+<script>
+{
+/* Cada punto: [lo que se ve, lo que dice la voz, 1 si es fórmula]. */
+/* ---------- Gráficas (SVG 400×300) ---------- */
+const G='#8a8a85',L='#d8d8d4',Y='#ffe600';
+function ax(xm,ym,xs,ys,xl,yl){
+  const X=x=>44+x/xm*336,Yp=y=>262-y/ym*244;
+  let s=`<line x1="44" y1="262" x2="388" y2="262" stroke="${G}"/><line x1="44" y1="262" x2="44" y2="12" stroke="${G}"/>`;
+  for(let v=xs;v<=xm;v+=xs)s+=`<text x="${X(v)}" y="280" text-anchor="middle">${v}</text>`;
+  for(let v=ys;v<=ym;v+=ys)s+=`<text x="36" y="${Yp(v)+4}" text-anchor="end">${v}</text>`;
+  s+=`<text x="388" y="298" text-anchor="end">${xl}</text><text x="48" y="12">${yl}</text>`;
+  return {X,Y:Yp,s};
+}
+const pt=(a,x,y,lab,c,dx=8,dy=-8)=>`<circle cx="${a.X(x)}" cy="${a.Y(y)}" r="5" fill="${c||Y}"/><text x="${a.X(x)+dx}" y="${a.Y(y)+dy}" ${c===G?'':'class="y"'}>${lab}</text>`;
+function curve(a,f,x0,x1,st){let d='';for(let i=0;i<=60;i++){const x=x0+(x1-x0)*i/60;d+=(i?'L':'M')+a.X(x).toFixed(1)+' '+a.Y(f(x)).toFixed(1)}return `<path d="${d}" fill="none" ${st}/>`}
+function tbl(head,rows,hl){
+  const cw=400/head.length,rh=Math.min(52,260/(rows.length+1));
+  let s=head.map((h,i)=>`<text x="${i*cw+8}" y="22" class="y">${h}</text>`).join('');
+  rows.forEach((r,j)=>{const y=34+j*rh;s+=`<rect x="0" y="${y}" width="400" height="${rh-4}" rx="6" fill="${j===hl?'#2a2a20':'#1f1f1e'}"/>`;r.forEach((c,i)=>{c.split('|').forEach((line,k)=>{s+=`<text x="${i*cw+8}" y="${y+18+k*16}" ${i===0?'style="font-weight:700"':''}>${line}</text>`})})});
+  return s;
+}
+const FIGS={
+ budget12:()=>{const a=ax(7,13,1,2,'pizzas (x)','zumos (y)');return a.s+`<polygon points="${a.X(0)},${a.Y(12)} ${a.X(6)},${a.Y(0)} ${a.X(0)},${a.Y(0)}" fill="#ffe60018"/><line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/><text x="${a.X(3.6)}" y="${a.Y(9.5)}">2x + y = 12</text><text x="${a.X(.4)}" y="${a.Y(2)}">asequible</text>`+pt(a,3,6,'(3, 6): gasta los 12 €')},
+ mrs:()=>{const a=ax(7,9,1,2,'x','y');return a.s+curve(a,x=>8/x,1,7,`stroke="${L}" stroke-width="2.5"`)+`<line x1="${a.X(0.5)}" y1="${a.Y(7)}" x2="${a.X(4)}" y2="${a.Y(0)}" stroke="${Y}" stroke-dasharray="6 5"/><text x="${a.X(3.6)}" y="${a.Y(3)}">indiferencia u = 8</text><text x="${a.X(3.3)}" y="${a.Y(4.6)}" class="y">pendiente = MRS = 2</text>`+pt(a,2,4,'(2, 4)',Y,-46,-10)},
+ optimum:()=>{const a=ax(7,13,1,2,'pizzas (x)','zumos (y)');return a.s+`<line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/>`+curve(a,x=>18/x,1.5,7,`stroke="${Y}" stroke-width="2"`)+`<text x="${a.X(4.6)}" y="${a.Y(4.9)}" class="y">u = 18</text><text x="${a.X(.3)}" y="${a.Y(12.4)}">presupuesto</text>`+pt(a,3,6,'óptimo (3, 6): se tocan')},
+ exam24:()=>{const a=ax(7,13,1,2,'x','y');return a.s+`<polygon points="${a.X(0)},${a.Y(12)} ${a.X(6)},${a.Y(0)} ${a.X(0)},${a.Y(0)}" fill="#ffe60014"/><line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/><text x="${a.X(4.3)}" y="${a.Y(4.6)}" text-anchor="start">4x + 2y = 24</text>`+pt(a,2,8,'A u=16',G)+pt(a,3,6,'B u=18 ✓',Y,-72,20)+pt(a,4,4,'C u=16',G,10,14)+pt(a,4,6,'D cuesta 28 ✗',G)},
+ risk:()=>{const a=ax(50,8,10,2,'€','utilidad');return a.s+curve(a,x=>Math.sqrt(x),0,50,`stroke="${L}" stroke-width="2.5"`)+`<line x1="${a.X(0)}" y1="${a.Y(0)}" x2="${a.X(50)}" y2="${a.Y(7.071)}" stroke="${G}" stroke-dasharray="5 4"/><line x1="${a.X(12.5)}" y1="${a.Y(3.536)}" x2="${a.X(25)}" y2="${a.Y(3.536)}" stroke="${Y}" stroke-width="3"/><text x="${a.X(18.7)}" y="${a.Y(3.536)+18}" text-anchor="middle" class="y">RP = 12,50</text><text x="${a.X(31)}" y="${a.Y(7.6)}">u = √x</text>`+pt(a,12.5,3.536,'CE 12,50',Y,-62,-10)+pt(a,25,3.536,'EV 25 · EU 3,536',L,8,-10)+pt(a,20,4.472,'20 € seguros',G,-30,-12)},
+ goods:()=>{let s=`<text x="200" y="20" text-anchor="middle" class="y">Rival</text><text x="320" y="20" text-anchor="middle" class="y">No rival</text>`;const c=[['Private good','comida, ropa'],['Club good','suscripción'],['Common-pool','pesquerías'],['Public good','alumbrado']];[0,1].forEach(r=>[0,1].forEach(k=>{const x=140+k*120,y=34+r*120,d=c[r*2+k];s+=`<rect x="${x}" y="${y}" width="114" height="112" rx="8" fill="#1f1f1e" stroke="${G}"/><text x="${x+57}" y="${y+50}" text-anchor="middle" style="font-weight:700">${d[0]}</text><text x="${x+57}" y="${y+70}" text-anchor="middle">${d[1]}</text>`}));return s+`<text x="130" y="94" text-anchor="end" class="y">Excluible</text><text x="130" y="206" text-anchor="end" class="y">Difícil de</text><text x="130" y="222" text-anchor="end" class="y">excluir</text>`},
+ makebuy:()=>{const a=ax(4,60,1,10,'','coste');const b=[['Cotiza',40,G],['Exige tras invertir',55,Y],['Hacer dentro',50,L]];return `<line x1="44" y1="262" x2="388" y2="262" stroke="${G}"/>`+b.map((v,i)=>{const x=70+i*110,h=v[1]/60*230;return `<rect x="${x}" y="${262-h}" width="70" height="${h}" rx="4" fill="${v[2]}"/><text x="${x+35}" y="${256-h}" text-anchor="middle" ${v[2]===Y?'class="y"':''}>${v[1]}</text><text x="${x+35}" y="282" text-anchor="middle">${v[0]}</text>`}).join('')+`<text x="388" y="20" text-anchor="end" class="y">55 > 50 → make</text>`},
+ governance:()=>{const r=[['Market (buy)','Baja',70],['Hybrid (ally)','Media',140],['Hierarchy (make)','Alta',210]];return `<line x1="20" y1="262" x2="388" y2="262" stroke="${G}"/>`+r.map((v,i)=>{const x=34+i*122;return `<rect x="${x}" y="${262-v[2]}" width="100" height="${v[2]}" rx="6" fill="${i===2?Y:i===1?'#a8a8a2':'#5c5c58'}"/><text x="${x+50}" y="${255-v[2]}" text-anchor="middle" ${i===2?'class="y"':''}>${v[1]}</text><text x="${x+50}" y="284" text-anchor="middle">${v[0]}</text>`}).join('')+`<text x="20" y="18">especificidad e incertidumbre →</text>`},
+ valuechain:()=>{const sup=['Firm infrastructure','Human resource management','Technology development','Procurement'],pri=['Inbound logistics','Operations','Outbound logistics','Marketing & sales','Service'];let s=`<text x="0" y="14" class="y">Apoyo (4)</text>`;sup.forEach((t,i)=>{s+=`<rect x="0" y="${22+i*30}" width="400" height="26" rx="4" fill="#1f1f1e" stroke="${G}"/><text x="10" y="${40+i*30}">${t}</text>`});s+=`<text x="0" y="160" class="y">Primarias (5)</text>`;pri.forEach((t,i)=>{const x=i*80,w=76;s+=`<polygon points="${x},170 ${x+w-10},170 ${x+w},230 ${x+w-10},290 ${x},290 ${x+10},230" fill="#2a2a20" stroke="${Y}"/>`;t.split(' ').forEach((wd,k)=>{s+=`<text x="${x+w/2}" y="${222+k*15}" text-anchor="middle" style="font-size:11.5px">${wd}</text>`})});return s},
+ fiveforces:()=>{const b=(x,y,t,c)=>`<rect x="${x-70}" y="${y-24}" width="140" height="48" rx="8" fill="${c?'#2a2a20':'#1f1f1e'}" stroke="${c?Y:G}"/>`+t.split('|').map((l,k,arr)=>`<text x="${x}" y="${y+5+(k-(arr.length-1)/2)*15}" text-anchor="middle" ${c?'class="y"':''}>${l}</text>`).join('');const ar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="2"/>`;return ar(200,74,200,126)+ar(200,174,200,226)+ar(122,150,130,150)+ar(270,150,278,150)+b(200,50,'Threat of|new entrants')+b(200,150,'Rivalry among|competitors',1)+b(200,250,'Threat of|substitutes')+b(64,150,'Supplier|power')+b(336,150,'Buyer|power')},
+ asym:()=>`<line x1="20" y1="150" x2="380" y2="150" stroke="${G}" stroke-width="2"/><polygon points="380,150 368,143 368,157" fill="${G}"/><line x1="200" y1="96" x2="200" y2="204" stroke="${Y}" stroke-width="3"/><text x="200" y="86" text-anchor="middle" class="y">firma del contrato</text><text x="100" y="128" text-anchor="middle" style="font-weight:700">ANTES</text><text x="100" y="180" text-anchor="middle">Adverse selection</text><text x="100" y="198" text-anchor="middle">tipo oculto</text><text x="100" y="230" text-anchor="middle">screening · signalling</text><text x="300" y="128" text-anchor="middle" style="font-weight:700">DESPUÉS</text><text x="300" y="180" text-anchor="middle">Moral hazard</text><text x="300" y="198" text-anchor="middle">acción oculta</text><text x="300" y="230" text-anchor="middle">incentivos · supervisión</text>`,
+ bstar:()=>{const a=ax(4,1.1,1,.5,'r·c·σ²','b*');return a.s+curve(a,k=>1/(1+k),0,4,`stroke="${Y}" stroke-width="2.5"`)+pt(a,0,1,'b* = 1',L,10,4)+pt(a,1,.5,'b* = 0,5')+pt(a,3,.25,'b* = 0,25',L)+`<text x="${a.X(1.8)}" y="${a.Y(.85)}">más riesgo, esfuerzo o ruido</text><text x="${a.X(1.8)}" y="${a.Y(.85)+16}">→ incentivo más suave</text>`},
+ plc:()=>{const a=ax(4,1.1,10,10,'','ventas');const f=t=>t<3?1/(1+Math.exp(-3*(t-1.4))):1/(1+Math.exp(-3*(1.6)))-0.5*(t-3)**1.5;let s=a.s.replace(/<text x="[^"]*" y="280"[^>]*>[^<]*<\/text>/g,'')+curve(a,t=>Math.max(0.03,f(t)),0,4,`stroke="${Y}" stroke-width="3"`);[['Introduction',0,.8],['Growth',.8,1.9],['Maturity',1.9,3.1],['Decline',3.1,4]].forEach((p,i)=>{s+=(i?`<line x1="${a.X(p[1])}" y1="20" x2="${a.X(p[1])}" y2="262" stroke="${G}" stroke-dasharray="4 4"/>`:'')+`<text x="${a.X((p[1]+p[2])/2)}" y="282" text-anchor="middle">${p[0]}</text>`});return s},
+ fourc:()=>tbl(['4Ps (empresa)','4Cs (cliente)'],[['Product','Customer value'],['Price','Cost (dinero, tiempo…)'],['Place','Convenience'],['Promotion','Communication']]),
+ supply:()=>{const n=['2nd-tier','1st-tier','Empresa','Distribuidor','Cliente'];let s='';n.forEach((t,i)=>{const x=6+i*80;s+=`<rect x="${x}" y="120" width="70" height="56" rx="8" fill="${i===2?'#2a2a20':'#1f1f1e'}" stroke="${i===2?Y:G}"/><text x="${x+35}" y="152" text-anchor="middle" style="font-size:11px" ${i===2?'class="y"':''}>${t}</text>`;if(i<4)s+=`<line x1="${x+70}" y1="148" x2="${x+80}" y2="148" stroke="${G}" stroke-width="2"/>`});return s+`<text x="126" y="98" text-anchor="middle" class="y">← Upstream</text><text x="126" y="80" text-anchor="middle">proveedores</text><text x="326" y="98" text-anchor="middle" class="y">Downstream →</text><text x="326" y="80" text-anchor="middle">clientes</text><text x="200" y="220" text-anchor="middle">Inputs → transformation → outputs</text>`},
+ integrate:()=>tbl(['Factor','Integrar','Externalizar'],[['Especificidad','Alta','Baja'],['Incertidumbre','Alta','Baja'],['Importancia','Central','No central'],['Tecnología','Estable','Cambia rápido'],['Mercado','Pocos prov.','Muchos prov.']]),
+ tvm:()=>{const d=[['A: 2 M$ en 1 año',2,1.923],['B: 2 M$ en 2 años',2,1.849],['C: 3 M$ en 2 años',3,2.774]];let s=`<text x="0" y="16">Cobro futuro (gris) y su PV hoy (amarillo), i = 4 %</text>`;d.forEach((v,i)=>{const y=42+i*82;s+=`<text x="0" y="${y}">${v[0]}</text><rect x="0" y="${y+8}" width="${v[1]/3*360}" height="20" rx="3" fill="#4a4a47"/><rect x="0" y="${y+32}" width="${v[2]/3*360}" height="20" rx="3" fill="${Y}"/><text x="${v[2]/3*360+6}" y="${y+47}" class="y">${v[2].toFixed(2).replace('.',',')} M$</text>`});return s}
+};
+/* ---------- Ilustraciones de contexto ---------- */
+const box=(x,y,w,h,t,hi,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hi?'#2a2a20':'#1f1f1e'}" stroke="${hi?Y:G}"/>`+String(t).split('|').map((l,k,a)=>`<text x="${x+w/2}" y="${y+h/2+5+(k-(a.length-1)/2)*16}" text-anchor="middle" ${hi?'class="y"':''} ${fs?`style="font-size:${fs}px"`:''}>${l}</text>`).join('');
+Object.assign(FIGS,{
+ sqrtmap:()=>box(10,40,130,70,'Euros (€)|EV · CE · RP',0)+box(260,40,130,70,'Utilidad|EU · u(x)',1)+`<line x1="142" y1="60" x2="256" y2="60" stroke="${Y}" stroke-width="3"/><polygon points="258,60 246,53 246,67" fill="${Y}"/><text x="200" y="50" text-anchor="middle" class="y">√  (aplicar u)</text><line x1="258" y1="92" x2="144" y2="92" stroke="${L}" stroke-width="3"/><polygon points="142,92 154,85 154,99" fill="${L}"/><text x="200" y="118" text-anchor="middle">²  (deshacer la raíz)</text>`+box(10,150,185,60,'EV = 25 €|sin raíz',0,13)+box(205,150,185,60,'EU = 3,536|con raíz',1,13)+box(10,222,185,60,'CE = 3,536² = 12,50 €|al cuadrado',0,13)+box(205,222,185,60,'RP = 25 − 12,50 €|resta, sin raíz',0,13),
+ axioms:()=>box(10,110,90,60,'A',1,22)+box(155,110,90,60,'B',0,22)+box(300,110,90,60,'C',0,22)+`<text x="128" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><text x="272" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><path d="M55 104 Q200 20 345 104" fill="none" stroke="${Y}" stroke-width="2.5"/><polygon points="345,104 333,96 337,108" fill="${Y}"/><text x="200" y="52" text-anchor="middle" class="y">transitivity: A &gt; C</text><text x="200" y="222" text-anchor="middle">completeness: siempre puedes comparar dos</text><text x="200" y="244" text-anchor="middle">monotonicity: más es mejor que menos</text>`,
+ urn:()=>{let s=`<path d="M120 60 L120 80 Q70 110 70 180 Q70 280 200 280 Q330 280 330 180 Q330 110 280 80 L280 60 Z" fill="#1f1f1e" stroke="${G}" stroke-width="2"/>`;let k=0;for(let r=0;r<6;r++)for(let c=0;c<9;c++){const x=104+c*24+(r%2)*10,y=124+r*24;if(x>300)continue;const red=k<18;s+=`<circle cx="${x}" cy="${y}" r="9" fill="${red?'#e5484d':'#6a6a66'}"/>`+(red?'':`<text x="${x}" y="${y+4}" text-anchor="middle" style="font-size:10px;fill:#111">?</text>`);k++}return s+`<text x="200" y="30" text-anchor="middle">30 rojas (probabilidad 1/3, conocida)</text><text x="200" y="48" text-anchor="middle" class="y">60 negras o amarillas: proporción desconocida</text>`},
+ nash:()=>`<text x="250" y="24" text-anchor="middle" class="y">Empresa 2</text><text x="190" y="48" text-anchor="middle">Estándar A</text><text x="310" y="48" text-anchor="middle">Estándar B</text><text x="60" y="110" text-anchor="middle">Estándar A</text><text x="60" y="210" text-anchor="middle">Estándar B</text><text x="60" y="160" text-anchor="middle" class="y">Empresa 1</text>`+box(130,60,118,94,'ganan las dos|equilibrio Nash',1,13)+box(252,60,118,94,'pierden|compatibilidad',0,13)+box(130,158,118,94,'pierden|compatibilidad',0,13)+box(252,158,118,94,'ganan las dos|equilibrio Nash',1,13)+`<text x="250" y="282" text-anchor="middle">dos equilibrios: el peor puede quedarse</text>`,
+ agencyfig:()=>box(10,100,130,70,'Principal|(accionistas)',0)+box(260,100,130,70,'Agent|(CEO)',1)+`<line x1="140" y1="122" x2="258" y2="122" stroke="${L}" stroke-width="2"/><polygon points="258,122 246,116 246,128" fill="${L}"/><text x="200" y="112" text-anchor="middle">delega la tarea</text><text x="200" y="160" text-anchor="middle" class="y">otros objetivos</text><text x="200" y="178" text-anchor="middle" class="y">+ información oculta</text><text x="75" y="214" text-anchor="middle">monitoring</text><text x="75" y="232" text-anchor="middle">(paga el principal)</text><text x="325" y="214" text-anchor="middle">bonding</text><text x="325" y="232" text-anchor="middle">(paga el agente)</text><text x="200" y="270" text-anchor="middle">residual loss: lo que se pierde igualmente</text>`,
+ stool:()=>`<ellipse cx="200" cy="70" rx="150" ry="28" fill="#2a2a20" stroke="${Y}" stroke-width="2"/><text x="200" y="76" text-anchor="middle" class="y">Organizational architecture</text><line x1="80" y1="92" x2="50" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="200" y1="98" x2="200" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="320" y1="92" x2="350" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><text x="50" y="276" text-anchor="middle">Decision rights</text><text x="200" y="276" text-anchor="middle">Evaluation</text><text x="350" y="276" text-anchor="middle">Rewards</text><text x="200" y="298" text-anchor="middle" style="font-size:12px">si una pata no encaja, se cae</text>`,
+ central:()=>box(130,20,140,60,'Central|diseño · logística',1)+[0,1,2,3].map(i=>{const x=12+i*98;return `<line x1="200" y1="80" x2="${x+42}" y2="196" stroke="${G}"/>`+box(x,196,84,56,'Tienda|pedidos',0,12)}).join('')+`<text x="200" y="134" text-anchor="middle" style="font-size:12px">centralizar → information costs</text><text x="200" y="282" text-anchor="middle" style="font-size:12px">descentralizar → agency costs</text>`,
+ apples:()=>{const barrel=(x,bad)=>`<path d="M${x} 110 Q${x-8} 190 ${x} 270 L${x+140} 270 Q${x+148} 190 ${x+140} 110 Z" fill="${bad?'#2b1f1a':'#1f1f1e'}" stroke="${bad?'#8a5a3a':G}" stroke-width="2"/><line x1="${x-4}" y1="160" x2="${x+144}" y2="160" stroke="${G}"/><line x1="${x-4}" y1="220" x2="${x+144}" y2="220" stroke="${G}"/>`;const ap=(x,y,b)=>`<circle cx="${x}" cy="${y}" r="13" fill="${b?'#7a5a2a':'#e5484d'}"/><line x1="${x}" y1="${y-13}" x2="${x+3}" y2="${y-20}" stroke="#6a8a3a" stroke-width="2"/>`;let s=barrel(30,0)+barrel(230,1);[[60,98],[88,96],[116,98],[74,74],[102,74]].forEach((p,i)=>s+=ap(p[0],p[1],i===4));[[260,98],[288,96],[316,98],[274,74],[302,74]].forEach(p=>s+=ap(p[0],p[1],1));return s+`<text x="100" y="296" text-anchor="middle">Bad apple: una persona</text><text x="300" y="296" text-anchor="middle" class="y">Bad barrel: el sistema</text>`},
+ corp:()=>box(140,115,120,60,'Empresa',1)+box(150,10,100,46,'Upstream|proveedores',0,12)+box(150,234,100,46,'Downstream|clientes',0,12)+box(300,115,96,60,'Negocio|relacionado',0,12)+`<line x1="200" y1="56" x2="200" y2="113" stroke="${L}" stroke-width="2"/><line x1="200" y1="177" x2="200" y2="232" stroke="${L}" stroke-width="2"/><line x1="262" y1="145" x2="298" y2="145" stroke="${L}" stroke-width="2"/><text x="210" y="92" style="font-size:12px">vertical</text><text x="300" y="100" style="font-size:12px">horizontal</text><circle cx="64" cy="145" r="44" fill="none" stroke="${G}" stroke-width="2"/><ellipse cx="64" cy="145" rx="18" ry="44" fill="none" stroke="${G}"/><line x1="20" y1="145" x2="108" y2="145" stroke="${G}"/><text x="64" y="210" text-anchor="middle" style="font-size:12px">global</text><line x1="110" y1="145" x2="138" y2="145" stroke="${L}" stroke-width="2"/>`,
+ talent:()=>{const col=(x,t,sub,icon)=>box(x,40,120,200,'',0)+icon+`<text x="${x+60}" y="190" text-anchor="middle" class="y" style="font-weight:700">${t}</text>`+sub.split('|').map((l,k)=>`<text x="${x+60}" y="${212+k*16}" text-anchor="middle" style="font-size:12px">${l}</text>`).join('');return col(4,'Make','formar juniors|tarda',`<path d="M64 150 L64 100" stroke="#6ac36a" stroke-width="4"/><path d="M64 112 Q40 96 38 74 Q62 80 64 108" fill="#6ac36a"/><path d="M64 104 Q86 86 92 64 Q68 72 64 100" fill="#6ac36a"/>`)+col(140,'Buy','con experiencia|más caro',`<rect x="172" y="88" width="56" height="62" rx="6" fill="${Y}"/><path d="M186 88 Q186 66 200 66 Q214 66 214 88" fill="none" stroke="${Y}" stroke-width="4"/>`)+col(276,'Borrow','autónomos|menos control',`<circle cx="336" cy="112" r="34" fill="none" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="336" y2="90" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="352" y2="120" stroke="${L}" stroke-width="4"/>`)},
+ target:()=>{const tg=(cx,lab,ox,oy,hi)=>{let s='';[60,44,28,12].forEach((r,i)=>s+=`<circle cx="${cx}" cy="130" r="${r}" fill="${i%2?'#1f1f1e':'#2c2c2a'}" stroke="${G}"/>`);[[0,0],[6,-4],[-5,5],[4,6],[-6,-5]].forEach(d=>s+=`<circle cx="${cx+ox+d[0]}" cy="${130+oy+d[1]}" r="4" fill="${Y}"/>`);return s+`<text x="${cx}" y="226" text-anchor="middle" ${hi?'class="y"':''}>${lab}</text>`};return tg(100,'Fiable, no válida',32,-30)+tg(300,'Fiable y válida',0,0,1)+`<text x="200" y="266" text-anchor="middle">los disparos juntos = consistencia (reliability)</text><text x="200" y="284" text-anchor="middle">en el centro = mide lo que importa (validity)</text>`},
+ hrm:()=>{const m=[['Absenteeism','7,6 % (2025)'],['Turnover','rotación'],['Time-to-hire','días'],['Cost-per-hire','€'],['Quality of hire','rendimiento'],['Engagement','implicación'],['Pay equity','equidad']];return m.map((v,i)=>box(4+(i%3)*132,8+Math.floor(i/3)*96,124,86,v[0]+'|'+v[1],i===0,13)).join('')+'<text x="300" y="262" text-anchor="middle" style="font-size:12px">una métrica describe,</text><text x="300" y="280" text-anchor="middle" style="font-size:12px">no demuestra la causa</text>'},
+ debtequity:()=>`<rect x="40" y="40" width="130" height="230" rx="6" fill="#1f1f1e" stroke="${G}"/><rect x="40" y="170" width="130" height="100" fill="${Y}"/><rect x="40" y="70" width="130" height="100" fill="#5c5c58"/><text x="105" y="225" text-anchor="middle" style="fill:#111;font-weight:700">Debt</text><text x="105" y="125" text-anchor="middle" style="font-weight:700">Equity</text><text x="105" y="30" text-anchor="middle">cash flows de la empresa</text><text x="190" y="214" class="y">1.º cobra la deuda:</text><text x="190" y="232" class="y">pago fijo</text><text x="190" y="114">2.º el accionista:</text><text x="190" y="132">residual claim,</text><text x="190" y="150">cobra lo que queda</text>`,
+ fourp:()=>[['Product','qué ofreces'],['Price','cuánto paga'],['Place','canales y logística'],['Promotion','cómo comunicas']].map((v,i)=>box(8+(i%2)*196,14+Math.floor(i/2)*142,188,134,v[0]+'|'+v[1],i===2)).join(''),
+ resil:()=>{const d=[['Safety stock','inventario extra'],['Dual sourcing','2 proveedores'],['Nearshoring','producir cerca'],['Supplier mapping','ver más allá del 1.er nivel']];return `<path d="M200 20 L330 60 Q330 200 200 280 Q70 200 70 60 Z" fill="#1f1f1e" stroke="${Y}" stroke-width="2"/>`+d.map((v,i)=>`<text x="200" y="${96+i*44}" text-anchor="middle" class="y" style="font-weight:700">${v[0]}</text><text x="200" y="${113+i*44}" text-anchor="middle" style="font-size:12px">${v[1]}</text>`).join('')}
+});
+/* Cada punto: [lo que se ve, lo que dice la voz, 1 si es fórmula]. {fr:...} se lee con voz francesa. */
+const T=[
+{n:'Qué entra en el examen',tag:'EX',lab:'Examen',s:[
+ {h:'Examen final de francés',p:[
+  ['Miércoles 9 de diciembre · 12:00–14:00 · Sala de Actos','El examen final de francés es el miércoles nueve de diciembre, de doce a dos, en la Sala de Actos.'],
+  ['Vale el 60 % del trimestre','Vale el sesenta por ciento de la nota del trimestre.'],
+  ['Repaso de la profesora: verbos, negación, preposiciones','La profesora mandó un repaso con estos temas: conjugar verbos, la forma negativa y las preposiciones.'],
+  ['Posesivos, preguntas, femenino, frecuencia','Los posesivos, hacer preguntas, poner en femenino y la frecuencia.'],
+  ['Familia, gustos, el tiempo y comprensión escrita','La familia, los gustos, el tiempo que hace y una comprensión escrita.']]}
+]},
+{n:'Verbos esenciales',tag:'V',lab:'Verbos',s:[
+ {h:'ÊTRE (ser, estar)',p:[
+  ['je suis · tu es · il / elle est','El verbo être es ser o estar. {fr:Je suis, tu es, il est, elle est.}'],
+  ['nous sommes · vous êtes · ils / elles sont','{fr:Nous sommes, vous êtes, ils sont, elles sont.}'],
+  ['Identidad, nacionalidad, profesión','Se usa para la identidad, la nacionalidad y la profesión.'],
+  ['Je suis français. · Elle est ingénieure.','Por ejemplo: {fr:Je suis français. Elle est ingénieure.}']]},
+ {h:'AVOIR (tener)',p:[
+  ['j’ai · tu as · il / elle a','Avoir es tener. {fr:J’ai, tu as, il a, elle a.}'],
+  ['nous avons · vous avez · ils / elles ont','{fr:Nous avons, vous avez, ils ont, elles ont.}'],
+  ['Posesión: J’ai deux enfants.','Para la posesión: {fr:J’ai deux enfants.}'],
+  ['Edad: Mon fils a 12 ans. (¡no «je suis 12 ans»!)','La edad se dice con avoir: {fr:Mon fils a douze ans.} Nunca con être.'],
+  ['Sensaciones: J’ai faim · soif · froid · chaud · peur','Y las sensaciones: {fr:J’ai faim, j’ai soif, j’ai froid, j’ai chaud, j’ai peur.}']]},
+ {h:'ALLER (ir, estar de salud)',p:[
+  ['je vais · tu vas · il / elle va','Aller es ir, y también sirve para preguntar cómo estás. {fr:Je vais, tu vas, il va.}'],
+  ['nous allons · vous allez · ils / elles vont','{fr:Nous allons, vous allez, ils vont.}'],
+  ['Comment allez-vous ? → Je vais bien, merci.','{fr:Comment allez-vous ?} Y respondes: {fr:Je vais bien, merci.}'],
+  ['Ça va ? → Ça va bien, merci, et toi ?','Más informal: {fr:Ça va ? Ça va bien, merci, et toi ?}']]},
+ {h:'FAIRE (hacer)',p:[
+  ['je fais · tu fais · il / elle fait','Faire es hacer. {fr:Je fais, tu fais, il fait.}'],
+  ['nous faisons · vous faites · ils / elles font','{fr:Nous faisons, vous faites, ils font.}'],
+  ['⚠ vous faites (no «faisez») · ils font','Cuidado: se dice vous faites, no faisez, e ils font.'],
+  ['Il fait beau. · Je fais des mots croisés.','Sirve para acciones y para el tiempo: {fr:Je fais des mots croisés. Il fait beau.}']]}
+]},
+{n:'Verbos en -ER',tag:'ER',lab:'Verbos en -ER',s:[
+ {h:'Conjugación de los verbos en -ER',p:[
+  ['Quitas -er y añades: -e · -es · -e · -ons · -ez · -ent','Para los verbos en -er, quitas la terminación y añades: e, es, e, ons, ez, ent.'],
+  ['je travaille · tu travailles · il travaille','Con travailler: {fr:je travaille, tu travailles, il travaille.}'],
+  ['nous travaillons · vous travaillez · ils travaillent','{fr:Nous travaillons, vous travaillez, ils travaillent.}'],
+  ['je + vocal → j’écoute · j’étudie · j’aime','Si el verbo empieza por vocal, je pierde la e: {fr:j’écoute, j’étudie, j’aime.}'],
+  ['voyager → nous voyageons · manger → nous mangeons','Ojo con los verbos en -ger: nous lleva una e: {fr:nous voyageons, nous mangeons.}']]}
+]},
+{n:'La forma negativa',tag:'NEG',lab:'Negación',s:[
+ {h:'NE … PAS',p:[
+  ['ne + verbo + pas','La negación rodea el verbo: ne delante y pas detrás.'],
+  ['Je travaille. → Je ne travaille pas.','{fr:Je travaille. Je ne travaille pas.}'],
+  ['Delante de vocal o h: ne → n’','Delante de vocal, ne se convierte en n apóstrofo.'],
+  ['J’aime l’avion. → Je n’aime pas l’avion.','{fr:J’aime l’avion. Je n’aime pas l’avion.}'],
+  ['Il y a du vent. → Il n’y a pas de vent.','Y du o des pasan a de: {fr:Il n’y a pas de vent.}']]},
+ {h:'NE … JAMAIS y NE … RIEN',p:[
+  ['ne … jamais = nunca (sustituye a toujours)','Ne jamais es nunca, y sustituye a toujours.'],
+  ['Je voyage toujours en train. → Je ne voyage jamais en train.','{fr:Je voyage toujours en train. Je ne voyage jamais en train.}'],
+  ['ne … rien = nada (sustituye a tout)','Ne rien es nada, y sustituye a tout.'],
+  ['Il mange tout. → Il ne mange rien.','{fr:Il mange tout. Il ne mange rien.}'],
+  ['⚠ No se dice «je ne voyage pas toujours»','Cuidado: la segunda palabra sustituye a toujours; no se dice ne pas toujours.']]}
+]},
+{n:'Los posesivos',tag:'POS',lab:'Posesivos',s:[
+ {h:'MON, TON, SON…',p:[
+  ['je: mon (masc.) · ma (fem.) · mes (plural)','El posesivo concuerda con el objeto. Je: {fr:mon vélo, ma voiture, mes poissons.}'],
+  ['tu: ton · ta · tes','Tu: {fr:ton vélo, ta voiture, tes plantes.}'],
+  ['il / elle: son · sa · ses','Il o elle: {fr:son problème, sa place, ses enfants.}'],
+  ['nous: notre · nos','Nous: {fr:notre appartement, nos images.}'],
+  ['vous: votre · vos','Vous: {fr:votre ordinateur, vos chaussures.}'],
+  ['ils / elles: leur · leurs','Ils o elles: {fr:leur appartement, leurs livres.}']]},
+ {h:'Trampas de los posesivos',p:[
+  ['Femenino con vocal → mon / ton / son','Si la palabra femenina empieza por vocal, se usa mon, ton o son.'],
+  ['ma entreprise ✗ → mon entreprise ✓','{fr:Mon entreprise, mon adresse. Il a une idée: c’est son idée.}'],
+  ['son / sa / ses = de él o de ella','Son, sa y ses sirven para él y para ella: concuerdan con el objeto, no con la persona.'],
+  ['Elles ont des chats → ce sont leurs chats','{fr:Elles ont des chats. Ce sont leurs chats.}']]}
+]},
+{n:'Artículos y pronombres',tag:'ART',lab:'Gramática',s:[
+ {h:'UN, UNE, DES · pronombres tónicos',p:[
+  ['un collaborateur · une entreprise · des collaborateurs','Los artículos indefinidos: {fr:un collaborateur, une entreprise, des entreprises.}'],
+  ['Pronombres tónicos: moi · toi · lui · elle','Los pronombres tónicos refuerzan el sujeto: {fr:moi, toi, lui, elle.}'],
+  ['nous · vous · eux · elles','{fr:Nous, vous, eux, elles.}'],
+  ['Moi, je suis français. Et vous ?','Por ejemplo: {fr:Moi, je suis français. Et vous ?}']]}
+]},
+{n:'Masculino y femenino',tag:'F',lab:'Femenino',s:[
+ {h:'Nacionalidades',p:[
+  ['+ e: français → française · espagnol → espagnole','La mayoría añade una e: {fr:français, française; espagnol, espagnole.}'],
+  ['-ien → -ienne: australien → australienne','Las que acaban en ien doblan la n: {fr:australien, australienne.}'],
+  ['-éen → -éenne: coréen → coréenne','{fr:Coréen, coréenne.}'],
+  ['grec → grecque · suisse → suisse','Excepciones: {fr:grec, grecque.} Y suisse no cambia.']]},
+ {h:'Profesiones',p:[
+  ['-ant → -ante: assistant → assistante','{fr:Assistant, assistante.}'],
+  ['-teur → -trice: directeur → directrice','{fr:Directeur, directrice.}'],
+  ['-eur → -euse: vendeur → vendeuse','{fr:Vendeur, vendeuse. Coiffeur, coiffeuse.}'],
+  ['-er → -ère: infirmier → infirmière','{fr:Infirmier, infirmière. Boulanger, boulangère.}'],
+  ['-ien → -ienne · -e no cambia: architecte, secrétaire','{fr:Informaticien, informaticienne.} Y las que acaban en e no cambian: {fr:architecte, secrétaire.}']]}
+]},
+{n:'Preguntas y presentarse',tag:'Q',lab:'Comunicar',s:[
+ {h:'Preguntar datos personales',p:[
+  ['Quel est votre nom ? · Quelle est votre nationalité ?','Quel va con palabras masculinas y quelle con femeninas: {fr:Quel est votre nom ? Quelle est votre nationalité ?}'],
+  ['Quelle est votre profession ? · votre adresse ?','{fr:Quelle est votre profession ? Quelle est votre adresse ?}'],
+  ['Quel âge avez-vous ? → J’ai 19 ans.','{fr:Quel âge avez-vous ? J’ai dix-neuf ans.}'],
+  ['Vous travaillez dans quoi ? · dans quel secteur ?','Para el trabajo: {fr:Vous travaillez dans quoi ? Dans quel secteur ?}'],
+  ['Comment ça s’écrit ?','Y para deletrear: {fr:Comment ça s’écrit ?}']]},
+ {h:'TU o VOUS · saludar',p:[
+  ['Vous: desconocido, director, cliente, persona mayor','Vous se usa con desconocidos, el director, un cliente o una persona mayor.'],
+  ['Tu: un colega cercano, un amigo','Tu, con un colega cercano o un amigo.'],
+  ['Bonjour (de día) · Bonsoir · Salut (con tu)','Para saludar: {fr:Bonjour, bonsoir}, y {fr:salut} solo con tu.'],
+  ['Je vous présente… → Enchanté(e).','Para presentar: {fr:Je vous présente Marie.} Y respondes: {fr:Enchanté.}']]}
+]},
+{n:'Lugares y países',tag:'LUG',lab:'Lugares',s:[
+ {h:'À, EN, AU, AUX',p:[
+  ['à + ciudad: Je travaille à Paris.','À con ciudades: {fr:Je travaille à Paris.}'],
+  ['en + país femenino o con vocal: en France, en Italie','En con países femeninos o que empiezan por vocal: {fr:J’habite en France. En Italie.}'],
+  ['au + país masculino: au Portugal, au Brésil','Au con países masculinos: {fr:Je suis au Portugal.}'],
+  ['aux + país plural: aux États-Unis','Aux con países en plural: {fr:Je vais aux États-Unis.}'],
+  ['País femenino si acaba en -e (excepto le Mexique)','Truco: el país es femenino si acaba en e. Excepciones: {fr:le Mexique, le Cambodge.}']]},
+ {h:'DANS y CHEZ',p:[
+  ['dans + une entreprise','Dans va con una empresa: {fr:Je suis ingénieur dans une entreprise à Toulouse.}'],
+  ['chez + nombre de empresa o persona','Chez va con el nombre de una empresa o persona: {fr:Il est informaticien chez Nofisa.}']]}
+]},
+{n:'La familia',tag:'FAM',lab:'Familia',s:[
+ {h:'Los lazos de familia',p:[
+  ['le père · la mère · les parents','{fr:Le père, la mère, les parents.}'],
+  ['le frère · la sœur · le fils · la fille','{fr:Le frère, la sœur, le fils, la fille.}'],
+  ['le grand-père · la grand-mère · les petits-enfants','{fr:Le grand-père, la grand-mère, les petits-enfants.}'],
+  ['l’oncle · la tante · le cousin · la cousine','{fr:L’oncle, la tante, le cousin, la cousine.}'],
+  ['le beau-père · la belle-mère (suegro/a)','{fr:Le beau-père, la belle-mère}: el suegro y la suegra.'],
+  ['J’ai un frère. · Je n’ai pas de sœur.','Frases: {fr:J’ai un frère, il s’appelle Paul. Je n’ai pas de sœur.}']]},
+ {h:'La situación familiar',p:[
+  ['Je suis célibataire · marié(e)','{fr:Je suis célibataire. Je suis marié.}'],
+  ['séparé(e) · divorcé(e) · veuf / veuve','{fr:Séparé, divorcé, veuf, veuve.}'],
+  ['Je suis enfant unique.','Y si no tienes hermanos: {fr:Je suis enfant unique.}']]}
+]},
+{n:'El trabajo',tag:'TRA',lab:'Trabajo',s:[
+ {h:'Profesiones, sectores y funciones',p:[
+  ['Je suis informaticien. (sin artículo)','La profesión va sin artículo: {fr:Je suis informaticien.}'],
+  ['Je travaille dans la communication.','O con el sector: {fr:Je travaille dans la communication.}'],
+  ['Sectores: le commerce · la finance · le tourisme','Algunos sectores: {fr:le commerce, la finance, le tourisme, l’informatique.}'],
+  ['Funciones: directeur, responsable marketing, chef de projet','Funciones: {fr:directeur général, responsable marketing, chef de projet.}']]}
+]},
+{n:'Gustos y frecuencia',tag:'GUS',lab:'Gustos',s:[
+ {h:'Expresar gustos',p:[
+  ['adorer > aimer (bien) > préférer > ne pas aimer > détester','De más a menos: adorer, aimer, préférer, ne pas aimer y détester.'],
+  ['J’adore les voyages. · J’aime bien l’avion.','{fr:J’adore les voyages. J’aime bien l’avion.}'],
+  ['Je n’aime pas… · Je déteste… · Je préfère le train.','{fr:Je n’aime pas les plateaux-repas. Je déteste l’avion. Je préfère le train.}']]},
+ {h:'La frecuencia',p:[
+  ['toujours > souvent > parfois / quelquefois > rarement > ne … jamais','De más a menos: toujours, souvent, parfois, rarement y ne jamais.'],
+  ['Nous voyageons toujours en classe affaires.','{fr:Nous voyageons toujours en classe affaires.}'],
+  ['Je voyage souvent. · J’écoute parfois de la musique.','{fr:Je voyage souvent. J’écoute parfois de la musique.}'],
+  ['Nous allons rarement à l’étranger.','{fr:Nous allons rarement à l’étranger.}'],
+  ['Je ne voyage jamais en train.','Y nunca, con la negación: {fr:Je ne voyage jamais en train.}']]}
+]},
+{n:'El tiempo',tag:'MET',lab:'El tiempo',s:[
+ {h:'IL FAIT o IL Y A',p:[
+  ['Il fait + adjetivo: beau · froid · chaud','Il fait va con un adjetivo: {fr:Il fait beau. Il fait froid. Il fait chaud.}'],
+  ['Il fait 19 degrés.','Y con la temperatura: {fr:Il fait dix-neuf degrés.}'],
+  ['Il y a + du / des + nombre: du soleil · du vent · des nuages','Il y a va con un nombre: {fr:Il y a du soleil. Il y a du vent. Il y a des nuages.}'],
+  ['Il pleut. · Le ciel est nuageux.','{fr:Il pleut. Le ciel est nuageux.}'],
+  ['Persona: J’ai froid · tiempo: Il fait froid','No lo confundas: la persona tiene frío, {fr:j’ai froid}; el tiempo hace frío, {fr:il fait froid.}']]},
+ {h:'Negación del tiempo',p:[
+  ['Il ne fait pas froid.','{fr:Il ne fait pas froid.}'],
+  ['Il n’y a pas de vent. (du → de)','{fr:Il n’y a pas de vent.} Fíjate: du pasa a de.']]}
+]},
+{n:'Números y fechas',tag:'NUM',lab:'Números',s:[
+ {h:'Los números',p:[
+  ['21 vingt et un · 31 trente et un (con «et», sin guion)','Veintiuno, treinta y uno: con et y sin guion. {fr:Vingt et un, trente et un.}'],
+  ['22 vingt-deux · 33 trente-trois (con guion)','Del veintidós en adelante, con guion: {fr:vingt-deux, trente-trois.}'],
+  ['40 quarante · 50 cinquante','{fr:Quarante, cinquante.}'],
+  ['La fecha: le 4 octobre 2026','La fecha: {fr:le quatre octobre deux mille vingt-six.}']]},
+ {h:'Deletrear',p:[
+  ['@ arobase · . point · - tiret · _ tiret du bas','Para deletrear un email: {fr:arobase, point, tiret, tiret du bas.}'],
+  ['é e accent aigu · è e accent grave · ç c cédille','{fr:E accent aigu, e accent grave, c cédille.}'],
+  ['majuscule · minuscule · tout attaché','{fr:Majuscule, minuscule, tout attaché.}']]}
+]},
+{n:'Vocabulario útil',tag:'VOC',lab:'Vocabulario',s:[
+ {h:'En el avión y en la maleta',p:[
+  ['un oreiller · une couverture · des écouteurs','En el avión: {fr:un oreiller, une couverture, des écouteurs.}'],
+  ['un verre d’eau · un café · un journal','{fr:Un verre d’eau, un café, un journal.}'],
+  ['un passeport · une carte d’identité · un portefeuille','En la maleta: {fr:un passeport, une carte d’identité, un portefeuille.}']]},
+ {h:'Frases de clase y deseos',p:[
+  ['Je ne comprends pas.','{fr:Je ne comprends pas.}'],
+  ['Vous pouvez répéter, s’il vous plaît ?','{fr:Vous pouvez répéter, s’il vous plaît ?}'],
+  ['Comment on dit… en français ?','{fr:Comment on dit en français ?}'],
+  ['Bonne journée ! · Bon voyage ! · Bonnes vacances !','Y los deseos: {fr:Bonne journée ! Bon voyage ! Bonnes vacances !}']]},
+ {h:'Fin del repaso',p:[
+  ['Lo más importante: verbos, negación, posesivos y à / en / au / aux','Fin. Si solo te da tiempo a repasar lo más importante: los verbos, la negación, los posesivos y las preposiciones de lugar.'],
+  ['Bonne chance !','{fr:Bonne chance !}']]}
+]}];
+/* Tablas como gráficas */
+Object.assign(FIGS,{
+ fr_etre:()=>tbl(['ÊTRE','AVOIR'],[['je suis','j’ai'],['tu es','tu as'],['il / elle est','il / elle a'],['nous sommes','nous avons'],['vous êtes','vous avez'],['ils / elles sont','ils / elles ont']]),
+ fr_aller:()=>tbl(['ALLER','FAIRE'],[['je vais','je fais'],['tu vas','tu fais'],['il / elle va','il / elle fait'],['nous allons','nous faisons'],['vous allez','vous faites'],['ils / elles vont','ils / elles font']]),
+ fr_er:()=>tbl(['','travailler','écouter'],[['je','travaille','j’écoute'],['tu','travailles','écoutes'],['il / elle','travaille','écoute'],['nous','travaillons','écoutons'],['vous','travaillez','écoutez'],['ils / elles','travaillent','écoutent']]),
+ fr_neg:()=>tbl(['Afirmativo','Negativo'],[['Je travaille.','Je ne travaille pas.'],['J’aime l’avion.','Je n’aime pas l’avion.'],['toujours','ne … jamais'],['tout','ne … rien'],['du / des vent','pas de vent']]),
+ fr_pos:()=>tbl(['','masc.','fem.','plural'],[['je','mon','ma','mes'],['tu','ton','ta','tes'],['il / elle','son','sa','ses'],['nous','notre','notre','nos'],['vous','votre','votre','vos'],['ils / elles','leur','leur','leurs']]),
+ fr_prep:()=>tbl(['Preposición','Con…','Ejemplo'],[['à','ciudad','à Paris'],['en','país femenino','en France'],['au','país masculino','au Portugal'],['aux','país plural','aux États-Unis'],['chez','empresa / persona','chez Nofisa']]),
+ fr_gus:()=>{const g=[['adorer','😍😍'],['aimer','😍'],['préférer','⚖'],['ne pas aimer','🙁'],['détester','🙁🙁']],f=['toujours','souvent','parfois','rarement','ne … jamais'];return `<text x="100" y="20" text-anchor="middle" class="y">Gustos</text><text x="300" y="20" text-anchor="middle" class="y">Frecuencia</text><line x1="200" y1="36" x2="200" y2="290" stroke="${G}"/>`+g.map((v,i)=>box(10,34+i*52,180,44,v[1]+'  '+v[0],i===0,14)).join('')+f.map((v,i)=>box(210,34+i*52,180,44,v,i===0,14)).join('')},
+ fr_met:()=>tbl(['IL FAIT + adjetivo','IL Y A + du / des'],[['beau','du soleil'],['froid','du vent'],['chaud','des nuages'],['19 degrés','—'],['Il pleut.','Le ciel est nuageux.']]),
+ fr_fem:()=>tbl(['Masculino','Femenino'],[['français','française'],['australien','australienne'],['directeur','directrice'],['vendeur','vendeuse'],['infirmier','infirmière'],['architecte','architecte']])
+});
+const FIG={'ÊTRE (ser, estar)':'fr_etre','AVOIR (tener)':'fr_etre','ALLER (ir, estar de salud)':'fr_aller','FAIRE (hacer)':'fr_aller','Conjugación de los verbos en -ER':'fr_er','NE … PAS':'fr_neg','NE … JAMAIS y NE … RIEN':'fr_neg','MON, TON, SON…':'fr_pos','Trampas de los posesivos':'fr_pos','À, EN, AU, AUX':'fr_prep','DANS y CHEZ':'fr_prep','Expresar gustos':'fr_gus','La frecuencia':'fr_gus','IL FAIT o IL Y A':'fr_met','Negación del tiempo':'fr_met','Nacionalidades':'fr_fem','Profesiones':'fr_fem'};
+const VOZKEY='voz-business';
+const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
+let figFor=-1;
+const $=id=>document.getElementById(id);
+const wc=t=>t.split(/\s+/).length;
+const words=S.map(s=>s.p.reduce((a,p)=>a+wc(p[1]),0));
+const total=words.reduce((a,b)=>a+b,0);
+let si=0,pi=-1,playing=false,muted=false,gen=0,timer=null,voices=[],voice=null,chosen=null,frVoice=null;
+const sy=window.speechSynthesis;
+const score=v=>(/natural/i.test(v.name)?100:0)+(/online/i.test(v.name)?60:0)+(/google/i.test(v.name)?50:0)+(/es-ES/i.test(v.lang)?10:0)+(/laura|elvira|alvaro/i.test(v.name)?5:0);
+function loadVoices(){
+  let nv=[];try{nv=sy.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){}
+  if(!nv.length&&voices.length)return; /* Edge vacía la lista un momento al cancelar: no perder la voz elegida */
+  voices=nv;
+  try{const fv=sy.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>score(b)-score(a)+(/fr-FR/i.test(b.lang)?3:0)-(/fr-FR/i.test(a.lang)?3:0));if(fv.length)frVoice=fv[0]}catch(e){}
+  let saved=null;try{saved=localStorage.getItem(VOZKEY)}catch(e){}
+  /* respeta la voz que hayas elegido aunque el navegador recargue la lista (Edge lo hace varias veces) */
+  voice=voices.find(v=>v.name===chosen)||voices.find(v=>v.name===saved)||voices[0]||null;
+  $('voz').innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${v.name.replace(/^Microsoft /,'').replace(/ - Spanish.*$/,'').replace(/\(.*?\)/g,'').trim()} · ${v.lang}</option>`).join(''):'<option>Voz del sistema</option>';
+  if(voice)$('voz').value=String(voices.indexOf(voice));
+}
+if(sy){loadVoices();sy.onvoiceschanged=loadVoices}else{muted=true}
+$('voz').onchange=()=>{voice=voices[+$('voz').value]||null;chosen=voice?voice.name:null;try{localStorage.setItem(VOZKEY,voice?voice.name:'')}catch(e){}restart()};
+
+/* Línea de tiempo: segundo de inicio de cada punto (a velocidad normal) */
+const FL=[];{let t=0;S.forEach((s,i)=>{s.p.forEach((p,j)=>{FL.push({si:i,pi:j,t});t+=wc(p[1])/2.4+.35});t+=.5});FL.D=t}
+const tAt=(a,b)=>{const it=FL.find(x=>x.si===a&&x.pi===Math.max(b,0));return it?it.t:0};
+$('seek').max=String(Math.round(FL.D*10));
+$('marks').innerHTML=T.map((t,i)=>{const f=S.findIndex(s=>s.ti===i);return `<i style="left:${tAt(f,0)/FL.D*100}%" title="${t.n}"><b>${t.tag||'T'+(i+1)}</b></i>`}).join('');
+/* En pantalla completa los controles se esconden si no mueves el ratón */
+let idleT=null;
+function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&playing&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if(playing&&!dragging)p.classList.add('idle')},2500)}
+['mousemove','touchstart','keydown','click'].forEach(ev=>$('player').addEventListener(ev,wake,{passive:true}));
+let dragging=false;
+$('seek').addEventListener('input',()=>{dragging=true;const sec=+$('seek').value/10,it=FL.filter(x=>x.t<=sec).pop()||FL[0],s=S[it.si],r=+$('rate').value;
+  const tip=$('tip');tip.hidden=false;tip.textContent=`${fmt(sec/r)} · ${s.h}`;tip.style.left=Math.min(85,Math.max(15,sec/FL.D*100))+'%'});
+$('seek').addEventListener('change',()=>{dragging=false;$('tip').hidden=true;seekTo(+$('seek').value/10)});
+function seekTo(sec){const it=FL.filter(x=>x.t<=sec).pop()||FL[0];const was=playing;stopVoice();si=it.si;pi=it.pi;$('big').hidden=true;render();if(was){playing=true;$('play').textContent='⏸ Pausa';pi--;const g=gen;timer=setTimeout(()=>{if(g===gen)step()},300)}}
+function flash(sym){const f=$('flash');f.textContent=sym;f.style.fontSize=sym.length>2?'18px':'';f.style.fontWeight=sym.length>2?'800':'';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+$('scr').addEventListener('click',e=>{if(e.target.closest('button'))return;flash(playing?'❚❚':'▶');play()});
+function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle');setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
+function toggleFull(){const p=$('player');
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  if(p.classList.contains('fb')){setFull(false);return}
+  const fb=()=>{if(!document.fullscreenElement&&!p.classList.contains('fb')){p.classList.add('fb');setFull(true)}};
+  const req=p.requestFullscreen||p.webkitRequestFullscreen;
+  if(req){try{const r=req.call(p);if(r&&r.catch)r.catch(fb)}catch(e){fb()}setTimeout(fb,600)}else fb()}
+document.addEventListener('fullscreenchange',()=>setFull(!!document.fullscreenElement));
+$('fs').onclick=toggleFull;
+$('chap').innerHTML=T.map((t,i)=>`<button type="button" data-t="${i}"><b>${t.tag?t.tag.replace(/^T/,''):i+1}</b><span>${t.n}<small>${t.s.length} diapositivas</small></span></button>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;go(S.findIndex(s=>s.ti===i),true)});
+
+function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function render(){
+  const s=S[si],t=T[s.ti];
+  $('tp').innerHTML=`<b>${t.lab||'Tema '+(s.ti+1)}</b> · ${t.n}`;
+  $('cnt').textContent=`${si+1} / ${S.length}`;
+  $('st').textContent=s.h;$('pts').classList.toggle('sm',!!s.sm);
+  if(figFor!==si){figFor=si;const f=s.fig&&FIGS[s.fig];$('body').classList.toggle('hasfig',!!f);$('fig').hidden=!f;
+    if(f){try{$('fig').innerHTML=`<svg viewBox="-4 -4 408 308" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica: ${s.h}">${f()}</svg>`}catch(e){$('fig').hidden=true;$('body').classList.remove('hasfig')}}else $('fig').innerHTML=''}
+  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');
+  const now=tAt(si,pi),r=+$('rate').value;
+  $('time').textContent=`${fmt(now/r)} / ${fmt(FL.D/r)}`;
+  if(!dragging)$('seek').value=String(Math.round(now*10));
+  T.forEach((tt,i)=>{$('chap').children[i].classList.toggle('cur',i===s.ti);$('marks').children[i].classList.toggle('cur',i===s.ti)});
+}
+/* Saltar ±5 s con las flechas. El tiempo dentro de un punto se estima desde que empezó a sonar. */
+let ptWall=0;
+function curTime(){const base=tAt(si,pi);if(!playing||pi<0)return base;return base+(performance.now()-ptWall)/1000*(+$('rate').value)}
+function jump(d){
+  const cur=curTime(),idx=pi<0?FL.findIndex(x=>x.si===si)-1:FL.findIndex(x=>x.si===si&&x.pi===pi);
+  let it=FL.filter(x=>x.t<=Math.max(0,Math.min(FL.D,cur+d))).pop()||FL[0];
+  const k=FL.indexOf(it);
+  if(d>0&&k<=idx)it=FL[Math.min(FL.length-1,idx+1)];               /* el salto cae en el mismo punto: pasa al siguiente */
+  if(d<0&&idx>=0&&k===idx&&cur-FL[idx].t<1.5)it=FL[Math.max(0,idx-1)];     /* recién empezado: vuelve al anterior */
+  flash(d>0?'+5 s':'−5 s');seekTo(it.t+.01)}
+function stopVoice(){gen++;clearTimeout(timer);try{sy&&sy.cancel()}catch(e){}}
+/* Habla un texto. Las partes escritas como {fr:...} se leen con una voz francesa (si el navegador tiene una). */
+function segs(text){const out=[];const re=/\{(fr):([^}]*)\}/g;let m,last=0;while((m=re.exec(text))){if(m.index>last)out.push({l:'es',t:text.slice(last,m.index)});out.push({l:m[1],t:m[2]});last=re.lastIndex}if(last<text.length)out.push({l:'es',t:text.slice(last)});return out.filter(x=>x.t.trim())}
+const plain=t=>t.replace(/\{fr:([^}]*)\}/g,'$1');
+function say(text,done){
+  const g=gen,rate=+$('rate').value;ptWall=performance.now();
+  const fallback=()=>{timer=setTimeout(()=>{if(g===gen)done()},Math.max(1800,wc(plain(text))/(2.4*rate)*1000+500))};
+  if(muted||!sy){fallback();return}
+  try{
+    /* vacía la cola: nunca debe quedar una frase antigua sonando sobre otra diapositiva */
+    const busy=sy.speaking||sy.pending;if(busy)sy.cancel();
+    const parts=segs(text);let failed=false;
+    const speakPart=k=>{if(g!==gen||failed)return;if(k>=parts.length){timer=setTimeout(done,350);return}
+      const part=parts[k];
+      /* la voz se busca por su nombre en la lista actual: Edge cambia los objetos de voz y, si se usa uno viejo, habla con su voz por defecto */
+      let v=part.l==='fr'?frVoice:voice;try{const fresh=v&&sy.getVoices().find(x=>x.name===v.name);if(fresh)v=fresh}catch(e){}
+      const u=new SpeechSynthesisUtterance(part.t);u.lang=v?v.lang:(part.l==='fr'?'fr-FR':'es-ES');if(v)u.voice=v;u.rate=part.l==='fr'?Math.min(rate,1)*.92:rate;
+      let ended=false,started=false;u.onstart=()=>{started=true};
+      u.onend=()=>{if(!ended&&g===gen){ended=true;speakPart(k+1)}};
+      u.onerror=e=>{if(!ended&&g===gen&&e.error!=='interrupted'&&e.error!=='canceled'){ended=true;failed=true;try{sy.cancel()}catch(x){}fallback()}};
+      sy.speak(u);
+      /* las voces online de Edge pueden tardar en arrancar: se espera hasta 8 s y, si no habla, se cancela para que no suene tarde */
+      setTimeout(()=>{if(g===gen&&!ended&&!started&&!sy.speaking){ended=true;failed=true;try{sy.cancel()}catch(x){}fallback()}},8000)};
+    /* tras cancelar, Edge necesita un momento; si se habla enseguida puede ignorar la voz elegida */
+    if(busy)timer=setTimeout(()=>speakPart(0),250);else speakPart(0);
+  }catch(e){fallback()}
+}
+function step(){
+  if(!playing)return;
+  const s=S[si];
+  if(pi<s.p.length-1){pi++;render();say(s.p[pi][1],step)}
+  else if(si<S.length-1){si++;pi=-1;render();timer=setTimeout(step,500)}
+  else{setPlay(false)}
+}
+function setPlay(v){playing=v;$('play').textContent=v?'⏸ Pausa':'▶ Reproducir';if(!v)stopVoice();if(typeof wake==='function')wake()}
+function play(){if(playing){setPlay(false);return}
+  setPlay(true);$('big').hidden=true;
+  if(pi>=0)pi--; /* repite el punto en el que se quedó */
+  step()}
+function restart(){render();if(playing){stopVoice();playing=true;if(pi>=0)pi--;step()}}
+function go(i,keep){const was=playing;stopVoice();si=Math.max(0,Math.min(S.length-1,i));pi=-1;render();$('big').hidden=true;if(was||keep){playing=true;$('play').textContent='⏸ Pausa';step()}}
+
+$('play').onclick=play;$('big').onclick=play;
+$('next').onclick=()=>go(si+1);$('prev').onclick=()=>go(pi>0?si:si-1);
+$('rate').onchange=restart;
+$('mute').onclick=()=>{muted=!muted||!sy;$('mute').textContent=muted?'🔇 Sin voz':'🔊 Voz';$('mute').setAttribute('aria-pressed',String(muted));restart()};
+document.addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('select,input'))return;if(e.code==='Space'){e.preventDefault();flash(playing?'❚❚':'▶');play()}else if(e.key==='ArrowRight'){e.preventDefault();jump(5)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-5)}else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'&&$('player').classList.contains('fb'))setFull(false)});
+if(!sy){$('mute').textContent='🔇 Sin voz';$('note').textContent='Este navegador no tiene voz: el vídeo avanza solo, en silencio.'}
+render();
+}
+</script>
+
+</body></html>

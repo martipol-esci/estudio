@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}.volver{display:inline-block;margin:0 0 8px;color:inherit;font-weight:700;text-decoration:none}.volver:hover{text-decoration:underline}</style>
+<title>Mates en vídeo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: repaso de examen que se ve como un vídeo
+   IDEA un reproductor de vídeo: pantalla, barra de tiempo arrastrable con marcas de capítulo, pantalla completa
+   PICTURE la pantalla 16:9 negra, donde los conceptos aparecen al ritmo de la voz
+   COLOUR blanco y negro, gris hormigón #d8d8d4, amarillo de seguridad #ffe600 solo para lo que se está diciendo
+   TYPE Hanken Grotesk 800 para títulos + Hanken Grotesk para texto
+   LAYOUT portátil: pantalla grande arriba, controles debajo, capítulos en rejilla; móvil: pantalla, controles, capítulos apilados */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ef);--mut:light-dark(#5b5b57,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--panel:light-dark(#f2f2ef,#242423);--y:#ffe600;--scr:#121212}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(16px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 18px}
+.pts.sm{gap:4px}.pts.sm li{font-size:clamp(12px,1.35vw,16px);line-height:1.25}
+.screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;min-height:clamp(380px,52vw,680px);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;gap:12px;padding:18px 24px 0;font-size:14px;color:#b9b9b4}
+.top b{color:var(--y);font-weight:700}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px clamp(18px,4vw,56px)}
+.body.hasfig{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(12px,2.5vw,32px);align-items:center}
+.fig{width:100%;aspect-ratio:4/3}
+.fig svg{width:100%;height:100%;display:block}
+.fig text{font-family:"Hanken Grotesk",system-ui,sans-serif;fill:#d8d8d4;font-size:13px}
+.fig .y{fill:#ffe600}.fig .yl{stroke:#ffe600}
+@media(max-width:700px){.body.hasfig{grid-template-columns:1fr}.fig{max-height:230px}}
+.st{font-size:clamp(22px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 clamp(10px,1.8vw,20px)}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:clamp(5px,1vw,11px)}
+.pts li{font-size:clamp(13px,1.65vw,20px);line-height:1.3;padding-left:18px;border-left:3px solid #3c3c3a;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s,border-color .35s}
+.pts li.on{opacity:1;transform:none}
+.pts li.now{border-left-color:var(--y)}
+.pts li.f{font-family:"Cambria Math","Times New Roman",serif;font-size:clamp(15px,1.9vw,23px);background:#1f1f1e;border-radius:8px;padding:5px 14px;border-left-color:var(--y)}
+.screen{cursor:pointer;user-select:none;padding-bottom:18px}
+.flash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;opacity:0;pointer-events:none}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.3)}}
+.seek{position:relative;margin:26px 0 6px;height:26px}
+.seek input{position:absolute;inset:0;width:100%;margin:0;accent-color:#e0c800;cursor:pointer;background:transparent;z-index:1}
+.marks{position:absolute;left:0;right:0;top:50%;height:18px;margin-top:-9px;pointer-events:none;z-index:2}
+.marks i{position:absolute;top:0;width:3px;height:18px;margin-left:-1px;background:#e5484d;border-radius:2px}
+.marks i b{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);font:700 11px/1 "Hanken Grotesk",system-ui,sans-serif;color:#e5484d;white-space:nowrap}
+.marks i:first-child{margin-left:0}.marks i:first-child b{left:0;transform:none}
+.marks i.cur{background:#ff2e36;width:4px}.marks i.cur b{color:#ff2e36;font-size:12px}
+#player.full{position:relative;padding:0}
+#player.full .screen{border-radius:0}
+#player.full .dock{position:absolute;left:0;right:0;bottom:0;padding:34px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000d 40%);transition:opacity .3s;z-index:5}
+#player.full.idle .dock{opacity:0;pointer-events:none}
+#player.full.idle,#player.full.idle .screen{cursor:none}
+.tip{position:absolute;bottom:30px;transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
+#player.full{background:#000;display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#f4f4f1;--mut:#a9a9a4;--line:#3a3a37;--panel:#1f1f1e;--ink:#f2f2ef;--bg:#000}
+#player.full .screen{flex:1;min-height:0;border-radius:8px}
+#player.fb{position:fixed;inset:0;z-index:100}
+#player.full .ctl{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px}
+#player.full .ctl button,#player.full .ctl select{min-height:38px;font-size:14px;padding:0 10px;flex:none}
+#player.full .ctl button.pri{min-width:0}
+#player.full .ctl .time{width:auto;margin-left:auto}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}}
+.big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#121212e6;border:0;color:#fff;font:inherit;cursor:pointer;flex-direction:column;gap:10px}
+.big[hidden]{display:none}
+.big i{font-style:normal;width:84px;height:84px;border-radius:50%;background:var(--y);color:#111;display:flex;align-items:center;justify-content:center;font-size:34px}
+.big span{font-size:18px}
+.bar{display:flex;height:6px;gap:3px;margin:14px 0 10px}
+.bar button{flex:var(--n) 1 0;border:0;padding:0;background:var(--line);border-radius:3px;cursor:pointer;position:relative;overflow:hidden}
+.bar button i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.bar button.cur i{background:#e0c800}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.ctl select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;max-width:100%}
+.ctl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;min-width:120px}
+.ctl .time{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+.chap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:22px}
+.chap button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:44px}
+.chap button b{font-size:20px;font-weight:800;min-width:1.4em}
+.chap button small{display:block;color:var(--mut);font-size:13px}
+.chap button.cur{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--y)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media(max-width:700px){.screen{min-height:480px}.top{padding:14px 16px 0}.ctl .time{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.pts li{transition:none;transform:none}}
+</style>
+</head><body>
+
+<div class="band">
+  <a class="volver" href="mates.html">← Mathematics</a>
+  <h1>Mathematics en vídeo</h1>
+  <p class="sub">Las 20 lectures con ejemplos resueltos paso a paso, fórmulas y gráficas. Sale de las lectures de Aula ESCI.</p>
+
+  <div id="player">
+  <div class="screen" id="scr" title="Toca para reproducir o pausar">
+    <div class="top"><span id="tp"></span><span id="cnt"></span></div>
+    <div class="body" id="body"><div><h2 class="st" id="st"></h2><ul class="pts" id="pts"></ul></div><div class="fig" id="fig" hidden></div></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <button class="big" id="big" type="button" aria-label="Reproducir"><i>▶</i><span>Reproducir</span></button>
+  </div>
+
+  <div class="dock" id="dock">
+  <div class="seek"><div class="marks" id="marks"></div><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Posición del vídeo"><span class="tip" id="tip" hidden></span></div>
+  <div class="ctl">
+    <button type="button" id="prev" aria-label="Diapositiva anterior">⏮ Atrás</button>
+    <button type="button" class="pri" id="play">▶ Reproducir</button>
+    <button type="button" id="next" aria-label="Diapositiva siguiente">Siguiente ⏭</button>
+    <select id="rate" aria-label="Velocidad"><option value="0.9">Lento</option><option value="1" selected>Normal</option><option value="1.15">Rápido</option><option value="1.3">Muy rápido</option></select>
+    <select id="voz" aria-label="Voz"></select>
+    <button type="button" id="mute" aria-pressed="false">🔊 Voz</button>
+    <span class="time" id="time"></span>
+    <button type="button" id="fs" aria-label="Pantalla completa" title="Pantalla completa (F)">⛶</button>
+  </div>
+  </div>
+  </div>
+  <p class="note" id="note">Toca la pantalla para pausar o seguir. Arrastra la barra para ir a un minuto concreto. Elige la voz en el desplegable: las más naturales dicen «Natural» u «Online» (Edge) o «Google» (Chrome). Teclado: espacio pausa, flechas ← → retroceden o avanzan 5 segundos, F pantalla completa.</p>
+
+  <div class="chap" id="chap"></div>
+</div>
+
+<script>
+{
+/* Cada punto: [lo que se ve, lo que dice la voz, 1 si es fórmula]. */
+/* ---------- Gráficas (SVG 400×300) ---------- */
+const G='#8a8a85',L='#d8d8d4',Y='#ffe600';
+function ax(xm,ym,xs,ys,xl,yl){
+  const X=x=>44+x/xm*336,Yp=y=>262-y/ym*244;
+  let s=`<line x1="44" y1="262" x2="388" y2="262" stroke="${G}"/><line x1="44" y1="262" x2="44" y2="12" stroke="${G}"/>`;
+  for(let v=xs;v<=xm;v+=xs)s+=`<text x="${X(v)}" y="280" text-anchor="middle">${v}</text>`;
+  for(let v=ys;v<=ym;v+=ys)s+=`<text x="36" y="${Yp(v)+4}" text-anchor="end">${v}</text>`;
+  s+=`<text x="388" y="298" text-anchor="end">${xl}</text><text x="48" y="12">${yl}</text>`;
+  return {X,Y:Yp,s};
+}
+const pt=(a,x,y,lab,c,dx=8,dy=-8)=>`<circle cx="${a.X(x)}" cy="${a.Y(y)}" r="5" fill="${c||Y}"/><text x="${a.X(x)+dx}" y="${a.Y(y)+dy}" ${c===G?'':'class="y"'}>${lab}</text>`;
+function curve(a,f,x0,x1,st){let d='';for(let i=0;i<=60;i++){const x=x0+(x1-x0)*i/60;d+=(i?'L':'M')+a.X(x).toFixed(1)+' '+a.Y(f(x)).toFixed(1)}return `<path d="${d}" fill="none" ${st}/>`}
+function tbl(head,rows,hl){
+  const cw=400/head.length,rh=Math.min(52,260/(rows.length+1));
+  let s=head.map((h,i)=>`<text x="${i*cw+8}" y="22" class="y">${h}</text>`).join('');
+  rows.forEach((r,j)=>{const y=34+j*rh;s+=`<rect x="0" y="${y}" width="400" height="${rh-4}" rx="6" fill="${j===hl?'#2a2a20':'#1f1f1e'}"/>`;r.forEach((c,i)=>{c.split('|').forEach((line,k)=>{s+=`<text x="${i*cw+8}" y="${y+18+k*16}" ${i===0?'style="font-weight:700"':''}>${line}</text>`})})});
+  return s;
+}
+const FIGS={
+ budget12:()=>{const a=ax(7,13,1,2,'pizzas (x)','zumos (y)');return a.s+`<polygon points="${a.X(0)},${a.Y(12)} ${a.X(6)},${a.Y(0)} ${a.X(0)},${a.Y(0)}" fill="#ffe60018"/><line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/><text x="${a.X(3.6)}" y="${a.Y(9.5)}">2x + y = 12</text><text x="${a.X(.4)}" y="${a.Y(2)}">asequible</text>`+pt(a,3,6,'(3, 6): gasta los 12 €')},
+ mrs:()=>{const a=ax(7,9,1,2,'x','y');return a.s+curve(a,x=>8/x,1,7,`stroke="${L}" stroke-width="2.5"`)+`<line x1="${a.X(0.5)}" y1="${a.Y(7)}" x2="${a.X(4)}" y2="${a.Y(0)}" stroke="${Y}" stroke-dasharray="6 5"/><text x="${a.X(3.6)}" y="${a.Y(3)}">indiferencia u = 8</text><text x="${a.X(3.3)}" y="${a.Y(4.6)}" class="y">pendiente = MRS = 2</text>`+pt(a,2,4,'(2, 4)',Y,-46,-10)},
+ optimum:()=>{const a=ax(7,13,1,2,'pizzas (x)','zumos (y)');return a.s+`<line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/>`+curve(a,x=>18/x,1.5,7,`stroke="${Y}" stroke-width="2"`)+`<text x="${a.X(4.6)}" y="${a.Y(4.9)}" class="y">u = 18</text><text x="${a.X(.3)}" y="${a.Y(12.4)}">presupuesto</text>`+pt(a,3,6,'óptimo (3, 6): se tocan')},
+ exam24:()=>{const a=ax(7,13,1,2,'x','y');return a.s+`<polygon points="${a.X(0)},${a.Y(12)} ${a.X(6)},${a.Y(0)} ${a.X(0)},${a.Y(0)}" fill="#ffe60014"/><line x1="${a.X(0)}" y1="${a.Y(12)}" x2="${a.X(6)}" y2="${a.Y(0)}" stroke="${L}" stroke-width="2.5"/><text x="${a.X(4.3)}" y="${a.Y(4.6)}" text-anchor="start">4x + 2y = 24</text>`+pt(a,2,8,'A u=16',G)+pt(a,3,6,'B u=18 ✓',Y,-72,20)+pt(a,4,4,'C u=16',G,10,14)+pt(a,4,6,'D cuesta 28 ✗',G)},
+ risk:()=>{const a=ax(50,8,10,2,'€','utilidad');return a.s+curve(a,x=>Math.sqrt(x),0,50,`stroke="${L}" stroke-width="2.5"`)+`<line x1="${a.X(0)}" y1="${a.Y(0)}" x2="${a.X(50)}" y2="${a.Y(7.071)}" stroke="${G}" stroke-dasharray="5 4"/><line x1="${a.X(12.5)}" y1="${a.Y(3.536)}" x2="${a.X(25)}" y2="${a.Y(3.536)}" stroke="${Y}" stroke-width="3"/><text x="${a.X(18.7)}" y="${a.Y(3.536)+18}" text-anchor="middle" class="y">RP = 12,50</text><text x="${a.X(31)}" y="${a.Y(7.6)}">u = √x</text>`+pt(a,12.5,3.536,'CE 12,50',Y,-62,-10)+pt(a,25,3.536,'EV 25 · EU 3,536',L,8,-10)+pt(a,20,4.472,'20 € seguros',G,-30,-12)},
+ goods:()=>{let s=`<text x="200" y="20" text-anchor="middle" class="y">Rival</text><text x="320" y="20" text-anchor="middle" class="y">No rival</text>`;const c=[['Private good','comida, ropa'],['Club good','suscripción'],['Common-pool','pesquerías'],['Public good','alumbrado']];[0,1].forEach(r=>[0,1].forEach(k=>{const x=140+k*120,y=34+r*120,d=c[r*2+k];s+=`<rect x="${x}" y="${y}" width="114" height="112" rx="8" fill="#1f1f1e" stroke="${G}"/><text x="${x+57}" y="${y+50}" text-anchor="middle" style="font-weight:700">${d[0]}</text><text x="${x+57}" y="${y+70}" text-anchor="middle">${d[1]}</text>`}));return s+`<text x="130" y="94" text-anchor="end" class="y">Excluible</text><text x="130" y="206" text-anchor="end" class="y">Difícil de</text><text x="130" y="222" text-anchor="end" class="y">excluir</text>`},
+ makebuy:()=>{const a=ax(4,60,1,10,'','coste');const b=[['Cotiza',40,G],['Exige tras invertir',55,Y],['Hacer dentro',50,L]];return `<line x1="44" y1="262" x2="388" y2="262" stroke="${G}"/>`+b.map((v,i)=>{const x=70+i*110,h=v[1]/60*230;return `<rect x="${x}" y="${262-h}" width="70" height="${h}" rx="4" fill="${v[2]}"/><text x="${x+35}" y="${256-h}" text-anchor="middle" ${v[2]===Y?'class="y"':''}>${v[1]}</text><text x="${x+35}" y="282" text-anchor="middle">${v[0]}</text>`}).join('')+`<text x="388" y="20" text-anchor="end" class="y">55 > 50 → make</text>`},
+ governance:()=>{const r=[['Market (buy)','Baja',70],['Hybrid (ally)','Media',140],['Hierarchy (make)','Alta',210]];return `<line x1="20" y1="262" x2="388" y2="262" stroke="${G}"/>`+r.map((v,i)=>{const x=34+i*122;return `<rect x="${x}" y="${262-v[2]}" width="100" height="${v[2]}" rx="6" fill="${i===2?Y:i===1?'#a8a8a2':'#5c5c58'}"/><text x="${x+50}" y="${255-v[2]}" text-anchor="middle" ${i===2?'class="y"':''}>${v[1]}</text><text x="${x+50}" y="284" text-anchor="middle">${v[0]}</text>`}).join('')+`<text x="20" y="18">especificidad e incertidumbre →</text>`},
+ valuechain:()=>{const sup=['Firm infrastructure','Human resource management','Technology development','Procurement'],pri=['Inbound logistics','Operations','Outbound logistics','Marketing & sales','Service'];let s=`<text x="0" y="14" class="y">Apoyo (4)</text>`;sup.forEach((t,i)=>{s+=`<rect x="0" y="${22+i*30}" width="400" height="26" rx="4" fill="#1f1f1e" stroke="${G}"/><text x="10" y="${40+i*30}">${t}</text>`});s+=`<text x="0" y="160" class="y">Primarias (5)</text>`;pri.forEach((t,i)=>{const x=i*80,w=76;s+=`<polygon points="${x},170 ${x+w-10},170 ${x+w},230 ${x+w-10},290 ${x},290 ${x+10},230" fill="#2a2a20" stroke="${Y}"/>`;t.split(' ').forEach((wd,k)=>{s+=`<text x="${x+w/2}" y="${222+k*15}" text-anchor="middle" style="font-size:11.5px">${wd}</text>`})});return s},
+ fiveforces:()=>{const b=(x,y,t,c)=>`<rect x="${x-70}" y="${y-24}" width="140" height="48" rx="8" fill="${c?'#2a2a20':'#1f1f1e'}" stroke="${c?Y:G}"/>`+t.split('|').map((l,k,arr)=>`<text x="${x}" y="${y+5+(k-(arr.length-1)/2)*15}" text-anchor="middle" ${c?'class="y"':''}>${l}</text>`).join('');const ar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="2"/>`;return ar(200,74,200,126)+ar(200,174,200,226)+ar(122,150,130,150)+ar(270,150,278,150)+b(200,50,'Threat of|new entrants')+b(200,150,'Rivalry among|competitors',1)+b(200,250,'Threat of|substitutes')+b(64,150,'Supplier|power')+b(336,150,'Buyer|power')},
+ asym:()=>`<line x1="20" y1="150" x2="380" y2="150" stroke="${G}" stroke-width="2"/><polygon points="380,150 368,143 368,157" fill="${G}"/><line x1="200" y1="96" x2="200" y2="204" stroke="${Y}" stroke-width="3"/><text x="200" y="86" text-anchor="middle" class="y">firma del contrato</text><text x="100" y="128" text-anchor="middle" style="font-weight:700">ANTES</text><text x="100" y="180" text-anchor="middle">Adverse selection</text><text x="100" y="198" text-anchor="middle">tipo oculto</text><text x="100" y="230" text-anchor="middle">screening · signalling</text><text x="300" y="128" text-anchor="middle" style="font-weight:700">DESPUÉS</text><text x="300" y="180" text-anchor="middle">Moral hazard</text><text x="300" y="198" text-anchor="middle">acción oculta</text><text x="300" y="230" text-anchor="middle">incentivos · supervisión</text>`,
+ bstar:()=>{const a=ax(4,1.1,1,.5,'r·c·σ²','b*');return a.s+curve(a,k=>1/(1+k),0,4,`stroke="${Y}" stroke-width="2.5"`)+pt(a,0,1,'b* = 1',L,10,4)+pt(a,1,.5,'b* = 0,5')+pt(a,3,.25,'b* = 0,25',L)+`<text x="${a.X(1.8)}" y="${a.Y(.85)}">más riesgo, esfuerzo o ruido</text><text x="${a.X(1.8)}" y="${a.Y(.85)+16}">→ incentivo más suave</text>`},
+ plc:()=>{const a=ax(4,1.1,10,10,'','ventas');const f=t=>t<3?1/(1+Math.exp(-3*(t-1.4))):1/(1+Math.exp(-3*(1.6)))-0.5*(t-3)**1.5;let s=a.s.replace(/<text x="[^"]*" y="280"[^>]*>[^<]*<\/text>/g,'')+curve(a,t=>Math.max(0.03,f(t)),0,4,`stroke="${Y}" stroke-width="3"`);[['Introduction',0,.8],['Growth',.8,1.9],['Maturity',1.9,3.1],['Decline',3.1,4]].forEach((p,i)=>{s+=(i?`<line x1="${a.X(p[1])}" y1="20" x2="${a.X(p[1])}" y2="262" stroke="${G}" stroke-dasharray="4 4"/>`:'')+`<text x="${a.X((p[1]+p[2])/2)}" y="282" text-anchor="middle">${p[0]}</text>`});return s},
+ fourc:()=>tbl(['4Ps (empresa)','4Cs (cliente)'],[['Product','Customer value'],['Price','Cost (dinero, tiempo…)'],['Place','Convenience'],['Promotion','Communication']]),
+ supply:()=>{const n=['2nd-tier','1st-tier','Empresa','Distribuidor','Cliente'];let s='';n.forEach((t,i)=>{const x=6+i*80;s+=`<rect x="${x}" y="120" width="70" height="56" rx="8" fill="${i===2?'#2a2a20':'#1f1f1e'}" stroke="${i===2?Y:G}"/><text x="${x+35}" y="152" text-anchor="middle" style="font-size:11px" ${i===2?'class="y"':''}>${t}</text>`;if(i<4)s+=`<line x1="${x+70}" y1="148" x2="${x+80}" y2="148" stroke="${G}" stroke-width="2"/>`});return s+`<text x="126" y="98" text-anchor="middle" class="y">← Upstream</text><text x="126" y="80" text-anchor="middle">proveedores</text><text x="326" y="98" text-anchor="middle" class="y">Downstream →</text><text x="326" y="80" text-anchor="middle">clientes</text><text x="200" y="220" text-anchor="middle">Inputs → transformation → outputs</text>`},
+ integrate:()=>tbl(['Factor','Integrar','Externalizar'],[['Especificidad','Alta','Baja'],['Incertidumbre','Alta','Baja'],['Importancia','Central','No central'],['Tecnología','Estable','Cambia rápido'],['Mercado','Pocos prov.','Muchos prov.']]),
+ tvm:()=>{const d=[['A: 2 M$ en 1 año',2,1.923],['B: 2 M$ en 2 años',2,1.849],['C: 3 M$ en 2 años',3,2.774]];let s=`<text x="0" y="16">Cobro futuro (gris) y su PV hoy (amarillo), i = 4 %</text>`;d.forEach((v,i)=>{const y=42+i*82;s+=`<text x="0" y="${y}">${v[0]}</text><rect x="0" y="${y+8}" width="${v[1]/3*360}" height="20" rx="3" fill="#4a4a47"/><rect x="0" y="${y+32}" width="${v[2]/3*360}" height="20" rx="3" fill="${Y}"/><text x="${v[2]/3*360+6}" y="${y+47}" class="y">${v[2].toFixed(2).replace('.',',')} M$</text>`});return s}
+};
+/* ---------- Ilustraciones de contexto ---------- */
+const box=(x,y,w,h,t,hi,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hi?'#2a2a20':'#1f1f1e'}" stroke="${hi?Y:G}"/>`+String(t).split('|').map((l,k,a)=>`<text x="${x+w/2}" y="${y+h/2+5+(k-(a.length-1)/2)*16}" text-anchor="middle" ${hi?'class="y"':''} ${fs?`style="font-size:${fs}px"`:''}>${l}</text>`).join('');
+Object.assign(FIGS,{
+ sqrtmap:()=>box(10,40,130,70,'Euros (€)|EV · CE · RP',0)+box(260,40,130,70,'Utilidad|EU · u(x)',1)+`<line x1="142" y1="60" x2="256" y2="60" stroke="${Y}" stroke-width="3"/><polygon points="258,60 246,53 246,67" fill="${Y}"/><text x="200" y="50" text-anchor="middle" class="y">√  (aplicar u)</text><line x1="258" y1="92" x2="144" y2="92" stroke="${L}" stroke-width="3"/><polygon points="142,92 154,85 154,99" fill="${L}"/><text x="200" y="118" text-anchor="middle">²  (deshacer la raíz)</text>`+box(10,150,185,60,'EV = 25 €|sin raíz',0,13)+box(205,150,185,60,'EU = 3,536|con raíz',1,13)+box(10,222,185,60,'CE = 3,536² = 12,50 €|al cuadrado',0,13)+box(205,222,185,60,'RP = 25 − 12,50 €|resta, sin raíz',0,13),
+ axioms:()=>box(10,110,90,60,'A',1,22)+box(155,110,90,60,'B',0,22)+box(300,110,90,60,'C',0,22)+`<text x="128" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><text x="272" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><path d="M55 104 Q200 20 345 104" fill="none" stroke="${Y}" stroke-width="2.5"/><polygon points="345,104 333,96 337,108" fill="${Y}"/><text x="200" y="52" text-anchor="middle" class="y">transitivity: A &gt; C</text><text x="200" y="222" text-anchor="middle">completeness: siempre puedes comparar dos</text><text x="200" y="244" text-anchor="middle">monotonicity: más es mejor que menos</text>`,
+ urn:()=>{let s=`<path d="M120 60 L120 80 Q70 110 70 180 Q70 280 200 280 Q330 280 330 180 Q330 110 280 80 L280 60 Z" fill="#1f1f1e" stroke="${G}" stroke-width="2"/>`;let k=0;for(let r=0;r<6;r++)for(let c=0;c<9;c++){const x=104+c*24+(r%2)*10,y=124+r*24;if(x>300)continue;const red=k<18;s+=`<circle cx="${x}" cy="${y}" r="9" fill="${red?'#e5484d':'#6a6a66'}"/>`+(red?'':`<text x="${x}" y="${y+4}" text-anchor="middle" style="font-size:10px;fill:#111">?</text>`);k++}return s+`<text x="200" y="30" text-anchor="middle">30 rojas (probabilidad 1/3, conocida)</text><text x="200" y="48" text-anchor="middle" class="y">60 negras o amarillas: proporción desconocida</text>`},
+ nash:()=>`<text x="250" y="24" text-anchor="middle" class="y">Empresa 2</text><text x="190" y="48" text-anchor="middle">Estándar A</text><text x="310" y="48" text-anchor="middle">Estándar B</text><text x="60" y="110" text-anchor="middle">Estándar A</text><text x="60" y="210" text-anchor="middle">Estándar B</text><text x="60" y="160" text-anchor="middle" class="y">Empresa 1</text>`+box(130,60,118,94,'ganan las dos|equilibrio Nash',1,13)+box(252,60,118,94,'pierden|compatibilidad',0,13)+box(130,158,118,94,'pierden|compatibilidad',0,13)+box(252,158,118,94,'ganan las dos|equilibrio Nash',1,13)+`<text x="250" y="282" text-anchor="middle">dos equilibrios: el peor puede quedarse</text>`,
+ agencyfig:()=>box(10,100,130,70,'Principal|(accionistas)',0)+box(260,100,130,70,'Agent|(CEO)',1)+`<line x1="140" y1="122" x2="258" y2="122" stroke="${L}" stroke-width="2"/><polygon points="258,122 246,116 246,128" fill="${L}"/><text x="200" y="112" text-anchor="middle">delega la tarea</text><text x="200" y="160" text-anchor="middle" class="y">otros objetivos</text><text x="200" y="178" text-anchor="middle" class="y">+ información oculta</text><text x="75" y="214" text-anchor="middle">monitoring</text><text x="75" y="232" text-anchor="middle">(paga el principal)</text><text x="325" y="214" text-anchor="middle">bonding</text><text x="325" y="232" text-anchor="middle">(paga el agente)</text><text x="200" y="270" text-anchor="middle">residual loss: lo que se pierde igualmente</text>`,
+ stool:()=>`<ellipse cx="200" cy="70" rx="150" ry="28" fill="#2a2a20" stroke="${Y}" stroke-width="2"/><text x="200" y="76" text-anchor="middle" class="y">Organizational architecture</text><line x1="80" y1="92" x2="50" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="200" y1="98" x2="200" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="320" y1="92" x2="350" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><text x="50" y="276" text-anchor="middle">Decision rights</text><text x="200" y="276" text-anchor="middle">Evaluation</text><text x="350" y="276" text-anchor="middle">Rewards</text><text x="200" y="298" text-anchor="middle" style="font-size:12px">si una pata no encaja, se cae</text>`,
+ central:()=>box(130,20,140,60,'Central|diseño · logística',1)+[0,1,2,3].map(i=>{const x=12+i*98;return `<line x1="200" y1="80" x2="${x+42}" y2="196" stroke="${G}"/>`+box(x,196,84,56,'Tienda|pedidos',0,12)}).join('')+`<text x="200" y="134" text-anchor="middle" style="font-size:12px">centralizar → information costs</text><text x="200" y="282" text-anchor="middle" style="font-size:12px">descentralizar → agency costs</text>`,
+ apples:()=>{const barrel=(x,bad)=>`<path d="M${x} 110 Q${x-8} 190 ${x} 270 L${x+140} 270 Q${x+148} 190 ${x+140} 110 Z" fill="${bad?'#2b1f1a':'#1f1f1e'}" stroke="${bad?'#8a5a3a':G}" stroke-width="2"/><line x1="${x-4}" y1="160" x2="${x+144}" y2="160" stroke="${G}"/><line x1="${x-4}" y1="220" x2="${x+144}" y2="220" stroke="${G}"/>`;const ap=(x,y,b)=>`<circle cx="${x}" cy="${y}" r="13" fill="${b?'#7a5a2a':'#e5484d'}"/><line x1="${x}" y1="${y-13}" x2="${x+3}" y2="${y-20}" stroke="#6a8a3a" stroke-width="2"/>`;let s=barrel(30,0)+barrel(230,1);[[60,98],[88,96],[116,98],[74,74],[102,74]].forEach((p,i)=>s+=ap(p[0],p[1],i===4));[[260,98],[288,96],[316,98],[274,74],[302,74]].forEach(p=>s+=ap(p[0],p[1],1));return s+`<text x="100" y="296" text-anchor="middle">Bad apple: una persona</text><text x="300" y="296" text-anchor="middle" class="y">Bad barrel: el sistema</text>`},
+ corp:()=>box(140,115,120,60,'Empresa',1)+box(150,10,100,46,'Upstream|proveedores',0,12)+box(150,234,100,46,'Downstream|clientes',0,12)+box(300,115,96,60,'Negocio|relacionado',0,12)+`<line x1="200" y1="56" x2="200" y2="113" stroke="${L}" stroke-width="2"/><line x1="200" y1="177" x2="200" y2="232" stroke="${L}" stroke-width="2"/><line x1="262" y1="145" x2="298" y2="145" stroke="${L}" stroke-width="2"/><text x="210" y="92" style="font-size:12px">vertical</text><text x="300" y="100" style="font-size:12px">horizontal</text><circle cx="64" cy="145" r="44" fill="none" stroke="${G}" stroke-width="2"/><ellipse cx="64" cy="145" rx="18" ry="44" fill="none" stroke="${G}"/><line x1="20" y1="145" x2="108" y2="145" stroke="${G}"/><text x="64" y="210" text-anchor="middle" style="font-size:12px">global</text><line x1="110" y1="145" x2="138" y2="145" stroke="${L}" stroke-width="2"/>`,
+ talent:()=>{const col=(x,t,sub,icon)=>box(x,40,120,200,'',0)+icon+`<text x="${x+60}" y="190" text-anchor="middle" class="y" style="font-weight:700">${t}</text>`+sub.split('|').map((l,k)=>`<text x="${x+60}" y="${212+k*16}" text-anchor="middle" style="font-size:12px">${l}</text>`).join('');return col(4,'Make','formar juniors|tarda',`<path d="M64 150 L64 100" stroke="#6ac36a" stroke-width="4"/><path d="M64 112 Q40 96 38 74 Q62 80 64 108" fill="#6ac36a"/><path d="M64 104 Q86 86 92 64 Q68 72 64 100" fill="#6ac36a"/>`)+col(140,'Buy','con experiencia|más caro',`<rect x="172" y="88" width="56" height="62" rx="6" fill="${Y}"/><path d="M186 88 Q186 66 200 66 Q214 66 214 88" fill="none" stroke="${Y}" stroke-width="4"/>`)+col(276,'Borrow','autónomos|menos control',`<circle cx="336" cy="112" r="34" fill="none" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="336" y2="90" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="352" y2="120" stroke="${L}" stroke-width="4"/>`)},
+ target:()=>{const tg=(cx,lab,ox,oy,hi)=>{let s='';[60,44,28,12].forEach((r,i)=>s+=`<circle cx="${cx}" cy="130" r="${r}" fill="${i%2?'#1f1f1e':'#2c2c2a'}" stroke="${G}"/>`);[[0,0],[6,-4],[-5,5],[4,6],[-6,-5]].forEach(d=>s+=`<circle cx="${cx+ox+d[0]}" cy="${130+oy+d[1]}" r="4" fill="${Y}"/>`);return s+`<text x="${cx}" y="226" text-anchor="middle" ${hi?'class="y"':''}>${lab}</text>`};return tg(100,'Fiable, no válida',32,-30)+tg(300,'Fiable y válida',0,0,1)+`<text x="200" y="266" text-anchor="middle">los disparos juntos = consistencia (reliability)</text><text x="200" y="284" text-anchor="middle">en el centro = mide lo que importa (validity)</text>`},
+ hrm:()=>{const m=[['Absenteeism','7,6 % (2025)'],['Turnover','rotación'],['Time-to-hire','días'],['Cost-per-hire','€'],['Quality of hire','rendimiento'],['Engagement','implicación'],['Pay equity','equidad']];return m.map((v,i)=>box(4+(i%3)*132,8+Math.floor(i/3)*96,124,86,v[0]+'|'+v[1],i===0,13)).join('')+'<text x="300" y="262" text-anchor="middle" style="font-size:12px">una métrica describe,</text><text x="300" y="280" text-anchor="middle" style="font-size:12px">no demuestra la causa</text>'},
+ debtequity:()=>`<rect x="40" y="40" width="130" height="230" rx="6" fill="#1f1f1e" stroke="${G}"/><rect x="40" y="170" width="130" height="100" fill="${Y}"/><rect x="40" y="70" width="130" height="100" fill="#5c5c58"/><text x="105" y="225" text-anchor="middle" style="fill:#111;font-weight:700">Debt</text><text x="105" y="125" text-anchor="middle" style="font-weight:700">Equity</text><text x="105" y="30" text-anchor="middle">cash flows de la empresa</text><text x="190" y="214" class="y">1.º cobra la deuda:</text><text x="190" y="232" class="y">pago fijo</text><text x="190" y="114">2.º el accionista:</text><text x="190" y="132">residual claim,</text><text x="190" y="150">cobra lo que queda</text>`,
+ fourp:()=>[['Product','qué ofreces'],['Price','cuánto paga'],['Place','canales y logística'],['Promotion','cómo comunicas']].map((v,i)=>box(8+(i%2)*196,14+Math.floor(i/2)*142,188,134,v[0]+'|'+v[1],i===2)).join(''),
+ resil:()=>{const d=[['Safety stock','inventario extra'],['Dual sourcing','2 proveedores'],['Nearshoring','producir cerca'],['Supplier mapping','ver más allá del 1.er nivel']];return `<path d="M200 20 L330 60 Q330 200 200 280 Q70 200 70 60 Z" fill="#1f1f1e" stroke="${Y}" stroke-width="2"/>`+d.map((v,i)=>`<text x="200" y="${96+i*44}" text-anchor="middle" class="y" style="font-weight:700">${v[0]}</text><text x="200" y="${113+i*44}" text-anchor="middle" style="font-size:12px">${v[1]}</text>`).join('')}
+});
+/* Cada punto: [lo que se ve, lo que dice la voz, 1 si es fórmula]. Sale de las Lectures 1–20 de AulaESCI. */
+const T=[
+{n:'El examen',tag:'EX',lab:'Examen',s:[
+ {h:'Cómo es el examen final',p:[
+  ['Viernes 11 de diciembre · 9:00 · 2 horas','El examen final de mates es el viernes once de diciembre a las nueve, y dura dos horas.'],
+  ['6 puntos: 3 problemas de 2 puntos','Seis puntos son tres problemas de dos puntos cada uno.'],
+  ['P1: lectures 1–6 · P2: 7–16 · P3: 17–20','El problema uno es de las lectures uno a seis, el dos de la siete a la dieciséis y el tres de la diecisiete a la veinte.'],
+  ['4 puntos: 10 preguntas test (+1 · −0,33 · en blanco 0)','Cuatro puntos son diez preguntas tipo test: un acierto suma uno, un fallo resta cero coma treinta y tres y en blanco es cero.'],
+  ['Hoja A4 de apuntes a mano, por las dos caras','Puedes llevar una hoja A4 escrita a mano por las dos caras. Y necesitas al menos un cuatro en el examen.']]}
+]},
+{n:'Percentages',tag:'L1',lab:'Lecture 1',s:[
+ {h:'L1 · Subidas y bajadas',p:[
+  ['P_f = P_0 · (1 + i)  ·  P_f = P_0 · (1 − i)','Lecture uno. Para subir un porcentaje multiplicas por uno más i; para bajarlo, por uno menos i. Siempre con i en decimal.',1],
+  ['i = p / 100 → 21 % = 0,21','Si te dan un porcentaje p, i es p entre cien. Veintiuno por ciento es cero coma veintiuno.'],
+  ['IVA: 100 € · 1,21 = 121 €','Ejemplo: un producto de cien euros con un veintiuno por ciento de IVA cuesta cien por uno coma veintiuno, ciento veintiún euros.'],
+  ['Sin IVA: 200 / 1,21 ≈ 165,29 €','Si con IVA vale doscientos, sin IVA vale doscientos entre uno coma veintiuno: ciento sesenta y cinco con veintinueve.'],
+  ['Descuento: 100 / 0,85 ≈ 117,65 € (precio original)','Si tras un quince por ciento de descuento pagas cien, el precio original era cien entre cero coma ochenta y cinco: ciento diecisiete con sesenta y cinco.']]},
+ {h:'L1 · Cambios seguidos',p:[
+  ['Se multiplican los factores: P_f = P_0 (1 ± i₁)(1 ± i₂)…','Cuando hay varios cambios seguidos, se multiplican los factores. El orden no importa.',1],
+  ['200 · 0,9 · 1,21 = 217,8 €','Ejemplo: doscientos euros, un diez por ciento de descuento y luego IVA: doscientos por cero coma nueve por uno coma veintiuno, doscientos diecisiete con ocho.'],
+  ['+3 % y +4 %: 1,03 · 1,04 = 1,0712 → 7,12 %','Subir un tres y luego un cuatro por ciento no es un siete: es uno coma cero tres por uno coma cero cuatro, un siete coma doce por ciento.'],
+  ['−3 % y +4 %: 0,97 · 1,04 = 1,0088 → 0,88 %','Bajar un tres y subir un cuatro da un cero coma ochenta y ocho por ciento.'],
+  ['i = P_f / P_0 − 1 (subida) · i = 1 − P_f / P_0 (bajada)','Para despejar el porcentaje: i es P final entre P inicial menos uno si sube, o uno menos ese cociente si baja.']]}
+]},
+{n:'Sequences',tag:'L2',lab:'Lectures 2–3',s:[
+ {h:'L2 · Sucesiones aritméticas y geométricas',p:[
+  ['Aritmética: se suma d · a_n = a₀ + n·d','Lecture dos. En una sucesión aritmética siempre se suma lo mismo, d. El término general es a cero más n por d.',1],
+  ['a₀ = 3, d = 5 → 3, 8, 13, 18…','Ejemplo: a cero igual a tres y d igual a cinco: tres, ocho, trece, dieciocho.'],
+  ['Geométrica: se multiplica r · a_n = a₀ · rⁿ','En una geométrica siempre se multiplica por lo mismo, r. El término general es a cero por r elevado a n.',1],
+  ['a₀ = 3, r = 2 → 3, 6, 12, 24, 48…','Ejemplo: a cero igual a tres y r igual a dos: tres, seis, doce, veinticuatro.'],
+  ['Fórmula explícita (aₙ con n) vs recursiva (con el anterior)','Una fórmula explícita calcula cualquier término con n; una recursiva necesita el término anterior.']]},
+ {h:'L3 · Límites y sumas',p:[
+  ['rⁿ → 0 si |r| < 1 · diverge si r > 1','Lecture tres. r elevado a n tiende a cero si r está entre menos uno y uno, y diverge si r es mayor que uno.'],
+  ['Suma aritmética: s_n = (a₀ + a_n)/2 · (n + 1)','La suma de una aritmética es el primero más el último, entre dos, por el número de términos.',1],
+  ['5 + 15 + … + 255: n = 25 → (5 + 255)/2 · 26 = 3380','Ejemplo: cinco más quince hasta doscientos cincuenta y cinco. Con d igual a diez, n es veinticinco, y la suma es tres mil trescientos ochenta.'],
+  ['Suma geométrica: s_n = a₀ (1 − rⁿ⁺¹)/(1 − r)','La suma de una geométrica es a cero por uno menos r elevado a n más uno, entre uno menos r.',1],
+  ['Infinita, si |r| < 1: s∞ = a₀ / (1 − r)','Si la suma es infinita y r está entre menos uno y uno, es a cero entre uno menos r.',1],
+  ['5 + 5·0,9 + 5·0,9² + … = 5 / 0,1 = 50','Ejemplo: cinco más cinco por cero coma nueve, y así hasta el infinito, da cinco entre cero coma uno: cincuenta.']]}
+]},
+{n:'Interest',tag:'L4',lab:'Lecture 4',s:[
+ {h:'L4 · Interés simple y compuesto',p:[
+  ['Simple: C_t = C₀ (1 + i·t) → aritmética','Lecture cuatro. En el interés simple los intereses no se reinvierten: es una sucesión aritmética.',1],
+  ['1000 € al 4 % durante 5 años → 1200 €','Ejemplo: mil euros al cuatro por ciento simple durante cinco años: doscientos de intereses, mil doscientos en total.'],
+  ['Compuesto: C_t = C₀ (1 + i)ᵗ → geométrica','En el compuesto los intereses se suman al capital: es una geométrica.',1],
+  ['2000 € al 5 % durante 4 años → 2431,01 €','Ejemplo: dos mil euros al cinco por ciento compuesto durante cuatro años: dos mil cuatrocientos treinta y uno.'],
+  ['m veces al año: C_t = C₀ (1 + i/m)^(m·t)','Si se capitaliza m veces al año, divides i entre m y el exponente es m por t.',1],
+  ['1000 € al 6 % semestral, 5 años → 1343,92 €','Por ejemplo, mil euros al seis por ciento semestral durante cinco años dan mil trescientos cuarenta y tres con noventa y dos.']]}
+]},
+{n:'EAR and present value',tag:'L5',lab:'Lecture 5',s:[
+ {h:'L5 · EAR y valor actual',p:[
+  ['i_EAR = (1 + i/m)^m − 1','Lecture cinco. El EAR convierte un tipo con varios periodos al año en un tipo anual equivalente, para poder comparar.',1],
+  ['4 % semestral: (1,02)² − 1 = 4,04 %','Ejemplo: un cuatro por ciento semestral da un EAR del cuatro coma cero cuatro por ciento.'],
+  ['4 % trimestral: (1,01)⁴ − 1 ≈ 4,06 %','Trimestral, cuatro coma cero seis. Cuantas más veces al año, más EAR.'],
+  ['Valor actual: C₀ = C_f / (1 + i/m)^(m·t)','El valor actual es lo que tienes que invertir hoy: despejas C cero dividiendo.',1],
+  ['1000 € en 3 años al 3 % semestral → C₀ = 914,54 €','Ejemplo: para tener mil euros en tres años al tres por ciento semestral necesitas hoy novecientos catorce con cincuenta y cuatro.']]}
+]},
+{n:'Mortgages',tag:'L6',lab:'Lecture 6',s:[
+ {h:'L6 · La cuota de una hipoteca',p:[
+  ['A = C · i′ / (1 − (1 + i′)⁻ⁿ)','Lecture seis. La cuota de una hipoteca es C por i prima, entre uno menos uno más i prima elevado a menos n.',1],
+  ['i′ = i / m (tipo del periodo) · n = m·t (nº de cuotas)','i prima es el tipo de cada periodo, i entre m, y n el número total de cuotas, m por t.'],
+  ['400 000 €, 3 %, 20 años, mensual: i′ = 0,0025 · n = 240','Ejemplo: un piso de cuatrocientos mil euros, al tres por ciento, a veinte años con cuotas mensuales. i prima es cero coma cero cero veinticinco y n son doscientas cuarenta cuotas.'],
+  ['A ≈ 2218,39 € al mes','La cuota sale dos mil doscientos dieciocho con treinta y nueve euros al mes.'],
+  ['Al principio pagas sobre todo intereses','Al principio casi todo es interés; al final, casi todo es capital.']]},
+ {h:'L6 · Cancelar antes',p:[
+  ['Lo que queda: C = A · (1 − (1 + i′)⁻ᵏ) / i′','Para cancelar antes, calculas el valor actual de las k cuotas que faltan.',1],
+  ['200 000 £, 2 %, 20 años: A ≈ 1012,15 £','Ejemplo: doscientas mil libras al dos por ciento a veinte años: la cuota es mil doce con quince.'],
+  ['Tras 24 meses, k = 216 → quedan ≈ 183 408,87 £','Tras veinticuatro meses quedan doscientas dieciséis cuotas, y la deuda pendiente es de unas ciento ochenta y tres mil cuatrocientas libras.']]}
+]},
+{n:'Functions: domain and range',tag:'L7',lab:'Lecture 7',s:[
+ {h:'L7 · Dominio',p:[
+  ['Dominio: los x en los que se puede calcular f(x)','Lecture siete. El dominio son los valores de x con los que la función se puede calcular.'],
+  ['Polinomios y exponenciales: todo ℝ','Los polinomios y las exponenciales se pueden calcular siempre: dominio, todos los reales.'],
+  ['1/(x − 3): x ≠ 3 · √(x − 3): x ≥ 3','En una fracción, el denominador no puede ser cero. En una raíz par, lo de dentro debe ser mayor o igual que cero.'],
+  ['log(g(x)): g(x) > 0','En un logaritmo, lo de dentro debe ser estrictamente positivo.'],
+  ['log(x² − 4): (x − 2)(x + 2) > 0 → (−∞, −2) ∪ (2, ∞)','Ejemplo: logaritmo de x al cuadrado menos cuatro. Factorizas y estudias el signo: el dominio es menos infinito a menos dos, unión dos a infinito.']]},
+ {h:'L7 · Recorrido e inecuaciones',p:[
+  ['Recorrido: los valores que toma f(x)','El recorrido son los valores que puede tomar la función.'],
+  ['x²: [0, ∞) · 1/x: ℝ \\ {0} · ln x: ℝ','x al cuadrado da de cero a infinito; uno entre x, todo menos el cero; el logaritmo, todos los reales.'],
+  ['Inecuación cuadrática: raíces → intervalos → probar signo','Para resolver una inecuación de segundo grado: buscas las raíces, haces intervalos y pruebas el signo en cada uno.'],
+  ['x² − 5x + 6 > 0 → (x−2)(x−3) > 0 → (−∞, 2) ∪ (3, ∞)','Ejemplo: x al cuadrado menos cinco x más seis mayor que cero. Las raíces son dos y tres, y es positivo fuera: menos infinito a dos, unión tres a infinito.'],
+  ['Multiplicar por un negativo → se da la vuelta al signo','Recuerda: si multiplicas o divides por un número negativo, la desigualdad cambia de sentido.']]}
+]},
+{n:'Shifting graphs',tag:'L8',lab:'Lecture 8',s:[
+ {h:'L8 · Desplazar gráficas',p:[
+  ['f(x) + k: sube k · f(x) − k: baja k','Lecture ocho. Sumar k fuera sube la gráfica; restar k la baja.'],
+  ['f(x + k): izquierda · f(x − k): derecha','Sumar k dentro mueve la gráfica a la izquierda; restar, a la derecha. Es al revés de lo que parece.'],
+  ['−f(x): reflejo en el eje x · f(−x): en el eje y','Un signo menos fuera la refleja respecto al eje x; dentro, respecto al eje y.'],
+  ['(x + 2)² + 3: x² 2 a la izquierda y 3 arriba','Ejemplo: x más dos al cuadrado más tres es la parábola movida dos a la izquierda y tres arriba.'],
+  ['−(x − 2)² + 3: derecha 2, reflejada, arriba 3','Y menos x menos dos al cuadrado más tres: dos a la derecha, boca abajo y tres arriba.']]}
+]},
+{n:'Linear and exponential',tag:'L9',lab:'Lecture 9',s:[
+ {h:'L9 · Recta por dos puntos',p:[
+  ['f(x) = m·x + b · m = (y₂ − y₁)/(x₂ − x₁)','Lecture nueve. Una recta es m x más b. La pendiente m es la diferencia de las y entre la diferencia de las x.',1],
+  ['(2, 5) y (3, 4): m = (4 − 5)/(3 − 2) = −1','Ejemplo con los puntos dos cinco y tres cuatro: m es menos uno entre uno, menos uno.'],
+  ['5 = −2 + b → b = 7 → f(x) = −x + 7','Sustituyes un punto: cinco igual a menos dos más b, así que b es siete. La recta es menos x más siete.'],
+  ['Break-even: I(x) = C(x)','El punto muerto es cuando los ingresos igualan los costes.'],
+  ['0,7x = 0,6x + 3 → x = 30 tazas','Ejemplo: ingresos cero coma siete x y costes cero coma seis x más tres. Igualas y sale x igual a treinta tazas.']]},
+ {h:'L9 · Función exponencial',p:[
+  ['f(x) = C · aˣ · C = f(0) · a = factor','Una exponencial es C por a elevado a x. C es el valor en cero y a el factor por el que se multiplica.',1],
+  ['a > 1 crece · 0 < a < 1 decrece','Si a es mayor que uno crece; si está entre cero y uno, decrece.'],
+  ['Por (−1, 1) y (1, 4): divides → a⁻² = 1/4 → a = 2','Ejemplo: pasa por menos uno uno y por uno cuatro. Divides las dos ecuaciones y a elevado a menos dos es un cuarto, así que a es dos.'],
+  ['C · 2⁻¹ = 1 → C = 2 → f(x) = 2 · 2ˣ','Luego C entre dos es uno, C es dos, y la función es dos por dos elevado a x.'],
+  ['Población: P(t) = 400 · 1,02ᵗ','Ejemplo de modelo: una población de cuatrocientos millones que crece un dos por ciento al año.']]}
+]},
+{n:'Polynomials',tag:'L10',lab:'Lecture 10',s:[
+ {h:'L10 · Raíces de un polinomio',p:[
+  ['Raíces enteras: divisores del término independiente','Lecture diez. Si el polinomio tiene coeficientes enteros, sus raíces enteras son divisores del término independiente.'],
+  ['p(x) = −x³ + 4x² − x − 6 → prueba ±1, ±2, ±3, ±6','Ejemplo: menos x al cubo más cuatro x al cuadrado menos x menos seis. Pruebas los divisores de menos seis.'],
+  ['p(−1) = 0 · p(2) = 0 · p(3) = 0 → raíces −1, 2, 3','Salen cero en menos uno, dos y tres: esas son las raíces.'],
+  ['a es raíz ⇔ p(x) = (x − a)·S(x)','Si a es raíz, el polinomio se puede escribir como x menos a por otro polinomio de un grado menos. Se divide con Ruffini.'],
+  ['Grado par: los dos extremos igual · impar: opuestos','En grado par los dos extremos van en la misma dirección; en grado impar, en direcciones opuestas.']]},
+ {h:'L10 · Dibujar un polinomio factorizado',p:[
+  ['p(x) = −⅙ (x − 2)(x − 4)(x − 6)','Ejemplo: menos un sexto por x menos dos, por x menos cuatro, por x menos seis.'],
+  ['Raíces: 2, 4, 6','Las raíces son dos, cuatro y seis.'],
+  ['Corte con el eje y: p(0) = 8','El corte con el eje y es p de cero: ocho.'],
+  ['Grado 3 y coeficiente negativo → empieza arriba y acaba abajo','Es de grado tres con coeficiente negativo, así que viene de arriba y acaba abajo.'],
+  ['Raíz doble: toca el eje sin cruzarlo','Si una raíz es doble, la gráfica toca el eje en ese punto pero no lo cruza.']]}
+]},
+{n:'Logarithms',tag:'L11',lab:'Lecture 11',s:[
+ {h:'L11 · Logaritmos',p:[
+  ['log_a(x) = y ⇔ aʸ = x','Lecture once. El logaritmo en base a de x es el exponente al que hay que elevar a para obtener x.',1],
+  ['log = base 10 · ln = base e ≈ 2,718','Log sin base es base diez; ln es base e.'],
+  ['log(xy) = log x + log y · log(x/y) = log x − log y','Propiedades: el log de un producto es la suma; el de un cociente, la resta.',1],
+  ['log(xʸ) = y·log x · log(1) = 0 · log_a(a) = 1','El de una potencia baja el exponente; el log de uno es cero, y el de la base es uno.',1],
+  ['log₂(32·8 / 4³) = 5 + 3 − 6 = 2','Ejemplo: log en base dos de treinta y dos por ocho entre cuatro al cubo es cinco más tres menos seis: dos.'],
+  ['Dominio: x > 0 · corta el eje en (1, 0)','El logaritmo solo existe para x positivo y corta el eje en uno.']]},
+ {h:'L11 · Despejar el tiempo con logaritmos',p:[
+  ['P(t) = 200 · 1,03ᵗ (bacterias, +3 % al año)','Ejemplo: doscientas bacterias que crecen un tres por ciento al año.'],
+  ['300 = 200 · 1,03ᵗ → 1,5 = 1,03ᵗ','¿Cuándo llegan a trescientas? Divides: uno coma cinco igual a uno coma cero tres elevado a t.'],
+  ['t = log 1,5 / log 1,03 ≈ 13,93 años','Aplicas logaritmos y bajas la t: t es log de uno coma cinco entre log de uno coma cero tres, casi catorce años.'],
+  ['Doblar: t = log 2 / log 1,03 ≈ 23,45 años','Para que se doblen: log de dos entre log de uno coma cero tres, unos veintitrés años y medio.'],
+  ['Decibelios: L = 10·log(I/I₀) → 10·log(10⁸) = 80 dB','Otro uso: los decibelios. Con una intensidad diez a la ocho veces la mínima, son ochenta decibelios.']]}
+]},
+{n:'Power and irrational',tag:'L12',lab:'Lecture 12',s:[
+ {h:'L12 · Potencias y raíces',p:[
+  ['f(x) = k·xⁿ','Lecture doce. Una función potencia es k por x elevado a n.',1],
+  ['n < 0: no existe en x = 0 (asíntota)','Si n es negativo, no existe en cero y hay una asíntota vertical.'],
+  ['√x: x ≥ 0 · 1/√x: x > 0 · ∛x: todo ℝ','Las raíces de índice par solo existen para x mayor o igual que cero; las de índice impar, siempre.'],
+  ['x² vs 2ˣ: la exponencial acaba ganando','Una potencia como x al cuadrado crece, pero una exponencial como dos elevado a x crece mucho más rápido.'],
+  ['Producción: Q(L) = a·√L → rendimientos decrecientes','En economía, a por raíz de L crece cada vez menos: rendimientos decrecientes.']]}
+]},
+{n:'Derivatives',tag:'L13',lab:'Lecture 13',s:[
+ {h:'L13 · Reglas de derivación',p:[
+  ['(xⁿ)′ = n·xⁿ⁻¹ · (c)′ = 0','Lecture trece. La derivada de x a la n es n por x a la n menos uno; la de una constante, cero.',1],
+  ['(eˣ)′ = eˣ · (aˣ)′ = aˣ·ln a · (ln x)′ = 1/x','La de e a la x es ella misma; la de a a la x es a a la x por ln de a; la de ln de x es uno entre x.',1],
+  ['(√x)′ = 1 / (2√x)','La de la raíz es uno entre dos raíz de x.',1],
+  ['Producto: (f·g)′ = f′g + fg′','La de un producto: la primera derivada por la segunda, más la primera por la segunda derivada.',1],
+  ['Cociente: (f/g)′ = (f′g − fg′) / g²','La de un cociente: f prima g menos f g prima, entre g al cuadrado.',1],
+  ['x²·eˣ → 2x·eˣ + x²·eˣ = x·eˣ(2 + x)','Ejemplo: x al cuadrado por e a la x. Producto: dos x e a la x más x al cuadrado e a la x, que es x e a la x por dos más x.']]},
+ {h:'L13 · Regla de la cadena',p:[
+  ['(f(g(x)))′ = f′(g(x)) · g′(x)','La regla de la cadena: derivas la de fuera dejando dentro igual, y multiplicas por la derivada de dentro.',1],
+  ['(3x² + 5)⁴ → 4(3x² + 5)³ · 6x = 24x(3x² + 5)³','Ejemplo: tres x al cuadrado más cinco, a la cuarta. Bajas el cuatro, restas uno al exponente y multiplicas por seis x.'],
+  ['ln(2x + 1) → 2 / (2x + 1)','Logaritmo de dos x más uno: uno entre lo de dentro, por dos.'],
+  ['e^(5x² + 4) → 10x · e^(5x² + 4)','e elevado a cinco x al cuadrado más cuatro: se queda igual y se multiplica por diez x.'],
+  ['√(e³ˣ + 2) → 3e³ˣ / (2√(e³ˣ + 2))','Y raíz de e a la tres x más dos: uno entre dos raíces, por tres e a la tres x.']]}
+]},
+{n:'Derivative at a point',tag:'L14',lab:'Lecture 14',s:[
+ {h:'L14 · Tasa media y derivada en un punto',p:[
+  ['Tasa media: [f(b) − f(a)] / (b − a)','Lecture catorce. La tasa de variación media es el cambio de f entre el cambio de x.',1],
+  ['x² entre 1 y 3: (9 − 1)/2 = 4','Ejemplo: x al cuadrado entre uno y tres: nueve menos uno entre dos, cuatro.'],
+  ['f′(a) = lim (h→0) [f(a + h) − f(a)] / h','La derivada en un punto es esa tasa cuando los dos puntos se juntan: el límite cuando h tiende a cero.',1],
+  ['x² en x = 2: (4 + 4h + h² − 4)/h = 4 + h → 4','Ejemplo: para x al cuadrado en dos, simplificas y queda cuatro más h, que tiende a cuatro.'],
+  ['√x entre 4 y 9: (3 − 2)/5 = 1/5','Otro ejemplo de tasa media: raíz de x entre cuatro y nueve da un quinto.']]},
+ {h:'L14 · Recta tangente',p:[
+  ['y = f(a) + f′(a)·(x − a)','La recta tangente en x igual a a es f de a más la derivada en a por x menos a.',1],
+  ['f(x) = ½x² en x = 2: f′(x) = x → f′(2) = 2','Ejemplo: un medio de x al cuadrado en x igual a dos. La derivada es x, así que la pendiente es dos.'],
+  ['f(2) = 2 → y = 2 + 2(x − 2) = 2x − 2','f de dos vale dos. La tangente es dos más dos por x menos dos: dos x menos dos.'],
+  ['x² + 3x en x = 2: f′(2) = 7, f(2) = 10 → y = 7x − 4','Otro: x al cuadrado más tres x en dos. Pendiente siete, punto diez. La tangente es siete x menos cuatro.'],
+  ['ln x en x = 1 → y = x − 1','Y el logaritmo en x igual a uno: la tangente es x menos uno.']]}
+]},
+{n:'Local optima',tag:'L15',lab:'Lecture 15',s:[
+ {h:'L15 · Puntos estacionarios',p:[
+  ['Estacionario: f′(x) = 0 (tangente horizontal)','Lecture quince. Un punto estacionario es donde la derivada vale cero: la tangente es horizontal.'],
+  ['f′ pasa de + a − → máximo · de − a + → mínimo','Primer criterio: si la derivada pasa de positiva a negativa, es un máximo; de negativa a positiva, un mínimo.'],
+  ['f″(c) < 0 → máximo · f″(c) > 0 → mínimo','Segundo criterio: si la segunda derivada es negativa, máximo; si es positiva, mínimo. Si es cero, no sabes.'],
+  ['f′ > 0 crece · f′ < 0 decrece','Y donde la derivada es positiva la función crece; donde es negativa, decrece.']]},
+ {h:'L15 · Ejemplo completo',p:[
+  ['f(x) = x³ − 3x + 2 → f′(x) = 3x² − 3','Ejemplo: x al cubo menos tres x más dos. La derivada es tres x al cuadrado menos tres.'],
+  ['3x² − 3 = 0 → x = ±1','Igualas a cero: x igual a más o menos uno.'],
+  ['f″(x) = 6x: f″(−1) = −6 → máximo','La segunda derivada es seis x. En menos uno vale menos seis: máximo.'],
+  ['f″(1) = 6 → mínimo','En uno vale seis: mínimo.'],
+  ['Crece en (−∞, −1) ∪ (1, ∞) · decrece en (−1, 1)','Crece hasta menos uno y desde uno, y decrece entre menos uno y uno.'],
+  ['x⁴ − 4x²: f′ = 4x(x² − 2) → máx. en 0, mín. en ±√2','Practica con el ejercicio de clase: x a la cuarta menos cuatro x al cuadrado tiene un máximo en cero y mínimos en más y menos raíz de dos.']]}
+]},
+{n:'Global optima',tag:'L16',lab:'Lecture 16',s:[
+ {h:'L16 · Máximos y mínimos globales',p:[
+  ['Teorema de Weierstrass: f continua en [a, b] tiene máx. y mín. global','Lecture dieciséis. Si la función es continua en un intervalo cerrado, seguro que tiene un máximo y un mínimo global.'],
+  ['Candidatos: puntos estacionarios + los extremos a y b','Los candidatos son los puntos estacionarios de dentro y los dos extremos del intervalo.'],
+  ['x³ − 3x + 1 en [−2, 3]: f′ = 0 → x = ±1','Ejemplo: x al cubo menos tres x más uno en el intervalo de menos dos a tres. Los estacionarios son más y menos uno.'],
+  ['f(−2) = −1 · f(−1) = 3 · f(1) = −1 · f(3) = 19','Evalúas los cuatro candidatos: menos uno, tres, menos uno y diecinueve.'],
+  ['Máximo global 19 en x = 3 · mínimo global −1 en x = −2 y x = 1','El máximo global es diecinueve en tres, y el mínimo global es menos uno, en menos dos y en uno.']]}
+]},
+{n:'Functions of two variables',tag:'L17',lab:'Lecture 17',s:[
+ {h:'L17 · Funciones de dos variables',p:[
+  ['z = f(x, y): a cada (x, y) le toca un z','Lecture diecisiete. Una función de dos variables da un valor z para cada pareja x, y. Se dibuja en tres dimensiones.'],
+  ['f(x, y) = 3x + 2y → f(1, 2) = 3 + 4 = 7','Ejemplo: tres x más dos y en el punto uno dos vale siete.'],
+  ['Curva de nivel: f(x, y) = k','Una curva de nivel son los puntos donde la función vale lo mismo, k. Es como un mapa topográfico.'],
+  ['x² + y² = k → círculos de radio √k','Para x al cuadrado más y al cuadrado, las curvas de nivel son círculos de radio raíz de k.'],
+  ['x·y = k → hipérbolas','Para x por y, son hipérbolas.'],
+  ['Sección: fijas una variable · x² + y² con y = 1 → x² + 1','Una sección es fijar una variable. Si en x al cuadrado más y al cuadrado fijas y igual a uno, queda la parábola x al cuadrado más uno.']]}
+]},
+{n:'Partial derivatives',tag:'L18',lab:'Lecture 18',s:[
+ {h:'L18 · Derivadas parciales',p:[
+  ['∂f/∂x: derivas en x tratando y como un número','Lecture dieciocho. La derivada parcial respecto a x se hace derivando en x y tratando la y como si fuera un número.'],
+  ['f = x² + 3xy + y² → f_x = 2x + 3y · f_y = 3x + 2y','Ejemplo: x al cuadrado más tres x y más y al cuadrado. Respecto a x: dos x más tres y. Respecto a y: tres x más dos y.'],
+  ['f = x²y + eʸ → f_x = 2xy · f_y = x² + eʸ','Otro: x al cuadrado y más e a la y. Respecto a x, dos x y; respecto a y, x al cuadrado más e a la y.'],
+  ['En un punto: x² + y² en (1, 2) → f_x = 2 · f_y = 4','Para evaluarla en un punto, sustituyes: en uno dos salen dos y cuatro.'],
+  ['Clairaut: f_xy = f_yx','Las derivadas cruzadas son iguales: da igual el orden.']]},
+ {h:'L18 · Hessiana y puntos estacionarios',p:[
+  ['H = [f_xx  f_xy ; f_yx  f_yy]','La matriz hessiana tiene las segundas derivadas: arriba f x x y f x y, abajo f y x y f y y.',1],
+  ['x² + 3xy + y² → H = [2 3 ; 3 2]','Para x al cuadrado más tres x y más y al cuadrado, la hessiana es dos tres, tres dos.'],
+  ['Estacionario: f_x = 0 y f_y = 0 a la vez','Un punto estacionario es donde las dos parciales valen cero a la vez.'],
+  ['3x² + 2xy + y²: 6x + 2y = 0 y 2x + 2y = 0 → (0, 0)','Ejemplo: tres x al cuadrado más dos x y más y al cuadrado. Resuelves el sistema y sale el punto cero cero.'],
+  ['H = [6 2 ; 2 2] · det = 12 − 4 = 8 > 0 y f_xx > 0 → mínimo','Su hessiana es seis dos, dos dos. Si el examen pide clasificarlo: el determinante es ocho, positivo, y f x x también: es un mínimo.']]}
+]},
+{n:'Sets in R²',tag:'L19',lab:'Lecture 19',s:[
+ {h:'L19 · Conjuntos en el plano',p:[
+  ['Interior: un entorno entero dentro','Lecture diecinueve. Un punto interior tiene un entorno entero dentro del conjunto.'],
+  ['Exterior: un entorno entero fuera · Frontera: siempre toca dentro y fuera','Uno exterior tiene un entorno entero fuera, y uno frontera siempre toca dentro y fuera.'],
+  ['Cerrado: contiene su frontera (≤, ≥) · Acotado: cabe en una región finita','Cerrado es que contiene su frontera, con menor o igual. Acotado es que no se va al infinito.'],
+  ['Compacto = cerrado + acotado','Compacto es cerrado y acotado a la vez.'],
+  ['x + y ≤ 2, x ≥ 0, y ≥ 0 → triángulo: compacto','Ejemplo: x más y menor o igual que dos, con x e y positivos, es un triángulo: compacto.'],
+  ['x − y ≥ 1, x ≥ 0 → cerrado pero no acotado','Y x menos y mayor o igual que uno con x positivo es cerrado, pero se va al infinito: no es acotado.']]}
+]},
+{n:'Linear programming',tag:'L20',lab:'Lecture 20',s:[
+ {h:'L20 · Programación lineal',p:[
+  ['Máx. o mín. f(x, y) = ax + by con restricciones lineales','Lecture veinte. Se trata de maximizar o minimizar una función lineal con restricciones lineales.'],
+  ['Región factible: los puntos que cumplen todo','La región factible son los puntos que cumplen todas las restricciones.'],
+  ['Si es compacta, el óptimo está en un vértice','Si la región es compacta, el máximo y el mínimo están en un vértice.'],
+  ['Pasos: dibujar · vértices · evaluar f · elegir','Pasos: dibujas la región, buscas los vértices, evalúas la función en cada uno y eliges.'],
+  ['3x + 5y con x + y ≤ 6: (0,0)=0 · (0,6)=30 · (6,0)=18 → máx. 30','Ejemplo: tres x más cinco y con x más y menor o igual que seis. En los vértices vale cero, treinta y dieciocho: el máximo es treinta.']]},
+ {h:'L20 · El orfebre',p:[
+  ['A: 1 g oro + 1,5 g plata, 250 € · B: 1,5 g oro + 1 g plata, 300 €','Ejercicio del orfebre. El tipo A usa un gramo de oro y uno y medio de plata, y se vende a doscientos cincuenta. El B, al revés, y se vende a trescientos.'],
+  ['Máx. 250x + 300y con x + 1,5y ≤ 750 y 1,5x + y ≤ 750','Hay setecientos cincuenta gramos de cada metal. Maximizas doscientos cincuenta x más trescientos y con esas dos restricciones.'],
+  ['Vértices: (0,0) · (500,0) · (0,500) · (300,300)','Los vértices son cero cero, quinientos cero, cero quinientos y trescientos trescientos, donde se cruzan las dos rectas.'],
+  ['125 000 · 150 000 · 165 000 → 300 de cada tipo','Evalúas: ciento veinticinco mil, ciento cincuenta mil y ciento sesenta y cinco mil. Lo mejor es hacer trescientas de cada tipo.'],
+  ['Taller: máx. 150x + 120y → (20, 20) = 5400 €','En el ejercicio del taller, el máximo es veinte electricistas y veinte mecánicos, con cinco mil cuatrocientos euros.']]},
+ {h:'Fin del repaso',p:[
+  ['Lo más importante: fórmulas de interés, derivadas y programación lineal','Fin. Lo más importante: las fórmulas de interés e hipotecas, las derivadas con sus máximos y mínimos, y la programación lineal.'],
+  ['¡Mucha suerte!','Mucha suerte en el examen.']]}
+]}];
+
+/* ---------- Gráficas de mates ---------- */
+function axr(x0,x1,y0,y1,xs,ys){
+  const X=x=>24+(x-x0)/(x1-x0)*364,Yp=y=>282-(y-y0)/(y1-y0)*268;
+  let s='';const xa=Yp(Math.max(y0,Math.min(y1,0))),ya=X(Math.max(x0,Math.min(x1,0)));
+  s+=`<line x1="24" y1="${xa}" x2="388" y2="${xa}" stroke="${G}"/><line x1="${ya}" y1="14" x2="${ya}" y2="282" stroke="${G}"/>`;
+  for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs)if(Math.abs(v)>1e-9)s+=`<text x="${X(v)}" y="${xa+16}" text-anchor="middle" style="font-size:11px">${+v.toFixed(2)}</text>`;
+  for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys)if(Math.abs(v)>1e-9)s+=`<text x="${ya-5}" y="${Yp(v)+4}" text-anchor="end" style="font-size:11px">${+v.toFixed(2)}</text>`;
+  return {X,Y:Yp,s};
+}
+Object.assign(FIGS,{
+ m_pct:()=>box(4,110,100,70,'P₀ = 200 €',0)+box(150,110,100,70,'180 €',0)+box(296,110,100,70,'217,8 €',1)+`<line x1="104" y1="145" x2="148" y2="145" stroke="${L}" stroke-width="2"/><line x1="250" y1="145" x2="294" y2="145" stroke="${L}" stroke-width="2"/><text x="126" y="132" text-anchor="middle" style="font-size:12px">× 0,9</text><text x="272" y="132" text-anchor="middle" style="font-size:12px">× 1,21</text><text x="200" y="232" text-anchor="middle" class="y">factor total = 0,9 · 1,21 = 1,089</text><text x="200" y="254" text-anchor="middle">subir: × (1 + i) · bajar: × (1 − i)</text>`,
+ m_seq:()=>{const a=axr(-0.3,4.5,0,50,1,10);let s=a.s;for(let n=0;n<=4;n++){s+=`<circle cx="${a.X(n)}" cy="${a.Y(3+5*n)}" r="6" fill="${L}"/><circle cx="${a.X(n)}" cy="${a.Y(3*2**n)}" r="6" fill="${Y}"/>`}return s+`<text x="${a.X(2.9)}" y="${a.Y(22)}">aritmética 3 + 5n</text><text x="${a.X(2.4)}" y="${a.Y(46)}" class="y">geométrica 3·2ⁿ</text>`},
+ m_int:()=>{const a=axr(0,20,1000,2800,5,400);return a.s+curve(a,t=>1000*(1+.05*t),0,20,`stroke="${L}" stroke-width="2.5"`)+curve(a,t=>1000*1.05**t,0,20,`stroke="${Y}" stroke-width="2.5"`)+`<text x="${a.X(10)}" y="${a.Y(1420)}">simple: recta</text><text x="${a.X(9)}" y="${a.Y(2350)}" class="y">compuesto: curva</text><text x="${a.X(13)}" y="${a.Y(1060)}" style="font-size:11px">1000 € al 5 %, años</text>`},
+ m_dom:()=>{const a=axr(-5,5,-5,8,1,2);return a.s+curve(a,x=>x*x-4,-3.5,3.5,`stroke="${L}" stroke-width="2"`)+`<line x1="${a.X(-5)}" y1="${a.Y(0)}" x2="${a.X(-2)}" y2="${a.Y(0)}" stroke="${Y}" stroke-width="6"/><line x1="${a.X(2)}" y1="${a.Y(0)}" x2="${a.X(5)}" y2="${a.Y(0)}" stroke="${Y}" stroke-width="6"/><circle cx="${a.X(-2)}" cy="${a.Y(0)}" r="6" fill="#121212" stroke="${Y}" stroke-width="2"/><circle cx="${a.X(2)}" cy="${a.Y(0)}" r="6" fill="#121212" stroke="${Y}" stroke-width="2"/><text x="${a.X(-1.3)}" y="${a.Y(7)}">x² − 4</text><text x="${a.X(2.2)}" y="${a.Y(-4.5)}" text-anchor="middle" class="y">dominio: x < −2 o x > 2</text>`},
+ m_shift:()=>{const a=axr(-5,5,-4,9,1,2);return a.s+curve(a,x=>x*x,-3,3,`stroke="${G}" stroke-width="2"`)+curve(a,x=>(x+2)**2+3,-4.4,0.4,`stroke="${L}" stroke-width="2.5"`)+curve(a,x=>-((x-2)**2)+3,-0.6,4.6,`stroke="${Y}" stroke-width="2.5"`)+`<text x="${a.X(2.3)}" y="${a.Y(8.4)}" style="font-size:12px">x²</text><text x="${a.X(-4.8)}" y="${a.Y(8.6)}" style="font-size:12px">(x+2)²+3</text><text x="${a.X(2.6)}" y="${a.Y(-3.2)}" class="y" style="font-size:12px">−(x−2)²+3</text>`},
+ m_line:()=>{const a=axr(-1,8,-1,9,1,2);return a.s+curve(a,x=>-x+7,-1,8,`stroke="${Y}" stroke-width="2.5"`)+pt(a,2,5,'(2, 5)')+pt(a,3,4,'(3, 4)')+`<text x="${a.X(4)}" y="${a.Y(6.5)}" class="y">f(x) = −x + 7</text><text x="${a.X(4)}" y="${a.Y(5.6)}">m = −1, b = 7</text>`},
+ m_exp:()=>{const a=axr(-3,3,-1,12,1,2);return a.s+curve(a,x=>2*2**x,-3,2.55,`stroke="${Y}" stroke-width="2.5"`)+curve(a,x=>4*0.5**x,-1.55,3,`stroke="${L}" stroke-width="2"`)+pt(a,-1,1,'(−1, 1)',Y,-48,-6)+pt(a,1,4,'(1, 4)')+`<text x="${a.X(1.5)}" y="${a.Y(10.5)}" class="y">2 · 2ˣ (crece)</text><text x="${a.X(-2.9)}" y="${a.Y(10.5)}">4 · (½)ˣ (decrece)</text>`},
+ m_poly:()=>{const a=axr(-0.5,7,-4,9,1,2),p=x=>-(x-2)*(x-4)*(x-6)/6;return a.s+curve(a,p,-0.2,7,`stroke="${Y}" stroke-width="2.5"`)+pt(a,0,8,'p(0) = 8',Y,10,4)+pt(a,2,0,'',L)+pt(a,4,0,'',L)+pt(a,6,0,'',L)+`<text x="${a.X(4)}" y="${a.Y(-2.6)}" text-anchor="middle" style="font-size:12px">raíces: 2, 4 y 6</text>`+`<text x="${a.X(3.1)}" y="${a.Y(7.5)}">−⅙ (x−2)(x−4)(x−6)</text>`},
+ m_log:()=>{const a=axr(-0.5,10,-3,3,1,1);return a.s+curve(a,x=>Math.log(x),0.05,10,`stroke="${Y}" stroke-width="2.5"`)+curve(a,x=>Math.log10(x),0.05,10,`stroke="${L}" stroke-width="2"`)+pt(a,1,0,'(1, 0)',Y,6,18)+`<text x="${a.X(7.2)}" y="${a.Y(2.5)}" class="y">ln x</text><text x="${a.X(7.2)}" y="${a.Y(1.25)}">log x</text><text x="${a.X(2)}" y="${a.Y(-2.5)}" style="font-size:12px">solo existe para x > 0</text>`},
+ m_pow:()=>{const a=axr(0,5,0,32,1,8);return a.s+curve(a,x=>x*x,0,5,`stroke="${L}" stroke-width="2.5"`)+curve(a,x=>2**x,0,5,`stroke="${Y}" stroke-width="2.5"`)+`<text x="${a.X(3.1)}" y="${a.Y(28)}" class="y">2ˣ</text><text x="${a.X(4.1)}" y="${a.Y(14)}">x²</text><text x="${a.X(.3)}" y="${a.Y(30)}" style="font-size:12px">se cruzan en x = 4</text>`},
+ m_tan:()=>{const a=axr(-0.5,5,-3,10,1,2);return a.s+curve(a,x=>x*x/2,-0.3,4.4,`stroke="${L}" stroke-width="2.5"`)+curve(a,x=>2*x-2,0,5,`stroke="${Y}" stroke-width="2"`)+pt(a,2,2,'(2, 2)',Y,-52,-8)+`<text x="${a.X(3.2)}" y="${a.Y(9)}">½x²</text><text x="${a.X(3.2)}" y="${a.Y(3)}" class="y">y = 2x − 2</text><text x="${a.X(2.8)}" y="${a.Y(1.6)}" style="font-size:12px">pendiente f′(2) = 2</text>`},
+ m_cubic:()=>{const a=axr(-3,3,-3,6,1,2);return a.s+curve(a,x=>x**3-3*x+2,-2.4,2.2,`stroke="${Y}" stroke-width="2.5"`)+pt(a,-1,4,'máx. (−1, 4)',L,-40,-12)+pt(a,1,0,'mín. (1, 0)',L,10,-10)+`<text x="${a.X(1.2)}" y="${a.Y(5.4)}">x³ − 3x + 2</text>`},
+ m_glob:()=>{const a=axr(-2.5,3.5,-3,20,1,4);return a.s+curve(a,x=>x**3-3*x+1,-2,3,`stroke="${Y}" stroke-width="2.5"`)+pt(a,-2,-1,'−1',L,-26,6)+pt(a,-1,3,'3',L,-6,-10)+pt(a,1,-1,'−1',L,-8,20)+pt(a,3,19,'máx. 19',Y,-64,4)+`<text x="${a.X(-2.4)}" y="${a.Y(18)}" style="font-size:12px">[−2, 3]: estacionarios + extremos</text>`},
+ m_level:()=>{const a=axr(-3.5,3.5,-3.5,3.5,1,1);let s=a.s;[1,2,3].forEach((r,i)=>s+=`<ellipse cx="${a.X(0)}" cy="${a.Y(0)}" rx="${a.X(r)-a.X(0)}" ry="${a.Y(0)-a.Y(r)}" fill="none" stroke="${i===1?Y:L}" stroke-width="2"/><text x="${a.X(r*.72)+4}" y="${a.Y(r*.72)-4}" ${i===1?'class="y"':''} style="font-size:12px">k = ${r*r}</text>`);return s+`<text x="${a.X(-3.3)}" y="${a.Y(3.1)}" style="font-size:12px">x² + y² = k → radio √k</text>`},
+ m_hess:()=>tbl(['','f_x','f_y'],[['x² + 3xy + y²','2x + 3y','3x + 2y'],['x²y + eʸ','2xy','x² + eʸ'],['x² + y² en (1,2)','2','4'],['Hessiana de x²+3xy+y²','[2  3]','[3  2]']]),
+ m_set:()=>{const a=axr(-0.8,3.2,-0.8,3,1,1);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(2)},${a.Y(0)} ${a.X(0)},${a.Y(2)}" fill="#ffe60022" stroke="${Y}" stroke-width="2.5"/>`+pt(a,0.5,0.5,'interior',L,8,4)+pt(a,1,1,'frontera',Y,8,-4)+pt(a,2.5,1.8,'exterior',G,-24,-10)+`<text x="${a.X(1.1)}" y="${a.Y(2.6)}" class="y">x + y ≤ 2, x ≥ 0, y ≥ 0</text><text x="${a.X(1.1)}" y="${a.Y(2.3)}">cerrado y acotado → compacto</text>`},
+ m_lp:()=>{const a=axr(-40,560,-40,560,100,100);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(500)},${a.Y(0)} ${a.X(300)},${a.Y(300)} ${a.X(0)},${a.Y(500)}" fill="#ffe60022" stroke="${Y}" stroke-width="2"/>`+pt(a,0,0,'0',L,6,16)+pt(a,500,0,'125 000',L,-30,-12)+pt(a,0,500,'150 000',L,8,-6)+pt(a,300,300,'165 000 ✓',Y,8,-8)+`<text x="${a.X(200)}" y="${a.Y(540)}" style="font-size:12px">máx. 250x + 300y</text>`}
+});
+const FIG={'L1 · Cambios seguidos':'m_pct','L2 · Sucesiones aritméticas y geométricas':'m_seq','L4 · Interés simple y compuesto':'m_int','L7 · Dominio':'m_dom','L8 · Desplazar gráficas':'m_shift','L9 · Recta por dos puntos':'m_line','L9 · Función exponencial':'m_exp','L10 · Dibujar un polinomio factorizado':'m_poly','L11 · Logaritmos':'m_log','L12 · Potencias y raíces':'m_pow','L14 · Recta tangente':'m_tan','L15 · Ejemplo completo':'m_cubic','L16 · Máximos y mínimos globales':'m_glob','L17 · Funciones de dos variables':'m_level','L18 · Derivadas parciales':'m_hess','L19 · Conjuntos en el plano':'m_set','L20 · El orfebre':'m_lp'};
+const VOZKEY='voz-business';
+const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
+let figFor=-1;
+const $=id=>document.getElementById(id);
+const wc=t=>t.split(/\s+/).length;
+const words=S.map(s=>s.p.reduce((a,p)=>a+wc(p[1]),0));
+const total=words.reduce((a,b)=>a+b,0);
+let si=0,pi=-1,playing=false,muted=false,gen=0,timer=null,voices=[],voice=null,chosen=null,frVoice=null;
+const sy=window.speechSynthesis;
+const score=v=>(/natural/i.test(v.name)?100:0)+(/online/i.test(v.name)?60:0)+(/google/i.test(v.name)?50:0)+(/es-ES/i.test(v.lang)?10:0)+(/laura|elvira|alvaro/i.test(v.name)?5:0);
+function loadVoices(){
+  let nv=[];try{nv=sy.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){}
+  if(!nv.length&&voices.length)return; /* Edge vacía la lista un momento al cancelar: no perder la voz elegida */
+  voices=nv;
+  try{const fv=sy.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>score(b)-score(a)+(/fr-FR/i.test(b.lang)?3:0)-(/fr-FR/i.test(a.lang)?3:0));if(fv.length)frVoice=fv[0]}catch(e){}
+  let saved=null;try{saved=localStorage.getItem(VOZKEY)}catch(e){}
+  /* respeta la voz que hayas elegido aunque el navegador recargue la lista (Edge lo hace varias veces) */
+  voice=voices.find(v=>v.name===chosen)||voices.find(v=>v.name===saved)||voices[0]||null;
+  $('voz').innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${v.name.replace(/^Microsoft /,'').replace(/ - Spanish.*$/,'').replace(/\(.*?\)/g,'').trim()} · ${v.lang}</option>`).join(''):'<option>Voz del sistema</option>';
+  if(voice)$('voz').value=String(voices.indexOf(voice));
+}
+if(sy){loadVoices();sy.onvoiceschanged=loadVoices}else{muted=true}
+$('voz').onchange=()=>{voice=voices[+$('voz').value]||null;chosen=voice?voice.name:null;try{localStorage.setItem(VOZKEY,voice?voice.name:'')}catch(e){}restart()};
+
+/* Línea de tiempo: segundo de inicio de cada punto (a velocidad normal) */
+const FL=[];{let t=0;S.forEach((s,i)=>{s.p.forEach((p,j)=>{FL.push({si:i,pi:j,t});t+=wc(p[1])/2.4+.35});t+=.5});FL.D=t}
+const tAt=(a,b)=>{const it=FL.find(x=>x.si===a&&x.pi===Math.max(b,0));return it?it.t:0};
+$('seek').max=String(Math.round(FL.D*10));
+$('marks').innerHTML=T.map((t,i)=>{const f=S.findIndex(s=>s.ti===i);return `<i style="left:${tAt(f,0)/FL.D*100}%" title="${t.n}"><b>${t.tag||'T'+(i+1)}</b></i>`}).join('');
+/* En pantalla completa los controles se esconden si no mueves el ratón */
+let idleT=null;
+function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&playing&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if(playing&&!dragging)p.classList.add('idle')},2500)}
+['mousemove','touchstart','keydown','click'].forEach(ev=>$('player').addEventListener(ev,wake,{passive:true}));
+let dragging=false;
+$('seek').addEventListener('input',()=>{dragging=true;const sec=+$('seek').value/10,it=FL.filter(x=>x.t<=sec).pop()||FL[0],s=S[it.si],r=+$('rate').value;
+  const tip=$('tip');tip.hidden=false;tip.textContent=`${fmt(sec/r)} · ${s.h}`;tip.style.left=Math.min(85,Math.max(15,sec/FL.D*100))+'%'});
+$('seek').addEventListener('change',()=>{dragging=false;$('tip').hidden=true;seekTo(+$('seek').value/10)});
+function seekTo(sec){const it=FL.filter(x=>x.t<=sec).pop()||FL[0];const was=playing;stopVoice();si=it.si;pi=it.pi;$('big').hidden=true;render();if(was){playing=true;$('play').textContent='⏸ Pausa';pi--;const g=gen;timer=setTimeout(()=>{if(g===gen)step()},300)}}
+function flash(sym){const f=$('flash');f.textContent=sym;f.style.fontSize=sym.length>2?'18px':'';f.style.fontWeight=sym.length>2?'800':'';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+$('scr').addEventListener('click',e=>{if(e.target.closest('button'))return;flash(playing?'❚❚':'▶');play()});
+function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle');setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
+function toggleFull(){const p=$('player');
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  if(p.classList.contains('fb')){setFull(false);return}
+  const fb=()=>{if(!document.fullscreenElement&&!p.classList.contains('fb')){p.classList.add('fb');setFull(true)}};
+  const req=p.requestFullscreen||p.webkitRequestFullscreen;
+  if(req){try{const r=req.call(p);if(r&&r.catch)r.catch(fb)}catch(e){fb()}setTimeout(fb,600)}else fb()}
+document.addEventListener('fullscreenchange',()=>setFull(!!document.fullscreenElement));
+$('fs').onclick=toggleFull;
+$('chap').innerHTML=T.map((t,i)=>`<button type="button" data-t="${i}"><b>${t.tag?t.tag.replace(/^T/,''):i+1}</b><span>${t.n}<small>${t.s.length} diapositivas</small></span></button>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;go(S.findIndex(s=>s.ti===i),true)});
+
+function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function render(){
+  const s=S[si],t=T[s.ti];
+  $('tp').innerHTML=`<b>${t.lab||'Tema '+(s.ti+1)}</b> · ${t.n}`;
+  $('cnt').textContent=`${si+1} / ${S.length}`;
+  $('st').textContent=s.h;$('pts').classList.toggle('sm',!!s.sm);
+  if(figFor!==si){figFor=si;const f=s.fig&&FIGS[s.fig];$('body').classList.toggle('hasfig',!!f);$('fig').hidden=!f;
+    if(f){try{$('fig').innerHTML=`<svg viewBox="-4 -4 408 308" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica: ${s.h}">${f()}</svg>`}catch(e){$('fig').hidden=true;$('body').classList.remove('hasfig')}}else $('fig').innerHTML=''}
+  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');
+  const now=tAt(si,pi),r=+$('rate').value;
+  $('time').textContent=`${fmt(now/r)} / ${fmt(FL.D/r)}`;
+  if(!dragging)$('seek').value=String(Math.round(now*10));
+  T.forEach((tt,i)=>{$('chap').children[i].classList.toggle('cur',i===s.ti);$('marks').children[i].classList.toggle('cur',i===s.ti)});
+}
+/* Saltar ±5 s con las flechas. El tiempo dentro de un punto se estima desde que empezó a sonar. */
+let ptWall=0;
+function curTime(){const base=tAt(si,pi);if(!playing||pi<0)return base;return base+(performance.now()-ptWall)/1000*(+$('rate').value)}
+function jump(d){
+  const cur=curTime(),idx=pi<0?FL.findIndex(x=>x.si===si)-1:FL.findIndex(x=>x.si===si&&x.pi===pi);
+  let it=FL.filter(x=>x.t<=Math.max(0,Math.min(FL.D,cur+d))).pop()||FL[0];
+  const k=FL.indexOf(it);
+  if(d>0&&k<=idx)it=FL[Math.min(FL.length-1,idx+1)];               /* el salto cae en el mismo punto: pasa al siguiente */
+  if(d<0&&idx>=0&&k===idx&&cur-FL[idx].t<1.5)it=FL[Math.max(0,idx-1)];     /* recién empezado: vuelve al anterior */
+  flash(d>0?'+5 s':'−5 s');seekTo(it.t+.01)}
+function stopVoice(){gen++;clearTimeout(timer);try{sy&&sy.cancel()}catch(e){}}
+/* Habla un texto. Las partes escritas como {fr:...} se leen con una voz francesa (si el navegador tiene una). */
+function segs(text){const out=[];const re=/\{(fr):([^}]*)\}/g;let m,last=0;while((m=re.exec(text))){if(m.index>last)out.push({l:'es',t:text.slice(last,m.index)});out.push({l:m[1],t:m[2]});last=re.lastIndex}if(last<text.length)out.push({l:'es',t:text.slice(last)});return out.filter(x=>x.t.trim())}
+const plain=t=>t.replace(/\{fr:([^}]*)\}/g,'$1');
+function say(text,done){
+  const g=gen,rate=+$('rate').value;ptWall=performance.now();
+  const fallback=()=>{timer=setTimeout(()=>{if(g===gen)done()},Math.max(1800,wc(plain(text))/(2.4*rate)*1000+500))};
+  if(muted||!sy){fallback();return}
+  try{
+    /* vacía la cola: nunca debe quedar una frase antigua sonando sobre otra diapositiva */
+    const busy=sy.speaking||sy.pending;if(busy)sy.cancel();
+    const parts=segs(text);let failed=false;
+    const speakPart=k=>{if(g!==gen||failed)return;if(k>=parts.length){timer=setTimeout(done,350);return}
+      const part=parts[k];
+      /* la voz se busca por su nombre en la lista actual: Edge cambia los objetos de voz y, si se usa uno viejo, habla con su voz por defecto */
+      let v=part.l==='fr'?frVoice:voice;try{const fresh=v&&sy.getVoices().find(x=>x.name===v.name);if(fresh)v=fresh}catch(e){}
+      const u=new SpeechSynthesisUtterance(part.t);u.lang=v?v.lang:(part.l==='fr'?'fr-FR':'es-ES');if(v)u.voice=v;u.rate=part.l==='fr'?Math.min(rate,1)*.92:rate;
+      let ended=false,started=false;u.onstart=()=>{started=true};
+      u.onend=()=>{if(!ended&&g===gen){ended=true;speakPart(k+1)}};
+      u.onerror=e=>{if(!ended&&g===gen&&e.error!=='interrupted'&&e.error!=='canceled'){ended=true;failed=true;try{sy.cancel()}catch(x){}fallback()}};
+      sy.speak(u);
+      /* las voces online de Edge pueden tardar en arrancar: se espera hasta 8 s y, si no habla, se cancela para que no suene tarde */
+      setTimeout(()=>{if(g===gen&&!ended&&!started&&!sy.speaking){ended=true;failed=true;try{sy.cancel()}catch(x){}fallback()}},8000)};
+    /* tras cancelar, Edge necesita un momento; si se habla enseguida puede ignorar la voz elegida */
+    if(busy)timer=setTimeout(()=>speakPart(0),250);else speakPart(0);
+  }catch(e){fallback()}
+}
+function step(){
+  if(!playing)return;
+  const s=S[si];
+  if(pi<s.p.length-1){pi++;render();say(s.p[pi][1],step)}
+  else if(si<S.length-1){si++;pi=-1;render();timer=setTimeout(step,500)}
+  else{setPlay(false)}
+}
+function setPlay(v){playing=v;$('play').textContent=v?'⏸ Pausa':'▶ Reproducir';if(!v)stopVoice();if(typeof wake==='function')wake()}
+function play(){if(playing){setPlay(false);return}
+  setPlay(true);$('big').hidden=true;
+  if(pi>=0)pi--; /* repite el punto en el que se quedó */
+  step()}
+function restart(){render();if(playing){stopVoice();playing=true;if(pi>=0)pi--;step()}}
+function go(i,keep){const was=playing;stopVoice();si=Math.max(0,Math.min(S.length-1,i));pi=-1;render();$('big').hidden=true;if(was||keep){playing=true;$('play').textContent='⏸ Pausa';step()}}
+
+$('play').onclick=play;$('big').onclick=play;
+$('next').onclick=()=>go(si+1);$('prev').onclick=()=>go(pi>0?si:si-1);
+$('rate').onchange=restart;
+$('mute').onclick=()=>{muted=!muted||!sy;$('mute').textContent=muted?'🔇 Sin voz':'🔊 Voz';$('mute').setAttribute('aria-pressed',String(muted));restart()};
+document.addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('select,input'))return;if(e.code==='Space'){e.preventDefault();flash(playing?'❚❚':'▶');play()}else if(e.key==='ArrowRight'){e.preventDefault();jump(5)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-5)}else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'&&$('player').classList.contains('fb'))setFull(false)});
+if(!sy){$('mute').textContent='🔇 Sin voz';$('note').textContent='Este navegador no tiene voz: el vídeo avanza solo, en silencio.'}
+render();
+}
+</script>
+
+</body></html>
