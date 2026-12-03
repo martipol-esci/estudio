@@ -1,6 +1,6 @@
 /* Datos leídos de AulaESCI. Son una foto del momento indicado en «actualizado»: se regeneran cada vez que Claude vuelve a leer el aula. */
 window.DATOS = {
-  actualizado: '2026-12-02T17:46',
+  actualizado: '2026-12-03T12:00',
 
   /* Nombres y colores de las asignaturas que aparecen en tareas y notas */
   asig: {
@@ -14,8 +14,8 @@ window.DATOS = {
      El color de importancia lo calcula cal.js a partir de tipo, peso y fecha. */
   /* Tareas, ya ordenadas por prioridad (la primera es la más urgente). estado: 'pendiente' | 'entregada' */
   tareas: [
-    { t: 'Self-assessment', asig: 'business', donde: 'Class Participation', vence: '2026-12-02T11:17', estado: 'pendiente', tipo: 'otro',
-      porque: 'Sin entregar: se abrió y cerró el mismo 2 de diciembre (11:17). AulaESCI sigue mostrando «Agregar entrega», con retraso. No indica qué hay que entregar.' },
+    { t: 'Self-assessment', asig: 'business', donde: 'Class Participation', vence: '2026-12-02T11:17', estado: 'entregada', tipo: 'otro',
+      porque: 'Calificada: 6,0.' },
     { t: 'Seminar Activity 7', asig: 'business', donde: 'Seminarios (grupo 302)', vence: '2026-11-11T23:30', estado: 'entregada', tipo: 'seminario',
       porque: 'Calificada: 8,8.' },
     { t: 'Problem Set H', asig: 'mates', donde: 'Seminaris', vence: '2026-11-12T08:00', estado: 'entregada', tipo: 'seminario',
@@ -41,7 +41,7 @@ window.DATOS = {
     { t: 'Exposiciones del Final Project', asig: 'business', desde: '2026-11-23', hasta: '2026-11-25', tipo: 'entrega', peso: 5, nota: 'De 9:45 a 10:45, un grupo cada 15 minutos.' },
     { t: 'Examen final · Communication Techniques', asig: 'communication', desde: '2026-12-02', hora: '09:00', tipo: 'examen', peso: 60, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2. Vale el 60 % del bloque de Communication.' },
     { t: 'Examen final · Business Organization', asig: 'business', desde: '2026-12-04', hora: '09:00', tipo: 'examen', peso: 40, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2. Vale el 40 % de la nota.' },
-    { t: 'Examen final · Français', asig: 'francais', desde: '2026-12-09', hora: '12:00', tipo: 'examen', peso: 60, nota: 'De 12:00 a 14:00. Grupo 3: Sala de Actos. Vale el 60 % del trimestre.' },
+    { t: 'Examen final · Français', asig: 'francais', desde: '2026-12-09', hora: '12:00', tipo: 'examen', peso: 60, nota: 'De 12:00 a 14:00. Grupo 3: Sala de Actos. Vale el 60 % del trimestre. Repaso que envió la profesora (mensaje del 29 nov): verbos, negación, preposiciones, posesivos (mon, ton, son), preguntas, femenino, frecuencia (parfois, souvent, rarement, jamais), familia, gustos (aimer, adorer, détester), estaciones y tiempo, y comprensión escrita.' },
     { t: 'Examen final · Mathematics', asig: 'mates', desde: '2026-12-11', hora: '09:00', tipo: 'examen', peso: 50, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2 + 2.2. Vale el 50 % de la nota (mínimo un 4 en el examen).' }
   ],
 
@@ -81,7 +81,8 @@ window.DATOS = {
         { n: 'Seminar Activity 6', nota: 7.3, det: 'Revisada: antes era un 7,8' },
         { n: 'News article Presentation', nota: 7.2 },
         { n: 'Seminar Activity 7', nota: 8.8 },
-        { n: 'Seminar Exam', nota: 8.5 }
+        { n: 'Seminar Exam', nota: 8.5 },
+        { n: 'Self-assessment', nota: 6.0, det: 'Class Participation' }
       ],
       pend: ['Final Project', 'Final Exam'] },
     { asig: 'communication', media: 6.9, mediaTxt: 'Continuous evaluation (fórmula 80/20), calculada por AulaESCI: cada actividad vale un 33,33 %',
