@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}.volver{display:inline-block;margin:0 0 8px;color:inherit;font-weight:700;text-decoration:none}.volver:hover{text-decoration:underline}</style>
+<title>Mapa mental Business</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: hoja de repaso de un vistazo
+   IDEA un árbol: el tronco es la asignatura, cada rama un tema, las hojas son palabras clave
+   PICTURE el propio árbol, con una rama de color por tema
+   COLOUR blanco, tinta casi negra, un color por tema sobre fondos muy suaves
+   TYPE Hanken Grotesk 800 para ramas + 400/600 para hojas
+   LAYOUT portátil: ramas en dos columnas; móvil: una columna, todo plegable */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171716);--ink:light-dark(#141414,#f1f1ee);--mut:light-dark(#5b5b57,#a9a9a4);--line:light-dark(#e3e3de,#34342f);--chip:light-dark(#f5f5f1,#232321)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.bar button{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.root{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:20px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;margin-bottom:14px}
+.forest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;border-left:3px solid var(--ink);padding-left:22px;margin-left:24px}
+.br{position:relative;--c:#888}
+.br::before{content:"";position:absolute;left:-25px;top:22px;width:20px;border-top:3px solid var(--ink)}
+.br>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:2px solid var(--c);border-radius:12px;padding:8px 14px;font-weight:800;font-size:17px;line-height:1.2}
+.br>button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.br>button b{flex:none;background:var(--c);color:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
+.br>button i{margin-left:auto;font-style:normal;color:var(--mut);transition:transform .2s}
+.br.closed>button i{transform:rotate(-90deg)}
+.br.closed>ul{display:none}
+ul{list-style:none;margin:0;padding:0}
+.br>ul{margin:8px 0 0 18px;border-left:2px solid var(--c);padding-left:16px}
+.br>ul>li{position:relative;padding:5px 0}
+.br>ul>li::before{content:"";position:absolute;left:-16px;top:18px;width:12px;border-top:2px solid var(--c)}
+.k{font-weight:600}
+.leaves{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.leaves span{font-size:14px;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.f{font-family:"Cambria Math","Times New Roman",serif}
+.pr{grid-column:1/-1}
+.pr .leaves span{font-size:13.5px}
+@media(max-width:820px){.forest{grid-template-columns:1fr;margin-left:12px;padding-left:16px}.br::before{left:-19px;width:14px}}
+@media(prefers-reduced-motion:reduce){.br>button i{transition:none}}
+</style>
+</head><body>
+
+<div class="band">
+  <a class="volver" href="business.html">← Business Organization</a>
+  <h1>Mapa mental de Business</h1>
+  <p class="sub">Los temas 1 a 9 del vídeo de repaso, en palabras clave. Toca un tema para plegarlo o desplegarlo.</p>
+  <div class="bar"><button type="button" id="open">Desplegar todo</button><button type="button" id="close">Plegar todo</button></div>
+  <div class="root">📊 Business Organization</div>
+  <div class="forest" id="forest"></div>
+</div>
+
+<script>
+{
+/* [tema, color, [[rama, [hojas]]]]. Una hoja que empieza por = es una fórmula. */
+const M=[
+['T1','Economists’ View of Behaviour','#2f6fdb',[
+ ['Axiomas',['completeness','transitivity','continuity','monotonicity']],
+ ['Restricción',['choice set','budget set','=pₓx + p_y y ≤ m']],
+ ['Utilidad',['utility (ordinal)','MU','diminishing MU','=MRS = MUₓ / MU_y']],
+ ['Óptimo',['=MUₓ/pₓ = MU_y/p_y','último € rinde igual']],
+ ['Cambio de precio',['substitution effect','income effect','=ε = %ΔQ / %ΔP','elastic · inelastic']],
+ ['Riesgo',['EV (€, sin raíz)','EU (utilidad, √)','CE (al cuadrado)','=RP = EV − CE','risk aversion']],
+ ['Paradojas',['Allais → certainty effect','Ellsberg → ambiguity aversion']],
+ ['Game theory',['best response','Nash equilibrium','coordination failure']]]],
+['T2','Markets, Organisations, Knowledge and Strategy','#0f9d75',[
+ ['Tipos de bienes',['excludability','rivalry','private','club','common-pool','public']],
+ ['Hold-up',['asset specificity','quasi-rent','hold-up','under-investment']],
+ ['Make or buy',['=buy si C_M < C_H','market','hybrid','hierarchy','frequency']],
+ ['RBV',['VRIN','VRIO (Organized)','tangibles','intangibles','humanos']],
+ ['Value chain',['5 primarias','4 de apoyo','procurement = apoyo','inbound = primaria']],
+ ['Chain vs RBV',['¿dónde se crea valor?','¿por qué dura?','Toyota: JIT + Kaizen']],
+ ['Five forces',['rivalry','new entrants','substitutes','suppliers','buyers']],
+ ['Corporate strategy',['horizontal','vertical','global','scope economies']]]],
+['T3','Incentive Conflicts and Contracts','#d0571b',[
+ ['Principal–agent',['delegar','objetivos distintos','información oculta']],
+ ['Agency costs',['monitoring → principal','bonding → agent','residual loss','minimizar el total']],
+ ['Información',['adverse selection (antes)','moral hazard (después)','screening','signalling','lemons (Akerlof)']],
+ ['Linear contract',['=Pay = salary + b × output','=b* = 1/(1 + rcσ²)','r, c, σ² ↑ → b* ↓']],
+ ['Multitasking',['premiar lo medible','Wells Fargo']],
+ ['Governance',['market','hybrid','hierarchy']]]],
+['T4','Organisational Architecture and Empowerment','#7a4fd6',[
+ ['Tres patas',['decision rights','performance evaluation','rewards']],
+ ['Centralización',['centralizar → information costs','descentralizar → agency costs','Inditex']],
+ ['Empowerment',['structural','psychological','meaning','competence','self-determination','impact','andon cord']]]],
+['T5','Ethics and Organisation','#c23b5b',[
+ ['Dilemas',['right vs wrong','right vs right']],
+ ['Causas',['bad apples','bad barrels','código ≠ incentivos']],
+ ['Toolkit',['Set','Model','Align','Enforce']]]],
+['T6','Marketing','#d99a00',[
+ ['STP',['segmentation','targeting','positioning']],
+ ['Segmentación',['demographic','geographic','behavioural','psychographic']],
+ ['4Ps',['product','price','place (canales)','promotion']],
+ ['PLC',['introduction','growth','maturity','decline']],
+ ['4Ps → 4Cs',['customer value','cost','convenience','communication']]]],
+['T7','Human Resources','#1f8fb8',[
+ ['Talento',['make','buy','borrow']],
+ ['Reclutar',['interno: rápido, conocido','externo: ideas nuevas']],
+ ['Selección',['reliability','validity','fairness','structured interview']],
+ ['Pay plans',['merit → sesgo','incentive → multitasking','profit sharing → free-riding','equity → sin valor']],
+ ['HR metrics',['absenteeism','turnover','time-to-hire','cost-per-hire','quality of hire','engagement','pay equity']]]],
+['T8','Vertical Integration and Outsourcing','#4f7a28',[
+ ['Operaciones',['inputs → transformation → outputs','manufacturing vs services']],
+ ['Supply chain',['upstream','downstream','1st-tier','2nd-tier']],
+ ['Rendimiento',['quality','time','flexibility','cost','qualifier vs winner']],
+ ['Resiliencia',['safety stock','dual sourcing','nearshoring','supplier mapping']],
+ ['¿Integrar?',['especificidad alta','incertidumbre alta','actividad central','pocos proveedores']]]],
+['T9','Finance','#6b6b66',[
+ ['TVM',['opportunity cost','inflation','uncertainty','=PV = FV / (1 + i)ᵗ']],
+ ['Activos',['debt: pago fijo','equity: residual claim','precio = PV cash flows']]]]
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const leaf=h=>h[0]==='='?`<span class="f">${esc(h.slice(1))}</span>`:`<span>${esc(h)}</span>`;
+const F=document.getElementById('forest');
+F.innerHTML=M.map(([tag,name,col,kids])=>`<section class="br${tag==='PR'?' pr':''}" style="--c:${col}"><button type="button" aria-expanded="true"><b>${tag}</b><span>${esc(name)}</span><i>▾</i></button><ul>${kids.map(([k,hs])=>`<li><span class="k">${esc(k)}</span><div class="leaves">${hs.map(leaf).join('')}</div></li>`).join('')}</ul></section>`).join('');
+const set=(el,open)=>{el.classList.toggle('closed',!open);el.querySelector('button').setAttribute('aria-expanded',String(open))};
+F.querySelectorAll('.br>button').forEach(b=>b.onclick=()=>{const br=b.parentElement;set(br,br.classList.contains('closed'))});
+document.getElementById('open').onclick=()=>F.querySelectorAll('.br').forEach(b=>set(b,true));
+document.getElementById('close').onclick=()=>F.querySelectorAll('.br').forEach(b=>set(b,false));
+}
+</script>
+
+</body></html>
