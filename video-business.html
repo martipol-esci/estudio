@@ -20,7 +20,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",syste
 .band{max-width:1240px;margin:0 auto;padding-block:clamp(16px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mut);margin:0 0 18px}
-.screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;aspect-ratio:16/9;overflow:hidden;display:flex;flex-direction:column}
+.pts.sm{gap:4px}.pts.sm li{font-size:clamp(12px,1.35vw,16px);line-height:1.25}
+.screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;min-height:clamp(380px,52vw,680px);overflow:hidden;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;gap:12px;padding:18px 24px 0;font-size:14px;color:#b9b9b4}
 .top b{color:var(--y);font-weight:700}
 .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px clamp(18px,4vw,56px)}
@@ -57,7 +58,7 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 .chap button small{display:block;color:var(--mut);font-size:13px}
 .chap button.cur{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--y)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-@media(max-width:700px){.screen{aspect-ratio:auto;min-height:480px}.top{padding:14px 16px 0}.ctl .time{margin-left:0;width:100%}}
+@media(max-width:700px){.screen{min-height:480px}.top{padding:14px 16px 0}.ctl .time{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.pts li{transition:none;transform:none}}
 </style>
 </head><body>
@@ -99,69 +100,90 @@ const T=[
   ['Transitivity: si A > B y B > C, entonces A > C','Transitivity: si prefieres A a B, y B a C, entonces prefieres A a C.'],
   ['Continuity: cambios pequeños, sin saltos bruscos','Continuity: un cambio pequeño en las opciones no provoca un salto brusco en las preferencias.'],
   ['Monotonicity: más es mejor que menos','Monotonicity: si un bien es deseable, más cantidad es mejor que menos.'],
-  ['Completeness = comparar · transitivity = no contradecirse','Trampa: completeness es poder comparar; transitivity es que tus comparaciones no se contradigan.']]},
+  ['Trampa: completeness = comparar','Trampa: completeness es poder comparar.'],
+  ['Trampa: transitivity = no contradecirse','Y transitivity es que tus comparaciones no se contradigan.']]},
  {h:'1.3 · Choice set y budget set',p:[
   ['Choice set: todas las alternativas disponibles','El choice set son todas las alternativas disponibles.'],
-  ['Budget set: solo lo que puedes pagar','El budget set son solo las combinaciones que puedes pagar con tus precios y tu renta.'],
+  ['Budget set: solo las combinaciones que puedes pagar','El budget set son solo las combinaciones que puedes pagar con tus precios y tu renta.'],
+  ['Se elige entre alternativas factibles','La elección racional se hace entre alternativas que puedes pagar.'],
   ['No elegida ≠ no asequible','Cuidado: una opción que no se eligió no es lo mismo que una que no se podía pagar.']]},
  {h:'Fórmula · Budget constraint',p:[
   ['pₓ·x + p_y·y ≤ m','Vamos con la fórmula de la restricción presupuestaria.',1],
-  ['pₓ, p_y = precios · x, y = cantidades · m = renta','p sub x y p sub y son los precios de cada bien. x e y son las cantidades. m es el dinero que tienes.'],
-  ['Lo que gastas en x + lo que gastas en y ≤ tu dinero','Se lee así: lo que gastas en x, más lo que gastas en y, no puede pasar de tu dinero.'],
+  ['pₓ y p_y: los precios de cada bien','p sub x y p sub y son los precios de cada bien.'],
+  ['x e y: las cantidades que compras','x e y son las cantidades que compras.'],
+  ['m: el dinero que tienes (renta)','m es el dinero que tienes, la renta.'],
+  ['Gasto en x + gasto en y ≤ tu dinero','Se lee así: lo que gastas en x, más lo que gastas en y, no puede pasar de tu dinero.'],
   ['Pizza 2 €, zumo 1 €, m = 12: 2·3 + 1·6 = 12 ✓','Ejemplo: pizza a dos euros, zumo a uno, doce euros. Tres pizzas y seis zumos: dos por tres más uno por seis, doce. Es asequible y gastas todo.']]},
  {h:'1.5 · Utility y marginal utility',p:[
   ['Utility: ordena preferencias (ordinal)','La utilidad ordena tus preferencias. Es ordinal: importa el ranking, no el número exacto.'],
   ['MUₓ = ∂u/∂x','La utilidad marginal de x es la derivada de u respecto a x.',1],
   ['= cuánto sube u si x sube 1, con y fijo','En palabras: cuánto sube tu utilidad si tienes una unidad más de x, sin tocar y.'],
-  ['u = x·y → MUₓ = y · MU_y = x','Ejemplo: si u es x por y, la utilidad marginal de x es y, y la de y es x.'],
-  ['Diminishing MU: cada unidad extra aporta menos','Y normalmente cada unidad extra aporta menos que la anterior: diminishing marginal utility.']]},
+  ['u = x·y → MUₓ = y','Ejemplo: si u es x por y, la utilidad marginal de x es y.'],
+  ['u = x·y → MU_y = x','Y la utilidad marginal de y es x.'],
+  ['Diminishing MU: cada unidad extra aporta menos','Normalmente cada unidad extra aporta menos que la anterior: diminishing marginal utility.']]},
  {h:'Fórmula · MRS',p:[
   ['MRS = MUₓ / MU_y','La marginal rate of substitution es la utilidad marginal de x dividida entre la de y.',1],
   ['= cuánto y darías por una x más, con la misma utilidad','Significa cuántas unidades de y darías a cambio de una más de x, quedándote igual de contento.'],
-  ['u = x·y en (2, 4): MUₓ = 4, MU_y = 2','Ejemplo: u igual a x por y, en el punto x dos, y cuatro. MU de x vale y, cuatro. MU de y vale x, dos.'],
-  ['MRS = 4 / 2 = 2','La MRS es cuatro entre dos, dos: darías dos unidades de y por una más de x.']]},
+  ['u = x·y en (2, 4): MUₓ = y = 4','Ejemplo: u igual a x por y, en el punto x dos, y cuatro. La MU de x vale y, cuatro.'],
+  ['MU_y = x = 2','La MU de y vale x, dos.'],
+  ['MRS = 4 / 2 = 2','La MRS es cuatro entre dos, dos: darías dos unidades de y por una más de x. En la gráfica es la pendiente de la curva en ese punto.']]},
  {h:'Fórmula · Maximizar la utilidad',p:[
   ['MUₓ / pₓ = MU_y / p_y','En el óptimo, la utilidad marginal por euro es igual en los dos bienes.',1],
-  ['Si un bien rinde más por euro, gastas más en él','Si un bien te da más utilidad por euro, te conviene mover gasto hacia él hasta que se igualen.'],
-  ['u = x·y, pₓ = 2, p_y = 1, m = 12 → y/2 = x/1 → y = 2x','Ejemplo: u igual a x por y, pizza a dos, zumo a uno, doce euros. y entre dos igual a x entre uno, o sea, y igual a dos x.'],
-  ['2x + 2x = 12 → x = 3, y = 6','Lo metes en el presupuesto: dos x más dos x igual a doce. x es tres e y es seis.'],
-  ['Comprueba: 6/2 = 3/1 = 3','Comprobación: seis entre dos y tres entre uno dan tres. Equilibrado.']]},
+  ['Si un bien rinde más por euro, gastas más en él','Si un bien te da más utilidad por euro, mueves gasto hacia él hasta que se igualen.'],
+  ['Paso 1: y/2 = x/1 → y = 2x','Ejemplo: u igual a x por y, pizza a dos, zumo a uno, doce euros. Paso uno: y entre dos igual a x entre uno, o sea, y igual a dos x.'],
+  ['Paso 2: 2x + 2x = 12 → x = 3, y = 6','Paso dos: lo metes en el presupuesto. Dos x más dos x igual a doce. x es tres e y es seis.'],
+  ['Comprueba: 6/2 = 3/1 = 3','Comprobación: seis entre dos y tres entre uno dan tres. En la gráfica, es donde la curva toca la recta.']]},
  {h:'Ejemplo tipo examen',p:[
   ['m = 24 €, pₓ = 4, p_y = 2, u = x·y → 4x + 2y ≤ 24','Así es el ejemplo de las instrucciones del profesor. Veinticuatro euros, x a cuatro, y a dos, u igual a x por y. Presupuesto: cuatro x más dos y, menor o igual que veinticuatro.'],
-  ['A (2,8): cuesta 24, u = 16 · B (3,6): cuesta 24, u = 18','A, dos y ocho: cuesta veinticuatro y da dieciséis. B, tres y seis: cuesta veinticuatro y da dieciocho.'],
-  ['C (4,4): cuesta 24, u = 16 · D (4,6): cuesta 28 ✗','C, cuatro y cuatro: cuesta veinticuatro y da dieciséis. D, cuatro y seis: cuesta veintiocho, no se puede pagar.'],
-  ['Elige B: la mayor utilidad que puede pagar','Elige B: es la de más utilidad entre las que puede pagar. D da más, pero no es asequible.']]},
+  ['A (2, 8): cuesta 24 · u = 16','A, dos y ocho: cuesta veinticuatro y da dieciséis.'],
+  ['B (3, 6): cuesta 24 · u = 18','B, tres y seis: cuesta veinticuatro y da dieciocho.'],
+  ['C (4, 4): cuesta 24 · u = 16','C, cuatro y cuatro: cuesta veinticuatro y da dieciséis.'],
+  ['D (4, 6): cuesta 28 ✗ no asequible','D, cuatro y seis: cuesta veintiocho. No se puede pagar.'],
+  ['Elige B: la mayor utilidad que puede pagar','Elige B: es la de más utilidad entre las que puede pagar.']]},
  {h:'Fórmula · Elasticity',p:[
   ['ε = %ΔQ / %ΔP','La elasticidad precio es el cambio porcentual de la cantidad entre el cambio porcentual del precio.',1],
   ['Precio +10 %, ventas −20 % → ε = −20/10 = −2','Ejemplo: el precio sube un diez por ciento y las ventas caen un veinte. Menos veinte entre diez: menos dos.'],
-  ['|ε| > 1 elastic · |ε| < 1 inelastic · = 1 unitaria','Se mira el valor absoluto: mayor que uno es elástica, menor que uno inelástica.'],
-  ['Substitution + income effect = efecto total','Y recuerda: ante un cambio de precio, el efecto total es substitution más income effect.']]},
+  ['|ε| > 1: elastic, reacciona mucho','Se mira el valor absoluto. Mayor que uno: demanda elástica, reacciona mucho.'],
+  ['|ε| < 1: inelastic, reacciona poco','Menor que uno: inelástica, reacciona poco.'],
+  ['Substitution effect: vas al bien relativamente más barato','Ante un cambio de precio, el substitution effect te lleva al bien relativamente más barato.'],
+  ['Income effect: cambia tu poder adquisitivo','El income effect aparece porque cambia tu poder adquisitivo. El total es la suma de los dos.']]},
  {h:'1.8 · Fórmulas del riesgo',p:[
   ['EV = Σ pᵢ · xᵢ','El expected value suma cada resultado multiplicado por su probabilidad. Es el dinero medio.',1],
   ['EU = Σ pᵢ · u(xᵢ)','La expected utility hace lo mismo, pero con la utilidad de cada resultado.',1],
-  ['B: 50 % de 50 €, 50 % de 0 € → EV = 0,5·50 + 0,5·0 = 25 €','Ejemplo: cincuenta por ciento de ganar cincuenta y cincuenta por ciento de nada. Expected value: veinticinco euros.'],
-  ['Con u = √x: EU(B) = 0,5·√50 ≈ 3,536 · u(20 € seguros) = √20 ≈ 4,472','Con utilidad raíz de x, la lotería da tres coma cinco tres seis. Veinte euros seguros dan raíz de veinte, cuatro coma cuatro siete dos.'],
-  ['Elige los 20 € seguros, aunque B tiene más EV','Así que elige los veinte seguros, aunque la lotería tiene más valor esperado.']]},
+  ['Lotería: 50 % de 50 €, 50 % de 0 € → EV = 25 €','Ejemplo: cincuenta por ciento de ganar cincuenta y cincuenta por ciento de nada. Expected value: veinticinco euros.'],
+  ['Con u = √x: EU = 0,5·√50 ≈ 3,536','Con utilidad raíz de x, la lotería da tres coma cinco tres seis.'],
+  ['20 € seguros: √20 ≈ 4,472','Veinte euros seguros dan raíz de veinte, cuatro coma cuatro siete dos.'],
+  ['Elige los 20 € seguros, aunque la lotería tiene más EV','Así que elige los veinte seguros, aunque la lotería tiene más valor esperado.']]},
  {h:'1.9 · CE y risk premium',p:[
-  ['Risk aversion: lo seguro antes que una lotería con el mismo EV','Risk aversion: prefieres una cantidad segura a una lotería con el mismo valor esperado. Lo explica una utilidad cóncava.'],
+  ['Risk aversion: lo seguro antes que una lotería con el mismo EV','Risk aversion: prefieres una cantidad segura a una lotería con el mismo valor esperado.'],
+  ['Concave utility: cada euro extra aporta menos','Lo explica una utilidad cóncava: cada euro extra aporta menos.'],
   ['u(CE) = EU','El certainty equivalent es el dinero seguro que te da la misma utilidad que la lotería.',1],
   ['√CE = 3,536 → CE = 3,536² ≈ 12,50 €','En el ejemplo, raíz de CE es tres coma cinco tres seis. Elevas al cuadrado: doce cincuenta.'],
   ['RP = EV − CE = 25 − 12,50 = 12,50 €','El risk premium es el valor esperado menos el CE: veinticinco menos doce cincuenta, doce cincuenta.',1],
-  ['CE = dinero seguro · RP = lo que sacrificas','Trampa: el CE es dinero seguro equivalente; el RP es lo que sacrificas por evitar el riesgo.']]},
- {h:'1.12 y 1.13 · Allais y Ellsberg',p:[
-  ['Independence axiom: añadir lo mismo a dos loterías no cambia el orden','Independence axiom: añadir la misma consecuencia a dos loterías no debería cambiar cuál prefieres.'],
-  ['Allais: certainty effect, probabilidades conocidas','Allais lo rompe por el certainty effect: damos un peso especial a lo seguro. Probabilidades conocidas.'],
-  ['Risk: conoces las probabilidades · ambiguity: no','Risk es conocer las probabilidades; ambiguity, no conocerlas.'],
-  ['Ellsberg: ambiguity aversion','Ellsberg: preferimos lo conocido a lo ambiguo. Es ambiguity aversion.']]},
+  ['CE = dinero seguro · RP = lo que sacrificas','Trampa: el CE es dinero seguro; el RP es lo que sacrificas por evitar el riesgo.']]},
+ {h:'1.12 · Allais paradox',p:[
+  ['Independence axiom: añadir lo mismo a dos loterías no cambia el orden','Independence axiom: añadir la misma consecuencia, con la misma probabilidad, a dos loterías no debería cambiar cuál prefieres.'],
+  ['Allais: la gente lo incumple','La paradoja de Allais muestra que mucha gente lo incumple.'],
+  ['Certainty effect: peso especial a lo seguro','Por el certainty effect: damos un peso especial a un resultado seguro.'],
+  ['Common consequence: el resultado común añadido','La common consequence es el resultado común que se añade a las opciones.'],
+  ['Preference reversal: cambio de ranking','Y el preference reversal es el cambio de ranking que contradice la independencia. Todo con probabilidades conocidas.']]},
+ {h:'1.13 · Ellsberg paradox',p:[
+  ['Risk: conoces las probabilidades','Risk es cuando conoces las probabilidades.'],
+  ['Ambiguity: no las conoces','Ambiguity es cuando no las conoces o no puedes estimarlas.'],
+  ['Urna: 30 rojas · 60 negras o amarillas (proporción desconocida)','Ejemplo: una urna con treinta bolas rojas y sesenta negras o amarillas en proporción desconocida.'],
+  ['Ambiguity aversion: prefieres apostar a rojo (1/3 conocido)','Mucha gente prefiere apostar a rojo, que tiene probabilidad conocida de un tercio. Eso es ambiguity aversion.'],
+  ['Allais = certeza · Ellsberg = ambigüedad','Para no confundirlos: Allais va de la certeza; Ellsberg, de la ambigüedad.']]},
  {h:'1.21 · Game theory',p:[
+  ['Strategic interaction: tu resultado depende de lo que hagan otros','Strategic interaction: tu mejor resultado depende de lo que hagan los demás.'],
   ['Best response: tu mejor acción ante lo que hará el otro','Best response: tu mejor acción ante lo que esperas que haga el otro.'],
   ['Nash equilibrium: nadie mejora cambiando solo','Nash equilibrium: nadie mejora cambiando su decisión por su cuenta.'],
-  ['Coordination failure: acaban en un equilibrio peor','Coordination failure: los jugadores acaban en un equilibrio peor que otro posible.'],
-  ['Nash ≠ el mejor resultado conjunto','Trampa: Nash no significa el mejor resultado para todos, solo que nadie gana cambiando solo.']]}
+  ['Coordination failure: acaban en un equilibrio peor','Coordination failure: acaban en un equilibrio peor que otro posible. Por ejemplo, dos empresas que eligen estándares tecnológicos distintos.'],
+  ['Nash ≠ el mejor resultado conjunto','Trampa: Nash no significa el mejor resultado para todos.']]}
 ]},
 {n:'Markets, Organisations, Knowledge and Strategy',s:[
  {h:'2.2 · Tipos de bienes',p:[
-  ['Excludability: se puede impedir que consuma quien no paga','Tema dos. Excludability: puedes impedir que consuma quien no paga. Rivalry: lo que uno consume reduce lo de otros.'],
+  ['Excludability: se puede impedir que consuma quien no paga','Tema dos. Excludability: puedes impedir que consuma quien no paga.'],
+  ['Rivalry: lo que uno consume reduce lo de otros','Rivalry: lo que uno consume reduce lo que queda para otros.'],
   ['Private good: excluible y rival · comida, ropa','Private good: excluible y rival, como la comida o la ropa.'],
   ['Club good: excluible, poco rival · suscripción','Club good: excluible pero poco rival, como una plataforma de suscripción.'],
   ['Common-pool: difícil excluir, rival · pesquerías','Common-pool resource: difícil de excluir pero rival, como una pesquería.'],
@@ -170,88 +192,124 @@ const T=[
   ['Asset specificity: vale mucho más en una relación concreta','Asset specificity: una inversión que vale mucho más dentro de una relación concreta que fuera.'],
   ['Quasi-rent: lo que pierdes si la usas fuera','La quasi-rent es el valor que pierdes si la usas fuera de esa relación.'],
   ['Hold-up: tras invertir, el otro renegocia a su favor','Hold-up: cuando ya has invertido, el otro aprovecha que estás atrapado para renegociar a su favor.'],
-  ['Si lo prevés → under-investment','Si lo prevés, inviertes menos de lo eficiente: under-investment.']]},
+  ['Si lo prevés → under-investment','Si lo prevés, inviertes menos de lo eficiente: under-investment.'],
+  ['Hold-up ≠ un precio alto','Ojo: hold-up no es simplemente un precio alto; es aprovecharse de una inversión específica.']]},
  {h:'Fórmula · Make or buy',p:[
-  ['Buy si C_M < C_H · make si C_M > C_H','Regla de decisión: compras si el coste de mercado es menor que el de hacerlo dentro; lo haces dentro si es mayor.',1],
-  ['C_M = coste de comprar fuera · C_H = coste de hacerlo dentro','C sub M es el coste de comprar en el mercado. C sub H, el de hacerlo dentro, en la jerarquía.'],
-  ['Pieza: cotiza 40, tras invertir exige 55 · dentro cuesta 50','Ejemplo: el proveedor cotiza cuarenta, pero tras invertir exige cincuenta y cinco. Fabricarla dentro cuesta cincuenta.'],
-  ['C_M real = 55 > C_H = 50 → make','Con el hold-up, el coste real de comprar es cincuenta y cinco, mayor que cincuenta: conviene hacerlo dentro.'],
-  ['Market: bajas · hybrid: medias · hierarchy: altas','Según especificidad e incertidumbre: bajas, mercado; medias, híbrido; altas, jerarquía.']]},
- {h:'2.13 · Resource-Based View',p:[
-  ['La ventaja viene de recursos internos difíciles de copiar','La Resource-Based View dice que la ventaja competitiva viene de recursos internos difíciles de copiar.'],
-  ['VRIN: Valuable · Rare · Inimitable · Non-substitutable','VRIN: valioso, raro, inimitable y no sustituible.'],
-  ['Valioso no basta: si se puede comprar o copiar, no es VRIN','Que sea valioso no basta: si los rivales pueden comprarlo o copiarlo, no cumple VRIN.']]},
- {h:'2.13.1 · Porter’s value chain',p:[
-  ['5 primarias: inbound · operations · outbound · marketing & sales · service','La cadena de valor tiene cinco actividades primarias: inbound logistics, operations, outbound logistics, marketing and sales y service.'],
-  ['4 de apoyo: infrastructure · HRM · technology · procurement','Y cuatro de apoyo: infraestructura, recursos humanos, desarrollo tecnológico y procurement.'],
-  ['Procurement es de apoyo · inbound logistics es primaria','Trampa: procurement, comprar, es de apoyo; inbound logistics, recibir y almacenar, es primaria.']]},
+  ['Buy si C_M < C_H · make si C_M > C_H','Regla: compras si el coste de mercado es menor que el de hacerlo dentro; lo haces dentro si es mayor.',1],
+  ['C_M: coste de comprar fuera (mercado)','C sub M es el coste de comprar en el mercado.'],
+  ['C_H: coste de hacerlo dentro (jerarquía)','C sub H es el coste de hacerlo dentro, en la jerarquía.'],
+  ['Pieza: cotiza 40, tras invertir exige 55','Ejemplo: el proveedor cotiza cuarenta, pero tras invertir exige cincuenta y cinco.'],
+  ['Hacerla dentro cuesta 50 → 55 > 50 → make','Fabricarla dentro cuesta cincuenta. Como cincuenta y cinco es mayor que cincuenta, conviene hacerlo dentro.']]},
+ {h:'2.13 · Resource-Based View y VRIN',p:[
+  ['RBV: la ventaja viene de recursos internos difíciles de copiar','La Resource-Based View dice que la ventaja competitiva viene de recursos internos difíciles de copiar.'],
+  ['Valuable: aprovecha oportunidades o neutraliza amenazas','Valuable: permite aprovechar oportunidades o neutralizar amenazas.'],
+  ['Rare: pocos competidores lo tienen','Rare: no está al alcance de muchos competidores.'],
+  ['Inimitable: difícil o caro de copiar','Inimitable: es difícil o caro de copiar, por historia, complejidad social o ambigüedad causal.'],
+  ['Non-substitutable: no hay un recurso equivalente','Non-substitutable: no existe otro recurso que haga lo mismo.'],
+  ['Valioso no basta: si se compra o se copia, no es VRIN','Que sea valioso no basta: si los rivales pueden comprarlo o copiarlo, no cumple VRIN.']]},
+ {h:'2.13.1 · Value chain: actividades primarias',p:[
+  ['Inbound logistics: recibir y almacenar materias primas','Porter divide la empresa en actividades. Cinco primarias. Inbound logistics: recibir y almacenar materias primas.'],
+  ['Operations: transformar inputs en producto','Operations: transformar los inputs en producto.'],
+  ['Outbound logistics: distribuir al cliente','Outbound logistics: distribuir el producto al cliente.'],
+  ['Marketing & sales: atraer y retener clientes','Marketing and sales: atraer y retener clientes.'],
+  ['Service: posventa y atención al cliente','Service: posventa y atención al cliente.']]},
+ {h:'2.13.1 · Value chain: actividades de apoyo',p:[
+  ['Firm infrastructure: dirección, planificación, finanzas','Y cuatro de apoyo. Firm infrastructure: dirección, planificación y finanzas.'],
+  ['Human resource management: selección, formación, retención','Human resource management: selección, formación y retención.'],
+  ['Technology development: I+D, automatización, innovación','Technology development: I más D, automatización e innovación.'],
+  ['Procurement: comprar recursos con eficiencia','Procurement: comprar recursos e inputs con eficiencia.'],
+  ['Trampa: procurement es de apoyo · inbound logistics es primaria','Trampa: procurement, comprar, es de apoyo; inbound logistics, recibir y almacenar, es primaria.']]},
  {h:'2.13.2 · Tipos de recursos y VRIO',p:[
-  ['Tangibles · intangibles · humanos','Los recursos pueden ser tangibles, como edificios; intangibles, como la marca; o humanos, como las habilidades.'],
-  ['VRIO: Valuable · Rare · Inimitable · Organized','VRIO: valioso, raro, inimitable y organizado.'],
-  ['VRIO acaba en Organized · VRIN en Non-substitutable','Solo cambia la última letra: VRIO acaba en organizado; VRIN, en no sustituible.']]},
+  ['Tangibles: edificios, maquinaria, capital','Los recursos pueden ser tangibles: edificios, maquinaria o capital.'],
+  ['Intangibles: marca, patentes, cultura, know-how','Intangibles: marca, patentes, cultura o know-how.'],
+  ['Humanos: habilidades, creatividad, experiencia','Humanos: habilidades, creatividad y experiencia de los empleados.'],
+  ['VRIO: Valuable · Rare · Inimitable · Organized','El test VRIO: valioso, raro, inimitable y organizado.'],
+  ['Organized: la empresa está organizada para aprovecharlo','Organized: la empresa está organizada para capturar su valor, como la logística de Amazon.'],
+  ['Si cumple los 4 → sustained competitive advantage','Si cumple los cuatro, hay ventaja competitiva sostenida.']]},
  {h:'2.13.3 · Value chain y RBV juntas',p:[
-  ['Value chain: actividades · RBV: recursos','La cadena de valor mira actividades y procesos; la RBV, recursos y capacidades.'],
-  ['¿Dónde añadimos valor? · ¿qué nos da fuerza a largo plazo?','Pregunta de la cadena: dónde añadimos valor. Pregunta de la RBV: qué recursos nos dan fuerza a largo plazo.'],
-  ['Toyota: just in time + cultura Kaizen','Ejemplo: Toyota combina just in time, cadena de valor, con su cultura Kaizen, RBV.']]},
+  ['Value chain: actividades y procesos','La cadena de valor mira actividades y procesos.'],
+  ['RBV: recursos y capacidades','La RBV mira recursos y capacidades.'],
+  ['Value chain: ¿dónde añadimos valor?','Pregunta de la cadena: dónde añadimos valor.'],
+  ['RBV: ¿qué nos da fuerza a largo plazo?','Pregunta de la RBV: qué recursos nos dan fuerza a largo plazo.'],
+  ['Toyota: just in time (cadena) + cultura Kaizen (RBV)','Ejemplo: Toyota combina just in time, que es cadena de valor, con su cultura Kaizen, que es RBV.']]},
  {h:'2.14 · Five forces',p:[
-  ['Rivalry · new entrants · substitutes','Las cinco fuerzas de Porter: rivalidad entre competidores, amenaza de nuevos entrantes y de sustitutos.'],
-  ['Supplier power · buyer power','Y poder de negociación de proveedores y de clientes.'],
-  ['Sustituto: otra forma de cubrir la misma necesidad','Un sustituto no vende lo mismo: es otra forma de cubrir la misma necesidad, como el streaming frente al cine.']]},
+  ['Rivalry among existing competitors','Las cinco fuerzas de Porter. Rivalidad entre los competidores actuales.'],
+  ['Threat of new entrants','Amenaza de nuevos entrantes: lo fácil que es entrar.'],
+  ['Threat of substitutes','Amenaza de sustitutos: otras formas de cubrir la misma necesidad.'],
+  ['Bargaining power of suppliers','Poder de negociación de los proveedores: subir precios o imponer condiciones.'],
+  ['Bargaining power of buyers','Poder de negociación de los clientes: exigir precios bajos.'],
+  ['Sustituto ≠ competidor: el streaming sustituye al cine','Un sustituto no vende lo mismo: el streaming sustituye parte del cine.']]},
  {h:'2.15 · Corporate strategy',p:[
   ['Horizontal diversification: negocios relacionados','Horizontal diversification: entrar en negocios relacionados.'],
-  ['Vertical integration: upstream o downstream','Vertical integration: controlar etapas anteriores o posteriores de la cadena.'],
-  ['Global strategy · scope economies','Global strategy, para ganar escala fuera, y scope economies, compartir recursos entre negocios.'],
+  ['Vertical integration: etapas upstream o downstream','Vertical integration: controlar etapas anteriores o posteriores de la cadena.'],
+  ['Global strategy: crecer en otros países','Global strategy: crecer en otros países para ganar escala.'],
+  ['Scope economies: compartir recursos entre negocios','Scope economies: compartir recursos entre negocios.'],
   ['¿Vale más dentro que como negocio independiente?','La prueba clave: el negocio vale más dentro de la empresa que solo, después de los costes de coordinación.']]}
 ]},
 {n:'Incentive Conflicts and Contracts',s:[
- {h:'3.2 y 3.3 · Agencia',p:[
-  ['El principal delega en un agente con otros objetivos y más información','Tema tres. Problema de agencia: un principal delega en un agente con otros objetivos y más información.'],
+ {h:'3.2 · Principal–agent problem',p:[
+  ['El principal delega una tarea en un agente','Tema tres. Problema de agencia: un principal delega una tarea en un agente.'],
+  ['Tienen objetivos distintos','Tienen objetivos distintos.'],
+  ['El agente tiene información que el principal no ve','Y el agente tiene información que el principal no observa.'],
+  ['Accionistas → CEO · empresa → comercial','Ejemplos: accionistas y CEO, o empresa y comercial.']]},
+ {h:'3.3 · Agency costs',p:[
   ['Agency costs = monitoring + bonding + residual loss','Los costes de agencia son tres sumados.',1],
-  ['Monitoring: paga el principal · bonding: paga el agente','Monitoring, vigilar, lo paga el principal. Bonding, demostrar compromiso, lo paga el agente.'],
-  ['Residual loss: lo que se pierde igualmente','Residual loss es lo que se sigue perdiendo. El objetivo es minimizar el total, no eliminarlos.']]},
+  ['Monitoring: vigilar al agente · lo paga el principal','Monitoring: vigilar al agente, con auditorías o KPI. Lo paga el principal.'],
+  ['Bonding: demostrar compromiso · lo paga el agente','Bonding: demostrar compromiso, como un salario diferido. Lo paga el agente.'],
+  ['Residual loss: lo que se pierde igualmente','Residual loss: lo que se sigue perdiendo porque los intereses nunca se alinean del todo.'],
+  ['Objetivo: minimizar el total, no eliminarlos','El objetivo es minimizar el coste total, no eliminarlos. Vigilar demasiado también sale caro.']]},
  {h:'3.4 · Adverse selection vs moral hazard',p:[
-  ['Adverse selection: información oculta ANTES','Adverse selection: información oculta sobre cómo es la otra parte, antes de firmar.'],
-  ['Moral hazard: acción oculta DESPUÉS','Moral hazard: acción oculta, como el esfuerzo, después de firmar.'],
-  ['Screening: prueba quien sabe menos · signalling: señal de quien sabe más','Screening: la parte que sabe menos diseña una prueba. Signalling: la que sabe más envía una señal creíble.'],
+  ['Adverse selection: información oculta ANTES del contrato','Adverse selection: información oculta sobre cómo es la otra parte, antes de firmar.'],
+  ['Moral hazard: acción oculta DESPUÉS del contrato','Moral hazard: acción oculta, como el esfuerzo, después de firmar.'],
+  ['Screening: la parte que sabe menos diseña una prueba','Screening: la parte que sabe menos diseña una prueba, como una entrevista.'],
+  ['Signalling: la parte que sabe más envía una señal','Signalling: la parte que sabe más envía una señal creíble, como un título.'],
+  ['Para moral hazard: incentivos y supervisión','Para el moral hazard: incentivos, supervisión y pago diferido.'],
   ['Akerlof, lemons: precio medio y los buenos se van','Akerlof, lemons: si no distingues la calidad, pagas un precio medio y los buenos vendedores se van.']]},
  {h:'Fórmula · Linear contract',p:[
   ['Pay = salary + b × measured output','El pago es un salario fijo más b por el resultado medido. b es la intensidad del incentivo.',1],
   ['b* = 1 / (1 + r·c·σ²)','El incentivo óptimo es uno entre uno más r por c por sigma al cuadrado.',1],
-  ['r = aversión al riesgo · c = coste del esfuerzo · σ² = ruido de la medida','r es lo averso al riesgo que es el agente; c, lo que le cuesta esforzarse; sigma al cuadrado, el ruido de la medida.'],
-  ['Si r·c·σ² sube, el denominador crece y b* baja','Si cualquiera de los tres sube, el denominador crece y b óptimo baja: incentivo más suave.'],
-  ['r·c·σ² = 1 → b* = 1/2 · si es 0 → b* = 1','Por ejemplo, si r por c por sigma al cuadrado vale uno, b óptimo es un medio. Si vale cero, es uno: incentivo total.'],
-  ['Comerciales: comisión · I+D: fijo o moderado','Por eso comisiones para comerciales y salario fijo en I+D, donde el resultado es incierto.']]},
+  ['r: aversión al riesgo del agente','r es lo averso al riesgo que es el agente.'],
+  ['c: coste del esfuerzo','c es lo que le cuesta esforzarse.'],
+  ['σ²: ruido de la medida','Sigma al cuadrado es el ruido de la medida.'],
+  ['Si r, c o σ² suben → b* baja','Si cualquiera sube, el denominador crece y b óptimo baja. Si r por c por sigma al cuadrado vale uno, b óptimo es un medio.']]},
  {h:'3.7 · Multitasking',p:[
   ['Varias tareas, solo algunas medibles','Multitasking: un puesto tiene varias tareas, pero solo algunas se pueden medir.'],
   ['Premias lo medible → se descuida el resto','Si premias fuerte la medible, el esfuerzo se va de las que no se miden.'],
   ['Wells Fargo: millones de cuentas no autorizadas','Wells Fargo: con objetivos de venta agresivos, se abrieron millones de cuentas no autorizadas.'],
+  ['Solución: medir también calidad y cumplimiento','Solución: incentivos más equilibrados y medir también la calidad y el cumplimiento.'],
   ['Es un fallo de diseño, no solo de personas','No es solo culpa de empleados deshonestos: es un mal diseño de incentivos.']]},
  {h:'3.9 · Gobernanza',p:[
   ['Market: especificidad e incertidumbre bajas · comprar','Market: especificidad e incertidumbre bajas. Compras a proveedores.'],
-  ['Hybrid: medias · acuerdos a largo plazo','Hybrid: intermedias. Acuerdos a largo plazo, alianzas, joint ventures.'],
+  ['Hybrid: medias · acuerdos a largo plazo','Hybrid: intermedias. Acuerdos a largo plazo, alianzas, joint ventures o franquicias.'],
   ['Hierarchy: altas · integrar','Hierarchy: altas. Integras la actividad.'],
   ['Más frecuencia → más justifica estructura propia','Y cuanto más se repite la transacción, más se justifica una estructura interna.']]}
 ]},
 {n:'Organisational Architecture and Empowerment',s:[
  {h:'4.1 · Las tres patas',p:[
-  ['Decision rights · performance evaluation · rewards','Tema cuatro. Tres patas: quién decide, qué se mide y cómo se recompensa.'],
-  ['Si cambias solo una, se desequilibra','Tienen que estar alineadas. Si das autonomía pero castigas cualquier desviación, nadie la usa.'],
-  ['Empowerment no es solo dar libertad','Empowerment no es solo dar libertad: requiere alinear las tres.']]},
+  ['Decision rights: quién decide','Tema cuatro. Tres patas. Decision rights: quién puede tomar cada decisión.'],
+  ['Performance evaluation: qué se mide','Performance evaluation: qué se mide y cómo se evalúa.'],
+  ['Rewards: cómo se recompensa','Rewards: cómo se recompensa el rendimiento.'],
+  ['Si cambias solo una, se desequilibra','Como un taburete: si cambias solo una pata, se cae. Si das autonomía pero castigas cualquier desviación, nadie la usa.']]},
  {h:'4.3 · Centralizar o descentralizar',p:[
   ['Centralizar → information costs','Centralizar genera information costs: decides lejos, con información incompleta.'],
   ['Descentralizar → agency costs','Descentralizar genera agency costs: el empleado puede perseguir sus propios objetivos.'],
   ['El óptimo equilibra los dos costes','El nivel óptimo equilibra los dos.'],
-  ['Inditex: diseño central, pedidos de tienda locales','Ejemplo: Inditex centraliza diseño y logística; las tiendas deciden pedidos.']]},
+  ['Inditex: diseño y logística centrales','Ejemplo: Inditex centraliza diseño y logística.'],
+  ['Inditex: pedidos de cada tienda, locales','Y las tiendas deciden sus pedidos y transmiten tendencias.']]},
  {h:'4.8 · Empowerment',p:[
   ['Structural: lo que la empresa concede','Structural empowerment: lo que la organización concede, como derechos de decisión, información y recursos.'],
-  ['Psychological: cómo lo vive el trabajador','Psychological empowerment: cómo lo vive el trabajador.'],
-  ['Meaning · competence · self-determination · impact','Cuatro dimensiones: sentido, competencia, poder decidir cómo hacerlo e impacto.'],
-  ['Toyota: andon cord para parar la línea','Ejemplo: en Toyota cualquier trabajador puede parar la línea con el andon cord.']]}
+  ['Psychological: cómo lo vive el trabajador','Psychological empowerment: cómo lo vive el trabajador. Tiene cuatro dimensiones.'],
+  ['Meaning: el trabajo tiene sentido','Meaning: el trabajo tiene sentido.'],
+  ['Competence: siente que puede hacerlo bien','Competence: siente que puede hacerlo bien.'],
+  ['Self-determination: decide cómo hacerlo','Self-determination: puede decidir cómo hacerlo.'],
+  ['Impact: sus acciones influyen en los resultados','Impact: percibe que lo que hace influye. Ejemplo: el andon cord de Toyota.']]}
 ]},
 {n:'Ethics and Organisation',s:[
  {h:'Lo clave del tema 5',p:[
-  ['Right vs wrong · right vs right (dilema)','Tema cinco. Right versus wrong es algo claramente incorrecto; un dilema es right versus right.'],
-  ['Bad apples: personas · bad barrels: el sistema','Bad apples: el problema son personas. Bad barrels: el sistema empuja a portarse mal.'],
+  ['Right vs wrong: algo claramente incorrecto','Tema cinco. Right versus wrong: algo claramente incorrecto.'],
+  ['Right vs right: dilema entre dos valores legítimos','Right versus right: un dilema, donde chocan dos valores legítimos.'],
+  ['Bad apples: el problema son personas','Bad apples: el problema está en individuos.'],
+  ['Bad barrels: el sistema empuja a portarse mal','Bad barrels: metas, silencio y controles débiles empujan a gente normal a portarse mal.'],
   ['Un código ético no compensa malos incentivos','Un código ético no compensa un sistema que premia lo contrario.']]},
  {h:'5.9 · Ethics management toolkit',p:[
   ['Set: código ético y formación con dilemas reales','Cuatro herramientas. Set: código ético y formación con dilemas reales.'],
@@ -261,11 +319,15 @@ const T=[
 ]},
 {n:'Marketing',s:[
  {h:'6.4 · STP',p:[
-  ['Segmentation: demographic · geographic · behavioural · psychographic','Tema seis. Segmentation: dividir el mercado. Puede ser demográfica, geográfica, por comportamiento o psicográfica.'],
+  ['Segmentation: dividir el mercado en grupos','Tema seis. Segmentation: dividir el mercado en grupos con necesidades parecidas.'],
+  ['Demographic: edad, ingresos, género, ocupación','Demográfica: edad, ingresos, género u ocupación.'],
+  ['Geographic: país, región, ciudad, clima','Geográfica: país, región, ciudad o clima.'],
+  ['Behavioural: uso, frecuencia, beneficios, lealtad','Por comportamiento: uso, frecuencia, beneficios buscados o lealtad.'],
+  ['Psychographic: estilo de vida, valores, personalidad','Psicográfica: estilo de vida, valores o personalidad.'],
   ['Targeting: elegir los segmentos','Targeting: elegir los segmentos que puedes atender mejor y de forma rentable.'],
   ['Positioning: el lugar en la mente del cliente','Positioning: el lugar que quieres ocupar en la mente del cliente. Duolingo: hábito diario, gratis y divertido.']]},
  {h:'6.5 · Las 4Ps',p:[
-  ['Product: qué ofreces','Product: qué ofreces, con características, calidad, marca y servicio.'],
+  ['Product: qué ofreces','Product: qué ofreces, con características, calidad, marca, envase y servicio.'],
   ['Price: cuánto paga','Price: cuánto paga el cliente, con descuentos y condiciones.'],
   ['Place: canales, cobertura y logística','Place: cómo llega al cliente. No es solo un lugar: incluye canales y logística.'],
   ['Promotion: cómo comunicas','Promotion: cómo comunicas, con publicidad, promociones, relaciones públicas y venta personal.']]},
@@ -281,80 +343,107 @@ const T=[
   ['Promotion → Communication','Promotion pasa a communication: diálogo en los dos sentidos.']]}
 ]},
 {n:'Human Resources',s:[
- {h:'7.3 y 7.5 · Conseguir talento',p:[
-  ['Make: juniors formados dentro','Tema siete. Make: contratar juniors y formarlos dentro. Construye compromiso, pero tarda.'],
-  ['Buy: gente con experiencia del mercado','Buy: contratar gente con experiencia. Es rápido, pero más caro.'],
-  ['Borrow: autónomos, consultores, temporales','Borrow: autónomos, consultores o agencias. Da flexibilidad, pero menos control.'],
-  ['Interno: rápido, barato, conocido · externo: ideas nuevas, más lento','Reclutar dentro es más rápido y barato, y ya conoces a la persona. Fuera traes ideas nuevas, pero es más lento y caro.']]},
+ {h:'7.3 · Make, buy or borrow talent',p:[
+  ['Make: contratar juniors y formarlos dentro','Tema siete. Make: contratar juniors y formarlos dentro.'],
+  ['Make: más compromiso, pero tarda','Construye compromiso y capacidades propias, pero tarda.'],
+  ['Buy: contratar gente con experiencia','Buy: contratar gente con experiencia del mercado.'],
+  ['Buy: rápido, pero más caro','Es rápido, pero más caro.'],
+  ['Borrow: autónomos, consultores, temporales','Borrow: autónomos, consultores o agencias temporales.'],
+  ['Borrow: flexibilidad, pero menos control','Da flexibilidad, pero menos control. Borrow no es pedir dinero prestado.']]},
+ {h:'7.5 · Internal vs external recruitment',p:[
+  ['Interno: más rápido y barato','Reclutar dentro es más rápido y barato.'],
+  ['Interno: ya conoces su rendimiento y cultura','Ya conoces el rendimiento y la cultura del candidato, y motiva a la plantilla.'],
+  ['Interno: menos ideas nuevas','Pero entran menos ideas nuevas y dejas otro puesto vacío.'],
+  ['Externo: nuevas habilidades e ideas','Reclutar fuera trae nuevas habilidades e ideas.'],
+  ['Externo: más lento, caro e incierto','Pero es más lento, más caro y más incierto.']]},
  {h:'7.7 · Reliability y validity',p:[
   ['Reliability: resultados consistentes','Reliability: la herramienta da resultados consistentes.'],
   ['Validity: predice lo que importa para el puesto','Validity: mide o predice lo que importa para el puesto.'],
-  ['Fiable no es lo mismo que válido','Una prueba puede ser fiable y no válida.'],
-  ['Fairness · candidate experience','Además, fairness: un proceso justo; y la experiencia del candidato afecta a la reputación.']]},
+  ['Fiable no es lo mismo que válido','Una prueba puede ser fiable y no válida: acierta siempre en el mismo sitio, pero no en el centro.'],
+  ['Fairness: proceso justo y no discriminatorio','Fairness: el proceso es justo y no discrimina.'],
+  ['Candidate experience: afecta a la reputación','Y la experiencia del candidato afecta a la reputación de la empresa.']]},
  {h:'7.10 · Pay plans',p:[
   ['Merit pay → valoraciones sesgadas','Merit pay: el riesgo son valoraciones sesgadas.'],
   ['Incentive plans → multitasking','Incentive plans: el riesgo es el multitasking.'],
   ['Profit sharing → free-riding','Profit sharing: el riesgo es el free-riding.'],
   ['Equity / stock options → pueden no valer nada','Acciones u opciones: pueden no valer nada y ser poco líquidas.'],
   ['Cuanto más fuerte el incentivo, mejor la medida','Regla: cuanto más fuerte el incentivo, mejor tiene que ser la medida.']]},
- {h:'7.11 · Salarios y pay transparency',p:[
-  ['Salario medio 2024: 29.540 € · hombres 32.058 € · mujeres 26.905 €','Datos de las diapositivas. Salario medio de dos mil veinticuatro: veintinueve mil quinientos cuarenta euros. Hombres, treinta y dos mil; mujeres, veintiséis mil novecientos.'],
-  ['Brecha media: 16,1 % · la mediana describe mejor','La brecha media es del dieciséis coma uno por ciento. La mediana describe mejor al trabajador típico que la media.'],
-  ['SMI 2026: 1.221 € × 14 pagas = 17.094 €/año','El salario mínimo de dos mil veintiséis: mil doscientos veintiún euros en catorce pagas, diecisiete mil noventa y cuatro al año.'],
-  ['Directiva UE 2023/970: rango salarial antes de la entrevista · no preguntar el salario anterior','La directiva europea de transparencia: informar del salario o rango antes de la entrevista y no preguntar el salario anterior.'],
-  ['Brecha media ≠ prueba de discriminación','Ojo: una brecha media no demuestra por sí sola discriminación; hay que mirar puesto, jornada y antigüedad.']]}
+ {h:'7.13 · HR metrics',p:[
+  ['Absenteeism: % de horas pactadas perdidas por ausencias','HR metrics. Absenteeism: el porcentaje de horas acordadas que se pierden por ausencias.'],
+  ['Turnover: rotación de empleados','Turnover: la rotación de empleados.'],
+  ['Time-to-hire: tiempo para cubrir una vacante','Time to hire: el tiempo que se tarda en cubrir una vacante.'],
+  ['Cost-per-hire: coste de cada contratación','Cost per hire: lo que cuesta cada contratación.'],
+  ['Quality of hire: rendimiento de los nuevos','Quality of hire: cómo rinden las nuevas incorporaciones.'],
+  ['Engagement: implicación y compromiso','Engagement: la implicación y el compromiso de la plantilla.'],
+  ['Pay equity: equidad salarial','Pay equity: la equidad salarial.'],
+  ['Una métrica describe, no demuestra la causa','Ojo: una métrica describe un fenómeno, pero no demuestra su causa. Un absentismo alto obliga a investigar las condiciones de trabajo.']]}
 ]},
 {n:'Vertical Integration and Outsourcing',s:[
- {h:'8.1 y 8.2 · Operaciones y supply chain',p:[
+ {h:'8.1 · Operations management',p:[
   ['Inputs → transformation → outputs','Tema ocho. Toda empresa transforma inputs en outputs.'],
-  ['Manufacturing: tangible, almacenable · services: intangible, a la vez','La industria produce bienes tangibles que se almacenan. Los servicios son intangibles y se producen y consumen a la vez.'],
-  ['Upstream: hacia proveedores · downstream: hacia clientes','Upstream es hacia los proveedores; downstream, hacia los clientes.'],
-  ['1st-tier: proveedor directo · 2nd-tier: el proveedor del proveedor','Proveedor de primer nivel: el directo. De segundo nivel: el proveedor de tu proveedor.']]},
+  ['Inputs: materiales, trabajo, energía, información','Inputs: materiales, trabajo, energía, información y capital.'],
+  ['Manufacturing: tangible y almacenable','La industria produce bienes tangibles que se almacenan.'],
+  ['Services: intangibles, se producen y consumen a la vez','Los servicios son intangibles y se producen y consumen a la vez.']]},
+ {h:'8.2 · Supply chain',p:[
+  ['Upstream: hacia proveedores y materias primas','Upstream es la dirección hacia los proveedores y las materias primas.'],
+  ['Downstream: hacia distribuidores y clientes','Downstream, hacia distribuidores y clientes.'],
+  ['1st-tier supplier: proveedor directo','Proveedor de primer nivel: el directo.'],
+  ['2nd-tier supplier: el proveedor del proveedor','De segundo nivel: el proveedor de tu proveedor.'],
+  ['Riesgo: ignorar dependencias de 2.º o 3.er nivel','Riesgo: conocer al proveedor directo pero ignorar los de segundo o tercer nivel.']]},
  {h:'8.4 · Rendimiento operativo',p:[
-  ['Quality · time · flexibility · cost','Cuatro dimensiones: calidad, tiempo, flexibilidad y coste. No puedes ser el mejor en todas.'],
-  ['Ryanair: coste · Zara: tiempo y flexibilidad','Ryanair compite en coste; Zara, en tiempo y flexibilidad.'],
-  ['Order qualifier: mínimo para que te consideren','Order qualifier: el mínimo para que el cliente te considere.'],
-  ['Order winner: lo que hace que te elijan','Order winner: lo que hace que te elija a ti.']]},
+  ['Quality: rendimiento, conformidad y fiabilidad','Cuatro dimensiones. Quality: rendimiento, conformidad y fiabilidad.'],
+  ['Time: velocidad y fiabilidad de entrega','Time: velocidad y fiabilidad de entrega.'],
+  ['Flexibility: variedad y ajustar el volumen','Flexibility: variedad, cambio de producto y ajustar el volumen.'],
+  ['Cost: trabajo, materiales, energía y calidad','Cost: trabajo, materiales, energía, ingeniería y costes de calidad.'],
+  ['Order qualifier: mínimo para que te consideren','No puedes ser el mejor en todo. Order qualifier: el mínimo para que te consideren.'],
+  ['Order winner: lo que hace que te elijan','Order winner: lo que hace que te elijan. Ryanair gana en coste; Zara, en tiempo y flexibilidad.']]},
  {h:'8.9 · Resiliencia',p:[
-  ['Safety stock / just-in-case','Herramientas de resiliencia. Inventario de seguridad, o just in case.'],
-  ['Dual sourcing · nearshoring · supplier mapping','Dos proveedores, producir cerca de los mercados y conocer a los proveedores de tus proveedores.'],
+  ['Safety stock / just-in-case: inventario de seguridad','Herramientas de resiliencia. Safety stock, o just in case: inventario de seguridad.'],
+  ['Dual sourcing: más de un proveedor','Dual sourcing: tener más de un proveedor.'],
+  ['Nearshoring: producir cerca del mercado','Nearshoring: acercar la producción a los mercados.'],
+  ['Supplier mapping: conocer más allá del 1.er nivel','Supplier mapping: conocer a los proveedores más allá del primer nivel.'],
   ['Cuesta en tiempos normales: funciona como un seguro','La resiliencia cuesta en tiempos normales, pero funciona como un seguro.']]},
  {h:'8.11 · Integrar o externalizar',p:[
-  ['Integrar: control y protección · capital, menos flexibilidad','Integrar da control y protege activos, pero exige capital y quita flexibilidad.'],
-  ['Outsourcing: coste, escala, foco · dependencia y riesgos','Externalizar reduce costes y da escala, pero crea dependencia y riesgos de calidad.'],
-  ['Integra: especificidad alta · incertidumbre alta · actividad central · pocos proveedores','Integra con especificidad alta, incertidumbre alta, actividad central o pocos proveedores.'],
-  ['Externaliza: input genérico · tecnología que cambia rápido · muchos proveedores','Externaliza con un input genérico, tecnología que cambia rápido o muchos proveedores.']]}
+  ['Integrar: control y protección de activos','Integrar da control y protege los activos específicos.'],
+  ['Integrar: exige capital y quita flexibilidad','Pero exige capital y quita flexibilidad.'],
+  ['Outsourcing: menos coste, escala, foco','Externalizar reduce costes, da escala y permite centrarse en lo clave.'],
+  ['Outsourcing: dependencia y riesgos de calidad','Pero crea dependencia y riesgos de calidad, datos y control.'],
+  ['Integra: especificidad e incertidumbre altas, actividad central','Integra con especificidad alta, incertidumbre alta o una actividad central.'],
+  ['Externaliza: input genérico, tecnología cambiante, muchos proveedores','Externaliza con un input genérico, tecnología que cambia rápido o muchos proveedores.']]}
 ]},
 {n:'Finance',s:[
  {h:'9.1 · Time value of money',p:[
-  ['Opportunity cost · inflation · uncertainty','Tema nueve, solo teoría, sin cálculos en el examen. El dinero vale más hoy por coste de oportunidad, inflación e incertidumbre.'],
-  ['PV = FV / (1 + i)ᵗ','La fórmula del present value: el dinero futuro dividido entre uno más el tipo de interés, elevado a los años.',1],
-  ['Futuro: multiplicar · presente: dividir','Para llevar dinero al futuro se multiplica; para traerlo al presente se divide.'],
-  ['2 M$ en 1 año, i = 4 % → PV ≈ 1,92 M$','Ejemplo de la lectura: dos millones dentro de un año, al cuatro por ciento, valen hoy uno coma noventa y dos millones.'],
-  ['Gana el de mayor PV, aunque cobre más tarde','Gana el proyecto con mayor present value, aunque cobre más tarde.']]},
+  ['Opportunity cost: hoy se puede invertir','Tema nueve, solo teoría. El dinero vale más hoy por tres razones. Coste de oportunidad: hoy lo puedes invertir.'],
+  ['Inflation: mañana compra menos','Inflación: en el futuro compra menos.'],
+  ['Uncertainty: hasta cobrarlo, no es seguro','Incertidumbre: hasta que no lo cobras, no es seguro.'],
+  ['PV = FV / (1 + i)ᵗ','El present value: el dinero futuro dividido entre uno más el tipo de interés, elevado a los años.',1],
+  ['Al futuro se multiplica · al presente se divide','Para llevar dinero al futuro se multiplica; para traerlo al presente se divide.'],
+  ['Gana el de mayor PV, aunque cobre más tarde','Gana el proyecto con mayor present value, aunque cobre más tarde, como el proyecto C de la gráfica.']]},
  {h:'9.5 · Financial assets',p:[
-  ['Tangible: valor físico · intangible: derecho sobre ingresos futuros','Un activo tangible vale por sus propiedades físicas. Uno intangible es un derecho sobre ingresos futuros; los financieros son intangibles.'],
+  ['Tangible: vale por sus propiedades físicas','Un activo tangible vale por sus propiedades físicas.'],
+  ['Intangible: derecho sobre ingresos futuros','Uno intangible es un derecho sobre ingresos futuros. Los activos financieros son intangibles.'],
   ['Precio = PV de los cash flows esperados','El precio de un activo financiero es el present value de sus cash flows futuros.'],
   ['Debt: pago fijo, cobra antes','La deuda cobra un pago fijo y antes.'],
   ['Equity: residual claim, cobra lo que queda','El equity es un residual claim: cobra lo que queda.']]}
 ]},
-{n:'Pre-readings',s:[
- {h:'Pre-readings (1/3)',p:[
-  ['T1 · Play It Safe at Home…: Coe’s duda entre EE. UU. y México; expandirse con cautela','Resumen de los pre-readings. Tema uno: Play it safe at home. Coe’s duda entre crecer en Estados Unidos o ir a México. Los expertos dicen que sí, con cautela.'],
-  ['T2 · Theory of Your Firm: foresight, insight y cross-sight para seguir creando valor','Tema dos: What is the theory of your firm. Una corporate theory guía cómo seguir creando valor, con foresight, insight y cross-sight.'],
-  ['T3 · Hard Truth About Innovative Cultures: innovar exige equilibrio y disciplina','Tema tres: The hard truth about innovative cultures. Tolerar el fallo pero no la incompetencia, experimentar con disciplina, y libertad con liderazgo fuerte.'],
-  ['T4 · Disagreement on Your Team: el jefe media, no impone','Tema cuatro: How to handle a disagreement. El jefe actúa como mediador: primero por separado, luego juntos, buscando los intereses.']]},
- {h:'Pre-readings (2/3)',p:[
-  ['T5 · What Does Your Company Really Stand For?: values alignment','Tema cinco: What does your company really stand for. Alinear los valores de la empresa con la estrategia y los empleados. No se imponen: se construyen con todos.'],
-  ['T6 · Marketing Excellence: Nike con atletas · Google con publicidad medible','Tema seis: Marketing excellence. Nike crece con los mejores atletas; Google da productos gratis y gana con publicidad segmentada.'],
-  ['T6 · Analytics Mindset: decidir con datos, no con intuición','Analytics mindset: el marketing debe decidir con datos, contar historias con ellos y usar métricas nuevas.'],
-  ['T6 · When Your Brand Is Racist: mantener, retocar o cambiar la marca','When your brand is racist: Cork duda qué hacer con su whiskey de origen racista. Dilema entre beneficio y ética.']]},
- {h:'Pre-readings (3/3)',p:[
-  ['T7 · Gender Balance: tratarlo como negocio y medirlo','Tema siete: Gender balance. Los líderes deben tratarlo como asunto de negocio y medirlo como habilidad de los managers.'],
-  ['T8 · Dangers of Outsourcing: gestionar a los partners con estilo authoritative','Tema ocho: The dangers of outsourcing. Externalizar tiene riesgos; hay que gestionar a los partners con mucha dirección y mucho apoyo.'],
-  ['T9 · Time Value of Money: más vale hoy; gana el mayor PV','Tema nueve: Time value of money. El dinero vale más hoy, y se comparan proyectos por su present value.']]},
+{n:'Resumen de las lecturas',s:[
+ {h:'Pre-readings',sm:1,p:[
+  ['T1 · Play It Safe at Home: crecer fuera, con cautela','Resumen de los pre-readings. Tema uno: Play it safe at home. Coe’s duda entre crecer en Estados Unidos o ir a México; los expertos dicen que sí, con cautela.'],
+  ['T2 · Theory of Your Firm: foresight, insight, cross-sight','Tema dos: What is the theory of your firm. Una corporate theory guía cómo seguir creando valor, con foresight, insight y cross-sight.'],
+  ['T3 · Innovative Cultures: libertad con disciplina','Tema tres: The hard truth about innovative cultures. Tolerar el fallo pero no la incompetencia, y experimentar con disciplina.'],
+  ['T4 · Disagreement on Your Team: el jefe media','Tema cuatro: How to handle a disagreement. El jefe actúa como mediador: primero por separado, luego juntos.'],
+  ['T5 · Company Stand For: values alignment','Tema cinco: What does your company really stand for. Alinear los valores de la empresa con la estrategia y los empleados.'],
+  ['T6 · Marketing Excellence: Nike y Google','Tema seis: Marketing excellence. Nike crece con los mejores atletas; Google da productos gratis y gana con publicidad segmentada.'],
+  ['T6 · Analytics Mindset: decidir con datos','Analytics mindset: el marketing debe decidir con datos, no con intuición.'],
+  ['T6 · Brand Is Racist: ¿mantener o cambiar la marca?','When your brand is racist: Cork duda qué hacer con su whiskey de origen racista.'],
+  ['T7 · Gender Balance: asunto de negocio, medido','Tema siete: Gender balance. Los líderes deben tratarlo como asunto de negocio y medirlo.'],
+  ['T8 · Dangers of Outsourcing: dirigir y apoyar','Tema ocho: The dangers of outsourcing. Hay que gestionar a los partners con mucha dirección y mucho apoyo.'],
+  ['T9 · Time Value of Money: gana el mayor PV','Tema nueve: Time value of money. El dinero vale más hoy, y se comparan proyectos por su present value.']]},
  {h:'Fin del repaso',p:[
-  ['Si solo te da tiempo a tres: hold-up y make or buy · agencia e información · utilidad y presupuesto','Fin. Si solo te da tiempo a repasar tres cosas: hold-up y make or buy, agencia e información, y utilidad con presupuesto.'],
+  ['Si solo te da tiempo a tres:','Fin. Si solo te da tiempo a repasar tres cosas:'],
+  ['1. Hold-up y make or buy','Uno: hold-up y make or buy.'],
+  ['2. Agencia e información','Dos: agencia e información.'],
+  ['3. Utilidad y presupuesto','Tres: utilidad con presupuesto.'],
   ['¡Mucha suerte!','Mucha suerte en el examen.']]}
 ]}];
 
@@ -395,7 +484,25 @@ const FIGS={
  integrate:()=>tbl(['Factor','Integrar','Externalizar'],[['Especificidad','Alta','Baja'],['Incertidumbre','Alta','Baja'],['Importancia','Central','No central'],['Tecnología','Estable','Cambia rápido'],['Mercado','Pocos prov.','Muchos prov.']]),
  tvm:()=>{const d=[['A: 2 M$ en 1 año',2,1.923],['B: 2 M$ en 2 años',2,1.849],['C: 3 M$ en 2 años',3,2.774]];let s=`<text x="0" y="16">Cobro futuro (gris) y su PV hoy (amarillo), i = 4 %</text>`;d.forEach((v,i)=>{const y=42+i*82;s+=`<text x="0" y="${y}">${v[0]}</text><rect x="0" y="${y+8}" width="${v[1]/3*360}" height="20" rx="3" fill="#4a4a47"/><rect x="0" y="${y+32}" width="${v[2]/3*360}" height="20" rx="3" fill="${Y}"/><text x="${v[2]/3*360+6}" y="${y+47}" class="y">${v[2].toFixed(2).replace('.',',')} M$</text>`});return s}
 };
-const FIG={'Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','1.8 · Fórmulas del riesgo':'risk','1.9 · CE y risk premium':'risk','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','3.9 · Gobernanza':'governance','2.13.1 · Porter’s value chain':'valuechain','2.14 · Five forces':'fiveforces','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','8.1 y 8.2 · Operaciones y supply chain':'supply','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm'};
+/* ---------- Ilustraciones de contexto ---------- */
+const box=(x,y,w,h,t,hi,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hi?'#2a2a20':'#1f1f1e'}" stroke="${hi?Y:G}"/>`+String(t).split('|').map((l,k,a)=>`<text x="${x+w/2}" y="${y+h/2+5+(k-(a.length-1)/2)*16}" text-anchor="middle" ${hi?'class="y"':''} ${fs?`style="font-size:${fs}px"`:''}>${l}</text>`).join('');
+Object.assign(FIGS,{
+ axioms:()=>box(10,110,90,60,'A',1,22)+box(155,110,90,60,'B',0,22)+box(300,110,90,60,'C',0,22)+`<text x="128" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><text x="272" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><path d="M55 104 Q200 20 345 104" fill="none" stroke="${Y}" stroke-width="2.5"/><polygon points="345,104 333,96 337,108" fill="${Y}"/><text x="200" y="52" text-anchor="middle" class="y">transitivity: A &gt; C</text><text x="200" y="222" text-anchor="middle">completeness: siempre puedes comparar dos</text><text x="200" y="244" text-anchor="middle">monotonicity: más es mejor que menos</text>`,
+ urn:()=>{let s=`<path d="M120 60 L120 80 Q70 110 70 180 Q70 280 200 280 Q330 280 330 180 Q330 110 280 80 L280 60 Z" fill="#1f1f1e" stroke="${G}" stroke-width="2"/>`;let k=0;for(let r=0;r<6;r++)for(let c=0;c<9;c++){const x=104+c*24+(r%2)*10,y=124+r*24;if(x>300)continue;const red=k<18;s+=`<circle cx="${x}" cy="${y}" r="9" fill="${red?'#e5484d':'#6a6a66'}"/>`+(red?'':`<text x="${x}" y="${y+4}" text-anchor="middle" style="font-size:10px;fill:#111">?</text>`);k++}return s+`<text x="200" y="30" text-anchor="middle">30 rojas (probabilidad 1/3, conocida)</text><text x="200" y="48" text-anchor="middle" class="y">60 negras o amarillas: proporción desconocida</text>`},
+ nash:()=>`<text x="250" y="24" text-anchor="middle" class="y">Empresa 2</text><text x="190" y="48" text-anchor="middle">Estándar A</text><text x="310" y="48" text-anchor="middle">Estándar B</text><text x="60" y="110" text-anchor="middle">Estándar A</text><text x="60" y="210" text-anchor="middle">Estándar B</text><text x="60" y="160" text-anchor="middle" class="y">Empresa 1</text>`+box(130,60,118,94,'ganan las dos|equilibrio Nash',1,13)+box(252,60,118,94,'pierden|compatibilidad',0,13)+box(130,158,118,94,'pierden|compatibilidad',0,13)+box(252,158,118,94,'ganan las dos|equilibrio Nash',1,13)+`<text x="250" y="282" text-anchor="middle">dos equilibrios: el peor puede quedarse</text>`,
+ agencyfig:()=>box(10,100,130,70,'Principal|(accionistas)',0)+box(260,100,130,70,'Agent|(CEO)',1)+`<line x1="140" y1="122" x2="258" y2="122" stroke="${L}" stroke-width="2"/><polygon points="258,122 246,116 246,128" fill="${L}"/><text x="200" y="112" text-anchor="middle">delega la tarea</text><text x="200" y="160" text-anchor="middle" class="y">otros objetivos</text><text x="200" y="178" text-anchor="middle" class="y">+ información oculta</text><text x="75" y="214" text-anchor="middle">monitoring</text><text x="75" y="232" text-anchor="middle">(paga el principal)</text><text x="325" y="214" text-anchor="middle">bonding</text><text x="325" y="232" text-anchor="middle">(paga el agente)</text><text x="200" y="270" text-anchor="middle">residual loss: lo que se pierde igualmente</text>`,
+ stool:()=>`<ellipse cx="200" cy="70" rx="150" ry="28" fill="#2a2a20" stroke="${Y}" stroke-width="2"/><text x="200" y="76" text-anchor="middle" class="y">Organizational architecture</text><line x1="80" y1="92" x2="50" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="200" y1="98" x2="200" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><line x1="320" y1="92" x2="350" y2="250" stroke="${L}" stroke-width="10" stroke-linecap="round"/><text x="50" y="276" text-anchor="middle">Decision rights</text><text x="200" y="276" text-anchor="middle">Evaluation</text><text x="350" y="276" text-anchor="middle">Rewards</text><text x="200" y="298" text-anchor="middle" style="font-size:12px">si una pata no encaja, se cae</text>`,
+ central:()=>box(130,20,140,60,'Central|diseño · logística',1)+[0,1,2,3].map(i=>{const x=12+i*98;return `<line x1="200" y1="80" x2="${x+42}" y2="196" stroke="${G}"/>`+box(x,196,84,56,'Tienda|pedidos',0,12)}).join('')+`<text x="200" y="134" text-anchor="middle" style="font-size:12px">centralizar → information costs</text><text x="200" y="282" text-anchor="middle" style="font-size:12px">descentralizar → agency costs</text>`,
+ apples:()=>{const barrel=(x,bad)=>`<path d="M${x} 110 Q${x-8} 190 ${x} 270 L${x+140} 270 Q${x+148} 190 ${x+140} 110 Z" fill="${bad?'#2b1f1a':'#1f1f1e'}" stroke="${bad?'#8a5a3a':G}" stroke-width="2"/><line x1="${x-4}" y1="160" x2="${x+144}" y2="160" stroke="${G}"/><line x1="${x-4}" y1="220" x2="${x+144}" y2="220" stroke="${G}"/>`;const ap=(x,y,b)=>`<circle cx="${x}" cy="${y}" r="13" fill="${b?'#7a5a2a':'#e5484d'}"/><line x1="${x}" y1="${y-13}" x2="${x+3}" y2="${y-20}" stroke="#6a8a3a" stroke-width="2"/>`;let s=barrel(30,0)+barrel(230,1);[[60,98],[88,96],[116,98],[74,74],[102,74]].forEach((p,i)=>s+=ap(p[0],p[1],i===4));[[260,98],[288,96],[316,98],[274,74],[302,74]].forEach(p=>s+=ap(p[0],p[1],1));return s+`<text x="100" y="296" text-anchor="middle">Bad apple: una persona</text><text x="300" y="296" text-anchor="middle" class="y">Bad barrel: el sistema</text>`},
+ corp:()=>box(140,115,120,60,'Empresa',1)+box(150,10,100,46,'Upstream|proveedores',0,12)+box(150,234,100,46,'Downstream|clientes',0,12)+box(300,115,96,60,'Negocio|relacionado',0,12)+`<line x1="200" y1="56" x2="200" y2="113" stroke="${L}" stroke-width="2"/><line x1="200" y1="177" x2="200" y2="232" stroke="${L}" stroke-width="2"/><line x1="262" y1="145" x2="298" y2="145" stroke="${L}" stroke-width="2"/><text x="210" y="92" style="font-size:12px">vertical</text><text x="300" y="100" style="font-size:12px">horizontal</text><circle cx="64" cy="145" r="44" fill="none" stroke="${G}" stroke-width="2"/><ellipse cx="64" cy="145" rx="18" ry="44" fill="none" stroke="${G}"/><line x1="20" y1="145" x2="108" y2="145" stroke="${G}"/><text x="64" y="210" text-anchor="middle" style="font-size:12px">global</text><line x1="110" y1="145" x2="138" y2="145" stroke="${L}" stroke-width="2"/>`,
+ talent:()=>{const col=(x,t,sub,icon)=>box(x,40,120,200,'',0)+icon+`<text x="${x+60}" y="190" text-anchor="middle" class="y" style="font-weight:700">${t}</text>`+sub.split('|').map((l,k)=>`<text x="${x+60}" y="${212+k*16}" text-anchor="middle" style="font-size:12px">${l}</text>`).join('');return col(4,'Make','formar juniors|tarda',`<path d="M64 150 L64 100" stroke="#6ac36a" stroke-width="4"/><path d="M64 112 Q40 96 38 74 Q62 80 64 108" fill="#6ac36a"/><path d="M64 104 Q86 86 92 64 Q68 72 64 100" fill="#6ac36a"/>`)+col(140,'Buy','con experiencia|más caro',`<rect x="172" y="88" width="56" height="62" rx="6" fill="${Y}"/><path d="M186 88 Q186 66 200 66 Q214 66 214 88" fill="none" stroke="${Y}" stroke-width="4"/>`)+col(276,'Borrow','autónomos|menos control',`<circle cx="336" cy="112" r="34" fill="none" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="336" y2="90" stroke="${L}" stroke-width="4"/><line x1="336" y1="112" x2="352" y2="120" stroke="${L}" stroke-width="4"/>`)},
+ target:()=>{const tg=(cx,lab,ox,oy,hi)=>{let s='';[60,44,28,12].forEach((r,i)=>s+=`<circle cx="${cx}" cy="130" r="${r}" fill="${i%2?'#1f1f1e':'#2c2c2a'}" stroke="${G}"/>`);[[0,0],[6,-4],[-5,5],[4,6],[-6,-5]].forEach(d=>s+=`<circle cx="${cx+ox+d[0]}" cy="${130+oy+d[1]}" r="4" fill="${Y}"/>`);return s+`<text x="${cx}" y="226" text-anchor="middle" ${hi?'class="y"':''}>${lab}</text>`};return tg(100,'Fiable, no válida',32,-30)+tg(300,'Fiable y válida',0,0,1)+`<text x="200" y="266" text-anchor="middle">los disparos juntos = consistencia (reliability)</text><text x="200" y="284" text-anchor="middle">en el centro = mide lo que importa (validity)</text>`},
+ hrm:()=>{const m=[['Absenteeism','7,6 % (2025)'],['Turnover','rotación'],['Time-to-hire','días'],['Cost-per-hire','€'],['Quality of hire','rendimiento'],['Engagement','implicación'],['Pay equity','equidad']];return m.map((v,i)=>box(4+(i%3)*132,8+Math.floor(i/3)*96,124,86,v[0]+'|'+v[1],i===0,13)).join('')+'<text x="300" y="262" text-anchor="middle" style="font-size:12px">una métrica describe,</text><text x="300" y="280" text-anchor="middle" style="font-size:12px">no demuestra la causa</text>'},
+ debtequity:()=>`<rect x="40" y="40" width="130" height="230" rx="6" fill="#1f1f1e" stroke="${G}"/><rect x="40" y="170" width="130" height="100" fill="${Y}"/><rect x="40" y="70" width="130" height="100" fill="#5c5c58"/><text x="105" y="225" text-anchor="middle" style="fill:#111;font-weight:700">Debt</text><text x="105" y="125" text-anchor="middle" style="font-weight:700">Equity</text><text x="105" y="30" text-anchor="middle">cash flows de la empresa</text><text x="190" y="214" class="y">1.º cobra la deuda:</text><text x="190" y="232" class="y">pago fijo</text><text x="190" y="114">2.º el accionista:</text><text x="190" y="132">residual claim,</text><text x="190" y="150">cobra lo que queda</text>`,
+ fourp:()=>[['Product','qué ofreces'],['Price','cuánto paga'],['Place','canales y logística'],['Promotion','cómo comunicas']].map((v,i)=>box(8+(i%2)*196,14+Math.floor(i/2)*142,188,134,v[0]+'|'+v[1],i===2)).join(''),
+ resil:()=>{const d=[['Safety stock','inventario extra'],['Dual sourcing','2 proveedores'],['Nearshoring','producir cerca'],['Supplier mapping','ver más allá del 1.er nivel']];return `<path d="M200 20 L330 60 Q330 200 200 280 Q70 200 70 60 Z" fill="#1f1f1e" stroke="${Y}" stroke-width="2"/>`+d.map((v,i)=>`<text x="200" y="${96+i*44}" text-anchor="middle" class="y" style="font-weight:700">${v[0]}</text><text x="200" y="${113+i*44}" text-anchor="middle" style="font-size:12px">${v[1]}</text>`).join('')}
+});
+const FIG={'1.2 · Los cuatro axiomas':'axioms','Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','1.8 · Fórmulas del riesgo':'risk','1.9 · CE y risk premium':'risk','1.13 · Ellsberg paradox':'urn','1.21 · Game theory':'nash','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','2.13.1 · Value chain: actividades primarias':'valuechain','2.13.1 · Value chain: actividades de apoyo':'valuechain','2.14 · Five forces':'fiveforces','2.15 · Corporate strategy':'corp','3.2 · Principal–agent problem':'agencyfig','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','3.9 · Gobernanza':'governance','4.1 · Las tres patas':'stool','4.3 · Centralizar o descentralizar':'central','Lo clave del tema 5':'apples','6.5 · Las 4Ps':'fourp','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','7.3 · Make, buy or borrow talent':'talent','7.7 · Reliability y validity':'target','7.13 · HR metrics':'hrm','8.2 · Supply chain':'supply','8.9 · Resiliencia':'resil','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm','9.5 · Financial assets':'debtequity'};
 const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
 let figFor=-1;
 const $=id=>document.getElementById(id);
@@ -424,7 +531,7 @@ function render(){
   const s=S[si],t=T[s.ti];
   $('tp').innerHTML=`<b>${s.ti<9?'Tema '+(s.ti+1):'Pre-readings'}</b> · ${t.n}`;
   $('cnt').textContent=`${si+1} / ${S.length}`;
-  $('st').textContent=s.h;
+  $('st').textContent=s.h;$('pts').classList.toggle('sm',!!s.sm);
   if(figFor!==si){figFor=si;const f=s.fig&&FIGS[s.fig];$('body').classList.toggle('hasfig',!!f);$('fig').hidden=!f;
     if(f){try{$('fig').innerHTML=`<svg viewBox="-4 -4 408 308" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica: ${s.h}">${f()}</svg>`}catch(e){$('fig').hidden=true;$('body').classList.remove('hasfig')}}else $('fig').innerHTML=''}
   $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');
