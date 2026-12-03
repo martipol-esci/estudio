@@ -21,6 +21,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",syste
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mut);margin:0 0 18px}
 .pts.sm{gap:clamp(6px,1vw,12px) clamp(14px,2vw,26px)}.pts.sm li{font-size:clamp(13px,1.6vw,19px);line-height:1.3}
+.pts.cs{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(250px*var(--k,1))),1fr));gap:calc(clamp(5px,.8vw,9px)*var(--k,1))}
+.pts.cs li{font-family:"Cambria Math","Times New Roman",serif;font-size:calc(clamp(13px,1.35vw,17px)*var(--k,1));line-height:1.25;background:#1f1f1e;border-radius:8px;padding:4px 10px;border-left-color:var(--y);transition:background .35s}
+.pts.cs li i{display:block;font:italic 600 calc(clamp(10px,.95vw,12.5px)*var(--k,1))/1.3 "Open Sans",system-ui,sans-serif;color:var(--y);margin-bottom:1px}
+.pts.cs li.now{background:#33332f}
+.st:has(+ .pts.cs),.body:has(.pts.cs) .st{margin-bottom:clamp(6px,1vw,12px)}
 @media(min-width:700px){.pts.sm{grid-template-columns:1fr 1fr}}
 .screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;min-height:clamp(380px,52vw,680px);overflow:hidden;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;gap:12px;padding:18px 24px 0;font-size:14px;color:#b9b9b4}
@@ -604,6 +609,30 @@ const T=[
   ['T7 · How to Get More Men to Take Gender Balance Seriously — tratarlo como asunto de negocio y medirlo','Tema siete: Gender balance. Los líderes deben tratarlo como asunto de negocio y medirlo.'],
   ['T8 · How to Do Away with the Dangers of Outsourcing — dirigir y apoyar mucho a los partners','Tema ocho: The dangers of outsourcing. Hay que gestionar a los partners con mucha dirección y mucho apoyo.'],
   ['T9 · Time Value of Money: Definition, Examples & Value — el dinero vale más hoy; gana el mayor PV','Tema nueve: Time value of money. El dinero vale más hoy, y se comparan proyectos por su present value.']]},
+ {h:'Todas las fórmulas',cs:1,p:[
+  ['<i>T1 · Budget</i>pₓ·x + p_y·y ≤ m','Chuleta final con todas las fórmulas. Pausa el vídeo si quieres hacerle una foto. Tema uno: budget constraint,'],
+  ['<i>T1 · Marginal utility</i>MUₓ = ∂u/∂x','marginal utility,'],
+  ['<i>T1 · MRS</i>MRS = MUₓ / MU_y','marginal rate of substitution,'],
+  ['<i>T1 · Óptimo</i>MUₓ / pₓ = MU_y / p_y','la condición del óptimo,'],
+  ['<i>T1 · Elasticity</i>ε = %ΔQ / %ΔP','elasticidad,'],
+  ['<i>T1 · Expected value</i>EV = Σ pᵢ · xᵢ','expected value,'],
+  ['<i>T1 · Expected utility</i>EU = Σ pᵢ · u(xᵢ)','expected utility,'],
+  ['<i>T1 · Certainty equivalent</i>u(CE) = EU','certainty equivalent,'],
+  ['<i>T1 · Risk premium</i>RP = EV − CE','risk premium,'],
+  ['<i>T1 · Seguir buscando</i>ganancia esperada > coste de buscar','seguir buscando,'],
+  ['<i>T1 · Descuento exponencial</i>valor hoy = δᵏ · x','descuento exponencial,'],
+  ['<i>T1 · Present bias (β–δ)</i>hoy: x · futuro: β · δᵏ · x','present bias,'],
+  ['<i>T1 · Fehr–Schmidt</i>uᵢ = xᵢ − αᵢ·max(xⱼ − xᵢ, 0) − βᵢ·max(xᵢ − xⱼ, 0)','y Fehr–Schmidt.'],
+  ['<i>T2 · Externalities</i>MSC = MPC + MEC','Tema dos: externalities,'],
+  ['<i>T2 · Make or buy</i>buy si C_M < C_H · make si C_M > C_H','make or buy,'],
+  ['<i>T2 · Value stick</i>value created = WTP − WTS','value stick,'],
+  ['<i>T2 · Economies of scope</i>C(A,B) < C(A) + C(B)','y economies of scope.'],
+  ['<i>T3 · Agency costs</i>monitoring + bonding + residual loss','Tema tres: agency costs,'],
+  ['<i>T3 · Linear contract</i>pay = salary + b × measured output','linear contract,'],
+  ['<i>T3 · Bonus óptimo</i>b* = 1 / (1 + r·c·σ²)','el bonus óptimo,'],
+  ['<i>T3 · Relational contracts</i>ganancia de incumplir ≤ δ/(1 − δ) × excedente futuro','y relational contracts.'],
+  ['<i>T7 · Workforce planning</i>gap = demand − supply','Tema siete: workforce planning.'],
+  ['<i>T9 · Present value</i>PV = FV / (1 + i)ᵗ','Y tema nueve: present value.']]},
  {h:'Fin del repaso',p:[
   ['Si solo te da tiempo a tres:','Fin. Si solo te da tiempo a repasar tres cosas:'],
   ['1. Hold-up y make or buy','Uno: hold-up y make or buy.'],
@@ -663,7 +692,7 @@ $('seek').max=String(Math.round(FL.D*10));
 $('marks').innerHTML=T.map((t,i)=>{const f=S.findIndex(s=>s.ti===i);return `<i style="left:${tAt(f,0)/FL.D*100}%" title="${t.n}"><b>${t.tag||'T'+(i+1)}</b></i>`}).join('');
 /* En pantalla completa los controles se esconden si no mueves el ratón */
 let idleT=null;
-function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&playing&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if(playing&&!dragging)p.classList.add('idle')},2500)}
+function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&(playing||S[si].cs)&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if((playing||S[si].cs)&&!dragging)p.classList.add('idle')},2500)}
 ['mousemove','touchstart','keydown','click'].forEach(ev=>$('player').addEventListener(ev,wake,{passive:true}));
 let dragging=false;
 $('seek').addEventListener('input',()=>{dragging=true;const sec=+$('seek').value/10,it=FL.filter(x=>x.t<=sec).pop()||FL[0],s=S[it.si],r=+$('rate').value;
@@ -674,7 +703,7 @@ function flash(sym){const f=$('flash');f.textContent=sym;f.style.fontSize=sym.le
 $('scr').addEventListener('click',e=>{if(e.target.closest('button'))return;flash(playing?'❚❚':'▶');play()});
 function fitRot(){const p=$('player');p.classList.toggle('rot',p.classList.contains('fb')&&innerHeight>innerWidth*1.15)}
 addEventListener('resize',fitRot);addEventListener('orientationchange',()=>setTimeout(fitRot,200));
-function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle','rot');document.documentElement.classList.toggle('fbon',on&&p.classList.contains('fb'));fitRot();if(on&&document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
+function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle','rot');document.documentElement.classList.toggle('fbon',on&&p.classList.contains('fb'));fitRot();setTimeout(fitCs,120);if(on&&document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
 function toggleFull(){const p=$('player');
   if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
   if(p.classList.contains('fb')){setFull(false);return}
@@ -691,10 +720,10 @@ function render(){
   const s=S[si],t=T[s.ti];
   $('tp').innerHTML=`<b>${t.lab||'Tema '+(s.ti+1)}</b> · ${t.n}`;
   $('cnt').textContent=`${si+1} / ${S.length}`;
-  {const st=$('st');st.textContent=s.h;if(s.q){const q=document.createElement('small');q.className='sq';q.textContent='Pregunta tipo: '+s.q;st.append(' ',q)}}$('pts').classList.toggle('sm',!!s.sm);
+  {const st=$('st');st.textContent=s.h;if(s.q){const q=document.createElement('small');q.className='sq';q.textContent='Pregunta tipo: '+s.q;st.append(' ',q)}}$('pts').classList.toggle('sm',!!s.sm);$('pts').classList.toggle('cs',!!s.cs);
   if(figFor!==si){figFor=si;const f=s.fig&&FIGS[s.fig];$('body').classList.toggle('hasfig',!!f);$('fig').hidden=!f;
     if(f){try{$('fig').innerHTML=`<svg viewBox="-4 -4 408 308" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica: ${s.h}">${f()}</svg>`}catch(e){$('fig').hidden=true;$('body').classList.remove('hasfig')}}else $('fig').innerHTML=''}
-  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');
+  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi||s.cs?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');fitCs();
   const now=tAt(si,pi),r=+$('rate').value;
   $('time').textContent=`${fmt(now/r)} / ${fmt(FL.D/r)}`;
   if(!dragging)$('seek').value=String(Math.round(now*10));
@@ -758,6 +787,10 @@ $('rate').onchange=restart;
 $('mute').onclick=()=>{muted=!muted||!sy;$('mute').textContent=muted?'🔇 Sin voz':'🔊 Voz';$('mute').setAttribute('aria-pressed',String(muted));restart()};
 document.addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('select,input'))return;if(e.code==='Space'){e.preventDefault();flash(playing?'❚❚':'▶');play()}else if(e.key==='ArrowRight'){e.preventDefault();jump(5)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-5)}else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'&&$('player').classList.contains('fb'))setFull(false)});
 if(!sy){$('mute').textContent='🔇 Sin voz';$('note').textContent='Este navegador no tiene voz: el vídeo avanza solo, en silencio.'}
+/* Chuleta de fórmulas: si no cabe en la pantalla (pantalla completa), se encoge hasta que quepa */
+function fitCs(){const p=$('pts'),sc=document.querySelector('.screen');if(!p.classList.contains('cs')){p.style.removeProperty('--k');return}
+  let k=1;p.style.setProperty('--k',k);while(sc.scrollHeight>sc.clientHeight+1&&k>.5){k-=.05;p.style.setProperty('--k',k.toFixed(2))}}
+addEventListener('resize',()=>setTimeout(fitCs,50));document.addEventListener('fullscreenchange',()=>setTimeout(fitCs,100));
 render();
 }
 </script>
