@@ -5,6 +5,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="campus.css">
+<style>
+.subj.vid{align-self:start;gap:10px;padding-block:16px}
+.vrow{display:flex;gap:14px;align-items:center}
+.vplay{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px}
+.subj.vid .nm{display:block}
+.subj.vid .pg{display:block;border:0;padding:0;margin:2px 0 0}
+</style>
 </head><body>
 <header class="top"><div class="in">
   <a class="brand" href="index.html"><i>🎓</i><span>Estudio</span></a>
@@ -44,7 +51,14 @@ document.getElementById('subs').innerHTML=ASIG.map(a=>{
   return `<a class="subj" href="${a.pagina}" style="--c:${a.color}">
     <span class="ico">${a.emoji}</span><span class="nm">${a.nombre}</span>
     <span class="tags">${a.secciones.map(s=>`<span class="tag">${s}</span>`).join('')}</span>
-    <span class="pg">${pg}</span><span class="go">Abrir →</span></a>`}).join('');
+    <span class="pg">${pg}</span><span class="go">Abrir →</span></a>`+(a.pagina==='business.html'?`<a class="subj vid" id="vid" href="video-business.html" style="--c:${a.color}">
+    <span class="vrow"><span class="vplay">▶</span><span><span class="nm">Vídeo</span><span class="pg">Repaso de Business con voz, temas 1–9</span></span></span><span class="go">Ver →</span></a>`:'')}).join('');
+/* La tarjeta del vídeo va justo debajo de la de Business cuando hay varias columnas */
+function colocaVideo(){const g=document.getElementById('subs'),v=document.getElementById('vid');if(!v)return;
+  const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
+  const i=[...g.children].filter(x=>x!==v).findIndex(x=>/business\.html$/.test(x.getAttribute('href')));
+  if(cols>1&&i>=0){v.style.gridColumn=String(i%cols+1);v.style.gridRow=String(Math.floor(i/cols)+2)}else{v.style.gridColumn='';v.style.gridRow=''}}
+colocaVideo();addEventListener('resize',colocaVideo);
 try{
   const h=CAL.hoy(),dom=new Date(h);dom.setDate(h.getDate()+(7-(h.getDay()||7)));const fin=CAL.ymd(dom);
   const P=CAL.porFecha().filter(e=>e.desde<=fin),A=DATOS.asig;
