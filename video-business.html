@@ -175,20 +175,26 @@ const T=[
   ['|ε| < 1: inelastic, reacciona poco','Menor que uno: inelástica, reacciona poco.'],
   ['Substitution effect: vas al bien relativamente más barato','Ante un cambio de precio, el substitution effect te lleva al bien relativamente más barato.'],
   ['Income effect: cambia tu poder adquisitivo','El income effect aparece porque cambia tu poder adquisitivo. El total es la suma de los dos.']]},
- {h:'1.8 · Fórmulas del riesgo',p:[
-  ['EV = Σ pᵢ · xᵢ','El expected value suma cada resultado multiplicado por su probabilidad. Es el dinero medio.',1],
-  ['EU = Σ pᵢ · u(xᵢ)','La expected utility hace lo mismo, pero con la utilidad de cada resultado.',1],
-  ['Lotería: 50 % de 50 €, 50 % de 0 € → EV = 25 €','Ejemplo: cincuenta por ciento de ganar cincuenta y cincuenta por ciento de nada. Expected value: veinticinco euros.'],
-  ['Con u = √x: EU = 0,5·√50 ≈ 3,536','Con utilidad raíz de x, la lotería da tres coma cinco tres seis.'],
-  ['20 € seguros: √20 ≈ 4,472','Veinte euros seguros dan raíz de veinte, cuatro coma cuatro siete dos.'],
-  ['Elige los 20 € seguros, aunque la lotería tiene más EV','Así que elige los veinte seguros, aunque la lotería tiene más valor esperado.']]},
- {h:'1.9 · CE y risk premium',p:[
-  ['Risk aversion: lo seguro antes que una lotería con el mismo EV','Risk aversion: prefieres una cantidad segura a una lotería con el mismo valor esperado.'],
-  ['Concave utility: cada euro extra aporta menos','Lo explica una utilidad cóncava: cada euro extra aporta menos.'],
-  ['u(CE) = EU','El certainty equivalent es el dinero seguro que te da la misma utilidad que la lotería.',1],
-  ['√CE = 3,536 → CE = 3,536² ≈ 12,50 €','En el ejemplo, raíz de CE es tres coma cinco tres seis. Elevas al cuadrado: doce cincuenta.'],
-  ['RP = EV − CE = 25 − 12,50 = 12,50 €','El risk premium es el valor esperado menos el CE: veinticinco menos doce cincuenta, doce cincuenta.',1],
-  ['CE = dinero seguro · RP = lo que sacrificas','Trampa: el CE es dinero seguro; el RP es lo que sacrificas por evitar el riesgo.']]},
+ {h:'Truco · ¿Cuándo hay raíz?',p:[
+  ['u(x) = √x convierte euros en utilidad','Antes de las fórmulas, un truco. En este ejemplo, la función de utilidad es raíz de x: convierte euros en utilidad, que es lo que siente la persona.'],
+  ['Si el resultado es en € → sin raíz','Regla: si la fórmula da dinero, no hay raíz.'],
+  ['Si el resultado es en utilidad → con raíz','Si la fórmula da utilidad, hay raíz, porque aplicas u de x.'],
+  ['Para volver de utilidad a € → elevas al cuadrado','Y para volver de utilidad a euros deshaces la raíz: elevas al cuadrado.'],
+  ['EV → € · EU → utilidad · CE → € · RP → €','Así: el EV está en euros, la EU en utilidad, el CE vuelve a euros y el RP es una resta de euros.']]},
+ {h:'1.8 · EV y EU paso a paso',p:[
+  ['Lotería: 50 % de ganar 50 € · 50 % de ganar 0 €','Ejemplo. Una lotería: cincuenta por ciento de ganar cincuenta euros y cincuenta por ciento de no ganar nada.'],
+  ['EV = Σ pᵢ · xᵢ  (en €, sin raíz)','El expected value multiplica cada resultado en euros por su probabilidad y suma. Da euros, así que no hay raíz.',1],
+  ['EV = 0,5·50 + 0,5·0 = 25 €','Cero coma cinco por cincuenta, más cero coma cinco por cero: veinticinco euros.'],
+  ['EU = Σ pᵢ · u(xᵢ)  (en utilidad, con raíz)','La expected utility hace lo mismo, pero primero pasa cada resultado a utilidad con la raíz.',1],
+  ['EU = 0,5·√50 + 0,5·√0 = 0,5·7,071 + 0 ≈ 3,536','Raíz de cincuenta es siete coma cero siete uno; por cero coma cinco, tres coma cinco tres seis. Raíz de cero es cero.'],
+  ['20 € seguros: u(20) = √20 ≈ 4,472 > 3,536 → elige los 20 €','Veinte euros seguros dan raíz de veinte, cuatro coma cuatro siete dos, más que la lotería. Elige lo seguro, aunque la lotería vale veinticinco de media.']]},
+ {h:'1.9 · CE y RP paso a paso',p:[
+  ['Risk aversion: prefieres lo seguro (utilidad cóncava)','Risk aversion: prefieres una cantidad segura a una lotería con el mismo valor esperado. Lo explica la utilidad cóncava.'],
+  ['CE: el dinero seguro que da la misma utilidad que la lotería','El certainty equivalent es el dinero seguro que te deja igual de contento que la lotería.'],
+  ['u(CE) = EU → √CE = 3,536','Se escribe u de CE igual a EU. Como u es la raíz: raíz de CE igual a tres coma cinco tres seis.',1],
+  ['CE = 3,536² ≈ 12,50 €  (deshaces la raíz)','Para sacar el CE en euros deshaces la raíz elevando al cuadrado: doce euros con cincuenta.'],
+  ['RP = EV − CE = 25 − 12,50 = 12,50 €  (resta de €, sin raíz)','El risk premium es una resta de euros, sin raíz: veinticinco menos doce cincuenta, doce cincuenta.',1],
+  ['RP: lo que pagarías por evitar el riesgo','El RP es lo que sacrificarías respecto al valor esperado para no arriesgar. CE es dinero seguro; RP, lo que sacrificas.']]},
  {h:'1.12 · Allais paradox',p:[
   ['Independence axiom: añadir lo mismo a dos loterías no cambia el orden','Independence axiom: añadir la misma consecuencia, con la misma probabilidad, a dos loterías no debería cambiar cuál prefieres.'],
   ['Allais: la gente lo incumple','La paradoja de Allais muestra que mucha gente lo incumple.'],
@@ -515,6 +521,7 @@ const FIGS={
 /* ---------- Ilustraciones de contexto ---------- */
 const box=(x,y,w,h,t,hi,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hi?'#2a2a20':'#1f1f1e'}" stroke="${hi?Y:G}"/>`+String(t).split('|').map((l,k,a)=>`<text x="${x+w/2}" y="${y+h/2+5+(k-(a.length-1)/2)*16}" text-anchor="middle" ${hi?'class="y"':''} ${fs?`style="font-size:${fs}px"`:''}>${l}</text>`).join('');
 Object.assign(FIGS,{
+ sqrtmap:()=>box(10,40,130,70,'Euros (€)|EV · CE · RP',0)+box(260,40,130,70,'Utilidad|EU · u(x)',1)+`<line x1="142" y1="60" x2="256" y2="60" stroke="${Y}" stroke-width="3"/><polygon points="258,60 246,53 246,67" fill="${Y}"/><text x="200" y="50" text-anchor="middle" class="y">√  (aplicar u)</text><line x1="258" y1="92" x2="144" y2="92" stroke="${L}" stroke-width="3"/><polygon points="142,92 154,85 154,99" fill="${L}"/><text x="200" y="118" text-anchor="middle">²  (deshacer la raíz)</text>`+box(10,150,185,60,'EV = 25 €|sin raíz',0,13)+box(205,150,185,60,'EU = 3,536|con raíz',1,13)+box(10,222,185,60,'CE = 3,536² = 12,50 €|al cuadrado',0,13)+box(205,222,185,60,'RP = 25 − 12,50 €|resta, sin raíz',0,13),
  axioms:()=>box(10,110,90,60,'A',1,22)+box(155,110,90,60,'B',0,22)+box(300,110,90,60,'C',0,22)+`<text x="128" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><text x="272" y="146" text-anchor="middle" style="font-size:22px">&gt;</text><path d="M55 104 Q200 20 345 104" fill="none" stroke="${Y}" stroke-width="2.5"/><polygon points="345,104 333,96 337,108" fill="${Y}"/><text x="200" y="52" text-anchor="middle" class="y">transitivity: A &gt; C</text><text x="200" y="222" text-anchor="middle">completeness: siempre puedes comparar dos</text><text x="200" y="244" text-anchor="middle">monotonicity: más es mejor que menos</text>`,
  urn:()=>{let s=`<path d="M120 60 L120 80 Q70 110 70 180 Q70 280 200 280 Q330 280 330 180 Q330 110 280 80 L280 60 Z" fill="#1f1f1e" stroke="${G}" stroke-width="2"/>`;let k=0;for(let r=0;r<6;r++)for(let c=0;c<9;c++){const x=104+c*24+(r%2)*10,y=124+r*24;if(x>300)continue;const red=k<18;s+=`<circle cx="${x}" cy="${y}" r="9" fill="${red?'#e5484d':'#6a6a66'}"/>`+(red?'':`<text x="${x}" y="${y+4}" text-anchor="middle" style="font-size:10px;fill:#111">?</text>`);k++}return s+`<text x="200" y="30" text-anchor="middle">30 rojas (probabilidad 1/3, conocida)</text><text x="200" y="48" text-anchor="middle" class="y">60 negras o amarillas: proporción desconocida</text>`},
  nash:()=>`<text x="250" y="24" text-anchor="middle" class="y">Empresa 2</text><text x="190" y="48" text-anchor="middle">Estándar A</text><text x="310" y="48" text-anchor="middle">Estándar B</text><text x="60" y="110" text-anchor="middle">Estándar A</text><text x="60" y="210" text-anchor="middle">Estándar B</text><text x="60" y="160" text-anchor="middle" class="y">Empresa 1</text>`+box(130,60,118,94,'ganan las dos|equilibrio Nash',1,13)+box(252,60,118,94,'pierden|compatibilidad',0,13)+box(130,158,118,94,'pierden|compatibilidad',0,13)+box(252,158,118,94,'ganan las dos|equilibrio Nash',1,13)+`<text x="250" y="282" text-anchor="middle">dos equilibrios: el peor puede quedarse</text>`,
@@ -530,7 +537,7 @@ Object.assign(FIGS,{
  fourp:()=>[['Product','qué ofreces'],['Price','cuánto paga'],['Place','canales y logística'],['Promotion','cómo comunicas']].map((v,i)=>box(8+(i%2)*196,14+Math.floor(i/2)*142,188,134,v[0]+'|'+v[1],i===2)).join(''),
  resil:()=>{const d=[['Safety stock','inventario extra'],['Dual sourcing','2 proveedores'],['Nearshoring','producir cerca'],['Supplier mapping','ver más allá del 1.er nivel']];return `<path d="M200 20 L330 60 Q330 200 200 280 Q70 200 70 60 Z" fill="#1f1f1e" stroke="${Y}" stroke-width="2"/>`+d.map((v,i)=>`<text x="200" y="${96+i*44}" text-anchor="middle" class="y" style="font-weight:700">${v[0]}</text><text x="200" y="${113+i*44}" text-anchor="middle" style="font-size:12px">${v[1]}</text>`).join('')}
 });
-const FIG={'1.2 · Los cuatro axiomas':'axioms','Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','1.8 · Fórmulas del riesgo':'risk','1.9 · CE y risk premium':'risk','1.13 · Ellsberg paradox':'urn','1.21 · Game theory':'nash','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','2.13.1 · Value chain: actividades primarias':'valuechain','2.13.1 · Value chain: actividades de apoyo':'valuechain','2.14 · Five forces':'fiveforces','2.15 · Corporate strategy':'corp','3.2 · Principal–agent problem':'agencyfig','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','3.9 · Gobernanza':'governance','4.1 · Las tres patas':'stool','4.3 · Centralizar o descentralizar':'central','Lo clave del tema 5':'apples','6.5 · Las 4Ps':'fourp','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','7.3 · Make, buy or borrow talent':'talent','7.7 · Reliability y validity':'target','7.13 · HR metrics':'hrm','8.2 · Supply chain':'supply','8.9 · Resiliencia':'resil','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm','9.5 · Financial assets':'debtequity'};
+const FIG={'1.2 · Los cuatro axiomas':'axioms','Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','Truco · ¿Cuándo hay raíz?':'sqrtmap','1.8 · EV y EU paso a paso':'risk','1.9 · CE y RP paso a paso':'risk','1.13 · Ellsberg paradox':'urn','1.21 · Game theory':'nash','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','2.13.1 · Value chain: actividades primarias':'valuechain','2.13.1 · Value chain: actividades de apoyo':'valuechain','2.14 · Five forces':'fiveforces','2.15 · Corporate strategy':'corp','3.2 · Principal–agent problem':'agencyfig','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','3.9 · Gobernanza':'governance','4.1 · Las tres patas':'stool','4.3 · Centralizar o descentralizar':'central','Lo clave del tema 5':'apples','6.5 · Las 4Ps':'fourp','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','7.3 · Make, buy or borrow talent':'talent','7.7 · Reliability y validity':'target','7.13 · HR metrics':'hrm','8.2 · Supply chain':'supply','8.9 · Resiliencia':'resil','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm','9.5 · Financial assets':'debtequity'};
 const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
 let figFor=-1;
 const $=id=>document.getElementById(id);
@@ -541,7 +548,9 @@ let si=0,pi=-1,playing=false,muted=false,gen=0,timer=null,voices=[],voice=null,c
 const sy=window.speechSynthesis;
 const score=v=>(/natural/i.test(v.name)?100:0)+(/online/i.test(v.name)?60:0)+(/google/i.test(v.name)?50:0)+(/es-ES/i.test(v.lang)?10:0)+(/laura|elvira|alvaro/i.test(v.name)?5:0);
 function loadVoices(){
-  try{voices=sy.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
+  let nv=[];try{nv=sy.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){}
+  if(!nv.length&&voices.length)return; /* Edge vacía la lista un momento al cancelar: no perder la voz elegida */
+  voices=nv;
   let saved=null;try{saved=localStorage.getItem('voz-business')}catch(e){}
   /* respeta la voz que hayas elegido aunque el navegador recargue la lista (Edge lo hace varias veces) */
   voice=voices.find(v=>v.name===chosen)||voices.find(v=>v.name===saved)||voices[0]||null;
@@ -564,7 +573,7 @@ let dragging=false;
 $('seek').addEventListener('input',()=>{dragging=true;const sec=+$('seek').value/10,it=FL.filter(x=>x.t<=sec).pop()||FL[0],s=S[it.si],r=+$('rate').value;
   const tip=$('tip');tip.hidden=false;tip.textContent=`${fmt(sec/r)} · ${s.h}`;tip.style.left=Math.min(85,Math.max(15,sec/FL.D*100))+'%'});
 $('seek').addEventListener('change',()=>{dragging=false;$('tip').hidden=true;seekTo(+$('seek').value/10)});
-function seekTo(sec){const it=FL.filter(x=>x.t<=sec).pop()||FL[0];const was=playing;stopVoice();si=it.si;pi=it.pi;$('big').hidden=true;render();if(was){playing=true;$('play').textContent='⏸ Pausa';pi--;step()}}
+function seekTo(sec){const it=FL.filter(x=>x.t<=sec).pop()||FL[0];const was=playing;stopVoice();si=it.si;pi=it.pi;$('big').hidden=true;render();if(was){playing=true;$('play').textContent='⏸ Pausa';pi--;const g=gen;timer=setTimeout(()=>{if(g===gen)step()},300)}}
 function flash(sym){const f=$('flash');f.textContent=sym;f.style.fontSize=sym.length>2?'18px':'';f.style.fontWeight=sym.length>2?'800':'';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 $('scr').addEventListener('click',e=>{if(e.target.closest('button'))return;flash(playing?'❚❚':'▶');play()});
 function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle');setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
@@ -610,14 +619,19 @@ function say(text,done){
   if(muted||!sy){fallback();return}
   try{
     /* vacía la cola: nunca debe quedar una frase antigua sonando sobre otra diapositiva */
-    if(sy.speaking||sy.pending)sy.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'es-ES';if(voice)u.voice=voice;u.rate=rate;
-    let ended=false,started=false;u.onstart=()=>{started=true};
-    u.onend=()=>{if(!ended&&g===gen){ended=true;timer=setTimeout(done,350)}};
-    u.onerror=e=>{if(!ended&&g===gen&&e.error!=='interrupted'&&e.error!=='canceled'){ended=true;try{sy.cancel()}catch(x){}fallback()}};
-    sy.speak(u);
-    /* las voces online de Edge pueden tardar en arrancar: se espera hasta 8 s y, si no habla, se cancela para que no suene tarde */
-    setTimeout(()=>{if(g===gen&&!ended&&!started&&!sy.speaking){ended=true;try{sy.cancel()}catch(x){}fallback()}},8000);
+    const busy=sy.speaking||sy.pending;if(busy)sy.cancel();
+    const speakNow=()=>{if(g!==gen)return;
+      /* la voz se busca por su nombre en la lista actual: Edge cambia los objetos de voz y, si se usa uno viejo, habla con su voz por defecto */
+      let v=voice;try{const fresh=voice&&sy.getVoices().find(x=>x.name===voice.name);if(fresh)v=fresh}catch(e){}
+      const u=new SpeechSynthesisUtterance(text);u.lang=v?v.lang:'es-ES';if(v)u.voice=v;u.rate=rate;
+      let ended=false,started=false;u.onstart=()=>{started=true};
+      u.onend=()=>{if(!ended&&g===gen){ended=true;timer=setTimeout(done,350)}};
+      u.onerror=e=>{if(!ended&&g===gen&&e.error!=='interrupted'&&e.error!=='canceled'){ended=true;try{sy.cancel()}catch(x){}fallback()}};
+      sy.speak(u);
+      /* las voces online de Edge pueden tardar en arrancar: se espera hasta 8 s y, si no habla, se cancela para que no suene tarde */
+      setTimeout(()=>{if(g===gen&&!ended&&!started&&!sy.speaking){ended=true;try{sy.cancel()}catch(x){}fallback()}},8000)};
+    /* tras cancelar, Edge necesita un momento; si se habla enseguida puede ignorar la voz elegida */
+    if(busy)timer=setTimeout(speakNow,250);else speakNow();
   }catch(e){fallback()}
 }
 function step(){
