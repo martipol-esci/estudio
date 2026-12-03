@@ -266,6 +266,41 @@ const T=[
   ['Urna: 30 rojas · 60 negras o amarillas (proporción desconocida)','Ejemplo: una urna con treinta bolas rojas y sesenta negras o amarillas en proporción desconocida.'],
   ['Ambiguity aversion: prefieres apostar a rojo (1/3 conocido)','Mucha gente prefiere apostar a rojo, que tiene probabilidad conocida de un tercio. Eso es ambiguity aversion.'],
   ['Allais = certeza · Ellsberg = ambigüedad','Para no confundirlos: Allais va de la certeza; Ellsberg, de la ambigüedad.']]},
+ {h:'Fórmula · Seguir buscando',p:[
+  ['Satisficing (Simon): eliges lo que llega a un mínimo aceptable','Fórmulas que faltaban. Racionalidad limitada. Herbert Simon: tenemos atención, memoria y tiempo limitados, así que no buscamos lo óptimo. Elegimos lo que llega a un mínimo aceptable. Eso es satisficing.'],
+  ['Sigue buscando si: ganancia esperada > coste de buscar','La regla de búsqueda: sigues buscando solo si la ganancia esperada de buscar es mayor que lo que cuesta buscar. Si es igual o menor, paras.',1],
+  ['Ganancia esperada = probabilidad × ahorro','La ganancia esperada es la probabilidad de encontrar algo mejor, multiplicada por lo que ahorrarías.'],
+  ['25 % de ahorrar 8 € → 0,25 · 8 = 2 €','Ejemplo. Tienes un veinticinco por ciento de ahorrar ocho euros. Cero coma veinticinco por ocho: dos euros de ganancia esperada.'],
+  ['Buscar cuesta 3 € → 2 < 3 → paras','Buscar te cuesta tres euros. Dos es menor que tres, así que paras de buscar.'],
+  ['Parar no es irracional si buscar cuesta más','Ojo: parar no es irracional. Es lo razonable cuando buscar cuesta más de lo que esperas ganar.']]},
+ {h:'Fórmula · Descuento exponencial',p:[
+  ['Discounting: lo que llega en el futuro vale menos hoy','Elección intertemporal. Lo que recibes en el futuro vale menos hoy. A eso se le llama descontar.'],
+  ['Valor hoy = δᵏ · x','Con descuento exponencial, el valor de hoy es delta elevado a k, por la cantidad x.',1],
+  ['δ: factor de descuento, entre 0 y 1 · k: periodos de espera','Delta es el factor de descuento, un número entre cero y uno: cuanto más cerca de uno, más paciente eres. Y k es el número de periodos que tienes que esperar.'],
+  ['δ = 0,9 · 12 € mañana → 0,9 · 12 = 10,80 € hoy','Ejemplo. Delta cero coma nueve. Doce euros mañana valen hoy cero coma nueve por doce: diez euros con ochenta.'],
+  ['100 € dentro de 2 periodos → 0,9² · 100 = 81 €','Cien euros dentro de dos periodos: cero coma nueve al cuadrado es cero coma ochenta y uno, por cien, ochenta y un euros.'],
+  ['Siempre el mismo δ → consistente en el tiempo','Como el factor es siempre el mismo, tus decisiones son consistentes en el tiempo: no cambias de opinión al acercarte la fecha.']]},
+ {h:'Fórmula · Present bias (β–δ)',p:[
+  ['Present bias: descuento extra a todo lo que no es «ahora»','Present bias. Le damos un descuento extra a todo lo que no es ahora mismo.'],
+  ['Hoy: x · Futuro: β · δᵏ · x','Lo de hoy vale x, sin descontar. Lo futuro vale beta, por delta elevado a k, por x. La beta solo se aplica a lo que no es hoy.',1],
+  ['β < 1: cuanto más pequeña, más impaciencia por el presente','Beta es menor que uno. Cuanto más pequeña, más tira de ti el presente.'],
+  ['β = 0,7, δ = 0,9 · 12 € mañana → 0,7 · 0,9 · 12 = 7,56 €','Ejemplo. Beta cero coma siete y delta cero coma nueve. Doce euros mañana: cero coma siete por cero coma nueve por doce, siete euros con cincuenta y seis.'],
+  ['10 € hoy valen 10 → 10 > 7,56 → eliges los 10 € de hoy','Diez euros hoy valen diez, sin descuento. Diez es mayor que siete cincuenta y seis, así que eliges los diez euros de hoy. Sin present bias, habrías elegido los doce de mañana, que valían diez con ochenta.'],
+  ['Consecuencias: procrastinación y cambio de preferencias','Consecuencias: procrastinación, y preferencias que se dan la vuelta cuando la fecha se acerca.']]},
+ {h:'Fórmula · Fehr–Schmidt',p:[
+  ['uᵢ = xᵢ − αᵢ·max(xⱼ − xᵢ, 0) − βᵢ·max(xᵢ − xⱼ, 0)','Preferencias sociales: el modelo de Fehr y Schmidt, de aversión a la desigualdad. Mi utilidad es lo que gano, menos alfa por lo que el otro gana de más, menos beta por lo que yo gano de más.',1],
+  ['xᵢ: lo que gano yo · xⱼ: lo que gana el otro','x sub i es lo que gano yo, y x sub j lo que gana el otro.'],
+  ['α: me molesta ganar menos que el otro (envidia)','Alfa mide cuánto me molesta ganar menos que el otro. Es la envidia.'],
+  ['β: me molesta ganar más que el otro (culpa) · normalmente β < α','Beta mide cuánto me molesta ganar más que el otro. Es la culpa. Normalmente beta es menor que alfa: molesta más ir por detrás.'],
+  ['max(…, 0): si la diferencia es negativa, cuenta 0','El máximo con cero significa: si la diferencia sale negativa, cuenta cero.'],
+  ['Solo resta uno: α si vas por detrás, β si vas por delante','Por eso nunca se restan las dos cosas a la vez. Si vas por detrás, solo resta alfa. Si vas por delante, solo resta beta.']]},
+ {h:'Fehr–Schmidt paso a paso',p:[
+  ['Se reparten 100 € · α = 1 · β = 0,25','Ejemplo. Se reparten cien euros. Alfa vale uno y beta cero coma veinticinco.'],
+  ['Yo 30, el otro 70 → voy por detrás → solo α','Caso uno: yo me llevo treinta y el otro setenta. Voy por detrás, así que solo uso alfa.'],
+  ['u = 30 − 1 · (70 − 30) = 30 − 40 = −10','Utilidad: treinta, menos uno por setenta menos treinta. Treinta menos cuarenta: menos diez.'],
+  ['−10 < 0 → prefiere rechazar y quedarse con 0 (ultimatum game)','Menos diez es peor que cero. Por eso en el ultimatum game la gente rechaza ofertas muy injustas, aunque pierda dinero.'],
+  ['Yo 70, el otro 30 → voy por delante → solo β','Caso dos: yo setenta y el otro treinta. Voy por delante, así que solo uso beta.'],
+  ['u = 70 − 0,25 · (70 − 30) = 70 − 10 = 60','Setenta, menos cero coma veinticinco por cuarenta. Setenta menos diez: sesenta.']]},
  {h:'1.21 · Game theory',q:'“Find the Nash equilibrium of this game.”',p:[
   ['Strategic interaction: tu resultado depende de lo que hagan otros','Strategic interaction: tu mejor resultado depende de lo que hagan los demás.'],
   ['Best response: tu mejor acción ante lo que hará el otro','Best response: tu mejor acción ante lo que esperas que haga el otro.'],
@@ -281,6 +316,13 @@ const T=[
   ['Club good: excluible, poco rival · suscripción','Club good: excluible pero poco rival, como una plataforma de suscripción.'],
   ['Common-pool: difícil excluir, rival · pesquerías','Common-pool resource: difícil de excluir pero rival, como una pesquería.'],
   ['Public good: ni excluible ni rival · alumbrado','Public good: ni excluible ni rival, como el alumbrado público.']]},
+ {h:'Fórmula · Externalities',p:[
+  ['Externality: coste o beneficio a terceros que no está en el precio','Tema dos. Una externalidad es un coste o un beneficio para terceros que no se refleja en el precio.'],
+  ['MSC = MPC + MEC','El coste marginal social es el coste marginal privado más el coste marginal externo.',1],
+  ['MPC: lo que le cuesta a la empresa · MEC: lo que paga el resto','MPC es lo que le cuesta producir a la empresa. MEC es el daño que paga el resto de la sociedad, por ejemplo la contaminación.'],
+  ['Fábrica: MPC = 20 · contamina MEC = 8 → MSC = 20 + 8 = 28','Ejemplo. A la fábrica le cuesta veinte cada unidad, y su contaminación causa un daño de ocho. El coste social es veinte más ocho: veintiocho.'],
+  ['Si solo mira el MPC → produce de más','Como la empresa solo mira su coste privado, produce más de lo que conviene a la sociedad. Eso es un market failure.'],
+  ['Externalidad positiva (vacunas, conocimiento) → se produce de menos','Con externalidades positivas, como las vacunas o el conocimiento, pasa lo contrario: se produce de menos.']]},
  {h:'2.7 · Asset specificity y hold-up',q:'“How does asset specificity lead to a hold-up problem?”',p:[
   ['Asset specificity: vale mucho más en una relación concreta','Asset specificity: una inversión que vale mucho más dentro de una relación concreta que fuera.'],
   ['Quasi-rent: lo que pierdes si la usas fuera','La quasi-rent es el valor que pierdes si la usas fuera de esa relación.'],
@@ -332,6 +374,20 @@ const T=[
   ['Bargaining power of suppliers','Poder de negociación de los proveedores: subir precios o imponer condiciones.'],
   ['Bargaining power of buyers','Poder de negociación de los clientes: exigir precios bajos.'],
   ['Sustituto ≠ competidor: el streaming sustituye al cine','Un sustituto no vende lo mismo: el streaming sustituye parte del cine.']]},
+ {h:'Fórmula · Value stick',p:[
+  ['WTP: lo máximo que paga el cliente · WTS: lo mínimo que acepta el proveedor','El value stick. WTP es lo máximo que el cliente está dispuesto a pagar. WTS es lo mínimo que el proveedor está dispuesto a aceptar.'],
+  ['Value created = WTP − WTS','El valor creado es WTP menos WTS.',1],
+  ['Customer surplus = WTP − Price','Ese valor se reparte en tres. Excedente del cliente: WTP menos el precio.'],
+  ['Firm margin = Price − Cost','Margen de la empresa: precio menos coste.'],
+  ['Supplier surplus = Cost − WTS','Excedente del proveedor: el coste, que es lo que la empresa le paga, menos su WTS.'],
+  ['WTP 100 · Price 80 · Cost 50 · WTS 30 → 70 = 20 + 30 + 20','Ejemplo. WTP cien, precio ochenta, coste cincuenta y WTS treinta. Valor creado: cien menos treinta, setenta. Cliente veinte, empresa treinta, proveedor veinte. Veinte más treinta más veinte: setenta.']]},
+ {h:'Fórmula · Economies of scope',p:[
+  ['C(A,B) < C(A) + C(B)','Economías de alcance: producir A y B juntos cuesta menos que producirlos por separado.',1],
+  ['Producir juntos sale más barato que por separado','Producir los dos juntos sale más barato que hacerlos por separado.'],
+  ['Ahorro = C(A) + C(B) − C(A,B)','El ahorro es el coste de A solo, más el de B solo, menos el coste de hacerlos juntos.'],
+  ['A solo 60 · B solo 50 · juntos 90 → 60 + 50 − 90 = 20','Ejemplo. A solo cuesta sesenta, B solo cincuenta, y juntos noventa. Sesenta más cincuenta menos noventa: veinte de ahorro.'],
+  ['Se comparte: marca, distribución, tecnología, datos','Se ahorra porque se comparten recursos: la marca, la distribución, la tecnología o los datos.'],
+  ['Scale = más unidades del mismo · scope = productos distintos','Trampa: economías de escala es hacer más unidades del mismo producto. Economías de alcance es hacer productos distintos juntos.']]},
  {h:'2.15 · Corporate strategy',q:'“Horizontal vs vertical integration: what is the difference?”',p:[
   ['Horizontal diversification: negocios relacionados','Horizontal diversification: entrar en negocios relacionados.'],
   ['Vertical integration: etapas upstream o downstream','Vertical integration: controlar etapas anteriores o posteriores de la cadena.'],
@@ -365,6 +421,13 @@ const T=[
   ['c: coste del esfuerzo','c es lo que le cuesta esforzarse.'],
   ['σ²: ruido de la medida','Sigma al cuadrado es el ruido de la medida.'],
   ['Si r, c o σ² suben → b* baja','Si cualquiera sube, el denominador crece y b óptimo baja. Si r por c por sigma al cuadrado vale uno, b óptimo es un medio.']]},
+ {h:'Fórmula · Relational contracts',p:[
+  ['Relational contract: funciona por la confianza y el futuro, no por lo escrito','Tema tres. Un contrato relacional no se sostiene por lo escrito, sino por la confianza y por las ganancias futuras de seguir colaborando.'],
+  ['Ganancia de incumplir ≤ δ / (1 − δ) × excedente futuro','La relación aguanta si la ganancia de incumplir hoy es menor o igual que delta entre uno menos delta, por el excedente que se pierde cada periodo.',1],
+  ['δ: lo que valoras el futuro · ↑δ → más fácil cooperar','Delta es lo que valoras el futuro. Cuanto más alto, más fácil es cooperar.'],
+  ['δ = 0,8 · excedente 20 por periodo → 0,8 / 0,2 · 20 = 80','Ejemplo. Delta cero coma ocho, y cooperar da veinte por periodo. Cero coma ocho entre cero coma dos es cuatro, por veinte: ochenta.'],
+  ['Si incumplir da menos de 80 → coopera · si da más → incumple','Si incumplir da menos de ochenta, conviene cooperar. Si da más, la tentación gana y se rompe la relación.'],
+  ['Falla con horizonte corto, crisis o engaños difíciles de ver','Falla cuando el horizonte es corto, en crisis, o cuando el mal comportamiento es difícil de detectar.']]},
  {h:'3.7 · Multitasking',q:'“Why can strong incentives backfire when an agent has several tasks?”',p:[
   ['Varias tareas, solo algunas medibles','Multitasking: un puesto tiene varias tareas, pero solo algunas se pueden medir.'],
   ['Premias lo medible → se descuida el resto','Si premias fuerte la medible, el esfuerzo se va de las que no se miden.'],
@@ -436,6 +499,13 @@ const T=[
   ['Promotion → Communication','Promotion pasa a communication: diálogo en los dos sentidos.']]}
 ]},
 {n:'Human Resources',s:[
+ {h:'Fórmula · Workforce planning',p:[
+  ['Gap = Demand − Supply','Tema siete. Planificación de plantilla. El gap es la demanda menos la oferta.',1],
+  ['Demand: personas y habilidades que necesitas · Supply: las que tienes','La demanda son las personas y habilidades que necesitas. La oferta, las que ya tienes.'],
+  ['A contratar = necesidad + salidas − formados dentro','Lo que tienes que contratar fuera es lo que necesitas, más las salidas previstas, menos lo que cubres formando gente dentro.'],
+  ['12 analistas + 2 salidas − 3 juniors formados → contrata 11','Ejemplo. Necesitas doce analistas, prevés dos salidas y puedes formar a tres juniors. Doce más dos menos tres: contratas once.'],
+  ['Gender pay gap = (hombres − mujeres) / hombres × 100','La brecha salarial de género es el sueldo medio de los hombres menos el de las mujeres, dividido entre el de los hombres, por cien.'],
+  ['30.000 € y 27.000 € → 3.000 / 30.000 = 10 %','Ejemplo. Treinta mil y veintisiete mil. Tres mil entre treinta mil: un diez por ciento.']]},
  {h:'7.3 · Make, buy or borrow talent',q:'“When should a firm make, buy or borrow talent?”',p:[
   ['Make: contratar juniors y formarlos dentro','Tema siete. Make: contratar juniors y formarlos dentro.'],
   ['Make: más compromiso, pero tarda','Construye compromiso y capacidades propias, pero tarda.'],
@@ -540,7 +610,26 @@ const T=[
   ['¡Mucha suerte!','Mucha suerte en el examen.']]}
 ]}];
 
-const FIG={'1.2 · Los cuatro axiomas':'axioms','Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','Truco · ¿Cuándo hay raíz?':'sqrtmap','1.8 · EV y EU paso a paso':'risk','1.9 · CE y RP paso a paso':'risk','1.13 · Ellsberg paradox':'urn','1.21 · Game theory':'nash','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','2.13.1 · Value chain: actividades primarias':'valuechain','2.13.1 · Value chain: actividades de apoyo':'valuechain','2.14 · Five forces':'fiveforces','2.15 · Corporate strategy':'corp','3.2 · Principal–agent problem':'agencyfig','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','3.9 · Gobernanza':'governance','4.1 · Las tres patas':'stool','4.3 · Centralizar o descentralizar':'central','Lo clave del tema 5':'apples','6.5 · Las 4Ps':'fourp','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','7.3 · Make, buy or borrow talent':'talent','7.7 · Reliability y validity':'target','7.13 · HR metrics':'hrm','8.2 · Supply chain':'supply','8.9 · Resiliencia':'resil','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm','9.5 · Financial assets':'debtequity'};
+const FIG={'Fórmula · Seguir buscando':'search','Fórmula · Descuento exponencial':'discount','Fórmula · Present bias (β–δ)':'discount','Fórmula · Fehr–Schmidt':'fehr','Fehr–Schmidt paso a paso':'fehr','Fórmula · Externalities':'msc','Fórmula · Value stick':'valuestick','Fórmula · Economies of scope':'scope','Fórmula · Relational contracts':'relational','Fórmula · Workforce planning':'workforce','1.2 · Los cuatro axiomas':'axioms','Fórmula · Budget constraint':'budget12','Fórmula · MRS':'mrs','Fórmula · Maximizar la utilidad':'optimum','Ejemplo tipo examen':'exam24','Truco · ¿Cuándo hay raíz?':'sqrtmap','1.8 · EV y EU paso a paso':'risk','1.9 · CE y RP paso a paso':'risk','1.13 · Ellsberg paradox':'urn','1.21 · Game theory':'nash','2.2 · Tipos de bienes':'goods','Fórmula · Make or buy':'makebuy','2.13.1 · Value chain: actividades primarias':'valuechain','2.13.1 · Value chain: actividades de apoyo':'valuechain','2.14 · Five forces':'fiveforces','2.15 · Corporate strategy':'corp','3.2 · Principal–agent problem':'agencyfig','3.4 · Adverse selection vs moral hazard':'asym','Fórmula · Linear contract':'bstar','3.9 · Gobernanza':'governance','4.1 · Las tres patas':'stool','4.3 · Centralizar o descentralizar':'central','Lo clave del tema 5':'apples','6.5 · Las 4Ps':'fourp','6.7 · Product life cycle':'plc','6.11 · 4Ps → 4Cs':'fourc','7.3 · Make, buy or borrow talent':'talent','7.7 · Reliability y validity':'target','7.13 · HR metrics':'hrm','8.2 · Supply chain':'supply','8.9 · Resiliencia':'resil','8.11 · Integrar o externalizar':'integrate','9.1 · Time value of money':'tvm','9.5 · Financial assets':'debtequity'};
+
+/* Gráficas de las fórmulas añadidas */
+const HB=(t,rows,max,unit)=>{let s=`<text x="0" y="16">${t}</text>`;rows.forEach((r,i)=>{const y=44+i*62,w=Math.max(2,Math.abs(r[1])/max*300);s+=`<text x="0" y="${y}" ${r[2]?'class="y"':''}>${r[0]}</text><rect x="0" y="${y+8}" width="${w}" height="24" rx="4" fill="${r[2]?Y:'#5c5c58'}"/><text x="${w+8}" y="${y+26}" ${r[2]?'class="y"':''}>${String(r[1]).replace('.',',')}${unit||''}</text>`});return s};
+Object.assign(FIGS,{
+ search:()=>HB('¿Seguir buscando?',[['Ganancia esperada: 0,25 · 8',2,1],['Coste de buscar',3,0]],3.6,' €')+`<text x="0" y="190" class="y">2 € &lt; 3 € → paras de buscar</text>`,
+ discount:()=>HB('12 € mañana valen hoy…',[['Sin descontar',12,0],['Exponencial: 0,9 · 12',10.8,0],['Present bias: 0,7 · 0,9 · 12',7.56,1],['10 € hoy',10,0]],12.5,' €'),
+ fehr:()=>{const X=x=>40+x*3.4,U=u=>170-u*1.1;let s=`<line x1="40" y1="${U(0)}" x2="${X(100)}" y2="${U(0)}" stroke="${G}"/><line x1="40" y1="40" x2="40" y2="290" stroke="${G}"/><text x="${X(100)}" y="${U(0)+18}" text-anchor="end">lo que gano yo (de 100)</text><text x="46" y="36">utilidad u</text>`;
+  s+=`<polyline points="${X(0)},${U(-100)} ${X(50)},${U(50)} ${X(100)},${U(75)}" fill="none" stroke="${Y}" stroke-width="3"/>`;
+  [[30,-10],[70,60],[50,50]].forEach(([x,u])=>{s+=`<circle cx="${X(x)}" cy="${U(u)}" r="5" fill="${Y}"/><text x="${X(x)+(x===30?10:0)}" y="${U(u)+(x===30?18:-12)}" text-anchor="${x===30?'start':'middle'}" class="y">${x} → ${u}</text>`});
+  return s+`<text x="${X(32)}" y="${U(-80)}">por detrás: pesa α</text><text x="${X(60)}" y="${U(20)}">por delante: pesa β</text>`},
+ msc:()=>`<text x="0" y="16">Coste de una unidad</text><text x="0" y="60">MPC (empresa)</text><rect x="0" y="68" width="200" height="28" rx="4" fill="#5c5c58"/><text x="208" y="88">20</text><text x="0" y="130" class="y">MSC (sociedad)</text><rect x="0" y="138" width="200" height="28" fill="#5c5c58"/><rect x="200" y="138" width="80" height="28" fill="${Y}"/><text x="100" y="157" text-anchor="middle">MPC 20</text><text x="240" y="157" text-anchor="middle" style="fill:#111;font-weight:700">MEC 8</text><text x="288" y="157" class="y">= 28</text><text x="0" y="210">La empresa solo ve 20 →</text><text x="0" y="230">produce de más</text>`,
+ valuestick:()=>{const P=v=>280-v*2.4;let s=`<rect x="150" y="${P(100)}" width="60" height="${P(30)-P(100)}" fill="#1f1f1e" stroke="${G}"/>`;
+  [[100,80,'Customer surplus 20',Y],[80,50,'Firm margin 30','#5c5c58'],[50,30,'Supplier surplus 20','#3a3a37']].forEach(([a,b,t,c])=>{s+=`<rect x="150" y="${P(a)}" width="60" height="${P(b)-P(a)}" fill="${c}" stroke="#111"/><text x="222" y="${(P(a)+P(b))/2+5}" ${c===Y?'class="y"':''}>${t}</text>`});
+  [[100,'WTP 100'],[80,'Price 80'],[50,'Cost 50'],[30,'WTS 30']].forEach(([v,t])=>{s+=`<text x="140" y="${P(v)+5}" text-anchor="end">${t}</text>`});
+  return s+`<text x="0" y="16">Value created = 100 − 30 = 70</text>`},
+ scope:()=>`<text x="0" y="16">Coste total</text><text x="0" y="60">Por separado: A 60 + B 50</text><rect x="0" y="68" width="${60*2.4}" height="28" fill="#5c5c58"/><rect x="${60*2.4}" y="68" width="${50*2.4}" height="28" fill="#4a4a47" stroke="#111"/><text x="${110*2.4+8}" y="88">110</text><text x="0" y="130" class="y">Juntos: C(A,B)</text><rect x="0" y="138" width="${90*2.4}" height="28" fill="${Y}"/><text x="${90*2.4+8}" y="158" class="y">90</text><text x="0" y="210" class="y">Ahorro = 110 − 90 = 20</text>`,
+ relational:()=>`<text x="0" y="16">Límite = 0,8 / 0,2 · 20 = 80</text><line x1="${80*3.2}" y1="30" x2="${80*3.2}" y2="200" stroke="${Y}" stroke-dasharray="6 4"/><text x="${80*3.2}" y="216" text-anchor="middle" class="y">80</text>`+[['Incumplir da 50 → coopera',50,'#5c5c58'],['Incumplir da 110 → incumple',110,'#8a4a3a']].map((r,i)=>`<text x="0" y="${60+i*70}">${r[0]}</text><rect x="0" y="${68+i*70}" width="${Math.min(r[1],120)*3.2}" height="26" rx="4" fill="${r[2]}"/>`).join(''),
+ workforce:()=>HB('Analistas',[['Necesitas',12,0],['+ salidas previstas',2,0],['− juniors formados',3,0],['= contratar fuera',11,1]],13,'')
+});
 const VOZKEY='voz-business';
 const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
 let figFor=-1;
