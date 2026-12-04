@@ -1,6 +1,6 @@
 /* Datos leídos de AulaESCI. Son una foto del momento indicado en «actualizado»: se regeneran cada vez que Claude vuelve a leer el aula. */
 window.DATOS = {
-  actualizado: '2026-12-03T12:00',
+  actualizado: '2026-12-04T12:00',
 
   /* Nombres y colores de las asignaturas que aparecen en tareas y notas */
   asig: {
@@ -82,9 +82,12 @@ window.DATOS = {
         { n: 'News article Presentation', nota: 7.2 },
         { n: 'Seminar Activity 7', nota: 8.8 },
         { n: 'Seminar Exam', nota: 8.5 },
-        { n: 'Self-assessment', nota: 6.0, det: 'Class Participation' }
+        { n: 'Self-assessment', nota: 6.0, det: 'Class Participation' },
+        { n: 'Class Discussion · 4 de noviembre', nota: 8.0 },
+        { n: 'Final Project · documento', nota: 8.0, det: 'Fuerte en incentive conflicts y decisiones con incertidumbre; flojo en definir la estructura de Zara y en recomendaciones medibles' },
+        { n: 'Final Project · presentación (PPT)', nota: 7.2 }
       ],
-      pend: ['Final Project', 'Final Exam'] },
+      pend: ['Final Exam (40 %)'] },
     { asig: 'communication', media: 6.9, mediaTxt: 'Continuous evaluation (fórmula 80/20), calculada por AulaESCI: cada actividad vale un 33,33 %',
       items: [
         { n: 'Activity 1: Internship letter', nota: 6.5 },
