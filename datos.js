@@ -1,6 +1,6 @@
 /* Datos leídos de AulaESCI. Son una foto del momento indicado en «actualizado»: se regeneran cada vez que Claude vuelve a leer el aula. */
 window.DATOS = {
-  actualizado: '2026-12-09T17:49',
+  actualizado: '2026-12-09T19:05',
 
   /* Nombres y colores de las asignaturas que aparecen en tareas y notas */
   asig: {
@@ -42,7 +42,13 @@ window.DATOS = {
     { t: 'Examen final · Communication Techniques', asig: 'communication', desde: '2026-12-02', hora: '09:00', tipo: 'examen', peso: 60, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2. Vale el 60 % del bloque de Communication. Para aprobar: al menos un 4 en el bloque de Communication y en el otro bloque, y media ponderada (4 ECTS + 2 ECTS) de 5 o más.' },
     { t: 'Examen final · Business Organization', asig: 'business', desde: '2026-12-04', hora: '09:00', tipo: 'examen', peso: 40, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2. Vale el 40 % de la nota. Hay que sacar como mínimo un 5,0 en el examen para aprobar, aunque la media salga aprobada (Learning Plan).' },
     { t: 'Examen final · Français', asig: 'francais', desde: '2026-12-09', hora: '12:00', tipo: 'examen', peso: 60, nota: 'De 12:00 a 14:00. Grupo 3: Sala de Actos. Vale el 60 % del trimestre. Este examen no pide nota mínima; el examen final de la asignatura (al acabar el curso, 40 %) sí pide un 4. Hay que ir al 80 % de las clases del curso y al 60 % de cada trimestre, o la nota es un 0. Repaso que envió la profesora (mensaje del 29 nov): verbos, negación, preposiciones, posesivos (mon, ton, son), preguntas, femenino, frecuencia (parfois, souvent, rarement, jamais), familia, gustos (aimer, adorer, détester), estaciones y tiempo, y comprensión escrita.' },
-    { t: 'Examen final · Mathematics', asig: 'mates', desde: '2026-12-11', hora: '09:00', tipo: 'examen', peso: 50, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2 + 2.2. Vale el 50 % de la nota (midterms 40 %, seminarios 10 %). Mínimo un 4 en el examen: si sacas menos, tu nota es la del examen. Con un 4 tendrías un 6,2.' }
+    { t: 'Examen final · Mathematics', asig: 'mates', desde: '2026-12-11', hora: '09:00', tipo: 'examen', peso: 50, nota: 'De 9:00 a 11:00. Aulas: Sala de Actos + 1.1 + 1.2 + 2.2. Vale el 50 % de la nota (midterms 40 %, seminarios 10 %). Mínimo un 4 en el examen: si sacas menos, tu nota es la del examen. Con un 4 tendrías un 6,2.' },
+    /* Periodos del calendario académico 2026-27 del grado (esci.upf.edu → Students → Academic calendar). Las horas de cada examen se publican después en Sigma. */
+    { t: 'Recuperaciones del 1.er trimestre', asig: '', desde: '2027-01-07', hasta: '2027-01-09', tipo: 'examen', nota: 'Solo si suspendes algún final de diciembre. Las horas de cada examen salen en Sigma.' },
+    { t: 'Exámenes finales del 2.º trimestre', asig: '', desde: '2027-03-30', hasta: '2027-04-07', tipo: 'examen', nota: 'Días de examen: 30 y 31 de marzo y 1, 2, 5, 6 y 7 de abril. Las horas de cada examen salen en Sigma.' },
+    { t: 'Recuperaciones del 2.º trimestre', asig: '', desde: '2027-05-06', hasta: '2027-05-08', tipo: 'examen', nota: 'Solo si suspendes algún final del 2.º trimestre.' },
+    { t: 'Exámenes finales del 3.er trimestre (junio)', asig: '', desde: '2027-06-17', hasta: '2027-06-28', tipo: 'examen', nota: 'Días de examen: 17, 18, 21, 22, 23 y 28 de junio (el 24 es festivo, Sant Joan, y el 25 no hay actividad). Las horas de cada examen salen en Sigma.' },
+    { t: 'Recuperaciones del 3.er trimestre · último examen posible del curso', asig: '', desde: '2027-07-12', hasta: '2027-07-14', tipo: 'examen', nota: 'Solo si suspendes algún final de junio. El miércoles 14 de julio de 2027 es el último día de exámenes del curso.' }
   ],
 
   /* Horario de clases, leído de Sigma (Publicación horaria), grupo 3. Última clase: lunes 30 de noviembre. */
