@@ -204,6 +204,9 @@ async function corregir(){const e=EX[cur.k],d=$('#desk');const btn=$('#cor');btn
     const hasFree=[...qe.querySelectorAll('textarea')].some(t=>t.value.trim())||qe.querySelectorAll('input.ans').length>items.filter(i=>i.input).length;
     const empty=![...qe.querySelectorAll('input.ans,textarea')].some(x=>x.value.trim())&&!qe.querySelector('input[type=radio]:checked');
     let r=null;
+    if(q.o&&q.a!=null&&!hasFree){const c=qe.querySelector('input[name$="_mc"]:checked');items.forEach(it=>mark(it,it.ok,it.exp));
+      const sc=!c?0:+c.value===q.a?q.p:-(q.neg||0);res[qi]={sc,p:q.p,auto:true};
+      box.innerHTML=`<b>${fmtN(sc)} / ${fmtN(q.p)}</b> · ${!c?'En blanco: no suma ni resta.':+c.value===q.a?'Correcta.':`Incorrecta: la buena es la ${'ABCD'[q.a]}${q.neg?` (resta ${fmtN(q.neg)})`:''}.`}`;return}
     if(SAMPLE&&!empty){box.innerHTML='⏳ Claude está corrigiendo esta pregunta…';try{r=await SAMPLE.json(gradePrompt(e,q,qe),{modelTier:'default',effort:'low'});if(!r||typeof r.score!=='number')r=null}catch(err){r=null;if(err&&(err.code==='not_granted'||err.code==='sampling_disabled'))SAMPLE=null}}
     if(r){const sc=Math.max(0,Math.min(q.p,+r.score));res[qi]={sc,p:q.p,auto:true};
       const byN={};(r.items||[]).forEach(it=>byN[String(it.n).replace(/^Punto\s*/i,'')]=it);
@@ -216,8 +219,8 @@ async function corregir(){const e=EX[cur.k],d=$('#desk');const btn=$('#cor');btn
     if(items.length&&!hasFree){const sc=Math.round(q.p*okN/items.length*4)/4;res[qi]={sc,p:q.p,auto:true};box.innerHTML=`<b>${fmtN(sc)} / ${fmtN(q.p)}</b> · ${okN} de ${items.length} bien (corrección automática con la solución).`}
     else{res[qi]={sc:null,p:q.p};box.innerHTML=(items.length?`${okN} de ${items.length} casillas bien. `:'')+'Compara tu respuesta libre con la solución de debajo y ponte tú la nota. <i>(Con Claude, la corrección completa solo funciona abriendo la web desde claude.ai.)</i>'}
   }));
-  const done=res.filter(x=>x&&x.sc!=null),sum=done.reduce((a,x)=>a+x.sc,0),max=done.reduce((a,x)=>a+x.p,0),all=res.reduce((a,x)=>a+(x?x.p:0),0);
-  tot.innerHTML=`<span class="big">${fmtN(sum)} / ${fmtN(max)}</span>${max<all?`corregido automáticamente (faltan ${fmtN(all-max)} puntos de respuesta libre: míralos con la solución)`:`nota del examen sobre ${fmtN(all)}`}${all!==10&&max===all?` · sobre 10: <b>${fmtN(Math.round(sum/all*100)/10)}</b>`:''}. En verde lo que está bien; en rojo lo que falla, con la respuesta correcta al lado.`;
+  const done=res.filter(x=>x&&x.sc!=null),sum=Math.max(0,done.reduce((a,x)=>a+x.sc,0)),max=done.reduce((a,x)=>a+x.p,0),all=res.reduce((a,x)=>a+(x?x.p:0),0);
+  tot.innerHTML=`<span class="big">${fmtN(sum)} / ${fmtN(max)}</span>${max<all?`corregido automáticamente (faltan ${fmtN(all-max)} puntos de respuesta libre: míralos con la solución)`:`nota del examen sobre ${fmtN(all)}`}${Math.abs(all-10)>0.01&&max===all?` · sobre 10: <b>${fmtN(Math.round(sum/all*100)/10)}</b>`:''}. En verde lo que está bien; en rojo lo que falla, con la respuesta correcta al lado.`;
   btn.disabled=false;btn.textContent='Corregir otra vez';tot.scrollIntoView({behavior:'smooth',block:'start'})}
 const fmtN=x=>String(Math.round(x*100)/100).replace('.',',');
 
