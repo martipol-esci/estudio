@@ -398,7 +398,7 @@ add(16, () => { const k = pk([0.1, 0.2, 0.25, 0.5]), t = 1 / k;
   return num(`The effectiveness of a drug after t hours follows E(t) = ${k}t · e<sup>−${k}t + 1</sup>. Determine when the drug reaches its maximum effectiveness.`, t, 2, 'hours',
     `E′(t) = ${k}e<sup>−${k}t + 1</sup> + ${k}t·(−${k})e<sup>−${k}t + 1</sup> = ${k}e<sup>−${k}t + 1</sup>(1 − ${k}t).<br>E′(t) = 0 → 1 − ${k}t = 0 → <b>t = ${F(t)}</b> hours, where E = ${k}·${F(t)}·e<sup>0</sup> = 1 (100%).`, 'Problem Set H · H6') });
 
-/* ============ LECTURES 17–18 · Functions of two variables (Problem Set I) — only in "Everything" ============ */
+/* ============ LECTURES 17–18 · Functions of two variables (Problem Set I) ============ */
 add(17, () => { const a = ri(1, 4), b = ri(1, 4), c = ri(-5, 5), x = nz(-3, 3), y = nz(-5, 5), v = a * x * x + b * y * y + c;
   return num(`Consider f(x, y) = ${a === 1 ? '' : a}x<sup>2</sup> + ${b === 1 ? '' : b}y<sup>2</sup> ${sg(c)}. Compute the image of the point (${neg(x)}, ${neg(y)}).`, v, 2, '',
     `Substitute x = ${neg(x)} and y = ${neg(y)}: ${a}·${x * x} + ${b}·${y * y} ${sg(c)} = <b>${neg(v)}</b>.`, 'Problem Set I · I1') });
@@ -422,7 +422,130 @@ add(18, () => { const c0 = ri(-5, 5), a = ri(1, 4), b = -2 * a, im = a + b + c0;
   return num(`Consider f(x, y) = ax<sup>2</sup> + y<sup>3</sup> + bx + c. The image of A = (0, 0) is ${neg(c0)}, and B = (1, 0) is a stationary point whose image is ${neg(im)}. Determine the value of a.`, a, 2, '',
     `f(0, 0) = c = ${neg(c0)}.<br>Stationary at (1, 0): ∂f/∂x = 2ax + b = 0 at x = 1 → b = −2a.<br>f(1, 0) = a + b + c = a − 2a ${sg(c0)} = ${neg(im)} → −a = ${neg(im - c0)} → <b>a = ${a}</b> (and b = ${b}).`, 'Problem Set I · I6') });
 
-const NAMES = { 1: 'Percentages', 2: 'Sequences I', 3: 'Sequences II', 4: 'Simple and compound interest', 5: 'EAR', 6: 'Mortgages', 7: 'Introduction to one-variable functions', 8: 'Graph shifting', 9: 'Linear and exponential functions', 10: 'Polynomial functions', 11: 'Logarithmic functions', 12: 'Power and irrational functions', 13: 'Derivative function', 14: 'Derivative at a point and tangent line', 15: 'Stationary points and local optima', 16: 'Global minima and maxima', 17: 'Introduction to two-variable functions', 18: 'Partial derivatives' };
+const cs = k => (k < 0 ? "− " : "+ ") + (Math.abs(k) === 1 ? "" : F(Math.abs(k), 4)), cn = k => (k < 0 ? "−" : "") + (Math.abs(k) === 1 ? "" : F(Math.abs(k), 4));
+/* ============ LECTURE 17 · More: images that do not exist, sections, level curves, parameters (Lecture 17 examples, Problem Set I) ============ */
+add(17, () => { const a = ri(1, 3), p = ri(1, 3), t = nz(-3, 3), right = `(${neg(t)}, ${neg(-p * t)})`, w = [];
+  for (let k = 0; k < 12 && w.length < 3; k++) { const x = nz(-3, 3), y = nz(-5, 5); if (p * x + y !== 0) w.push(`(${neg(x)}, ${neg(y)})`) }
+  return mc(`Consider f(x, y) = (${a === 1 ? '' : a}xy + 1) / (${p === 1 ? '' : p}x + y). At which point does the function have <b>no image</b>?`, right, w,
+    `The denominator cannot be 0: ${p === 1 ? '' : p}x + y = 0 ↔ y = ${cn(-p)}x.<br>At ${right}: ${p}·${par(t)} + ${par(-p * t)} = 0 → <b>f does not exist there</b>. At the other points the denominator is not 0.`, 'Problem Set I · I1 (b)') });
+add(17, () => { const a = nz(-3, 3), b = nz(-3, 3), c = nz(-4, 4), x0 = nz(-3, 3);
+  const right = P([b, c * x0, a * x0 * x0], 'y'), cf = (k, first) => (k < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + ')) + (Math.abs(k) === 1 ? '' : Math.abs(k));
+  return mc(`Consider f(x, y) = ${cf(a, 1)}x<sup>2</sup>${cf(c)}xy${cf(b)}y<sup>2</sup>. Determine the section x = ${neg(x0)}.`,
+    `f(${neg(x0)}, y) = ${right}`, [`f(${neg(x0)}, y) = ${P([b, c, a * x0 * x0], 'y')}`, `f(${neg(x0)}, y) = ${P([b, -c * x0, a * x0 * x0], 'y')}`, `f(${neg(x0)}, y) = ${P([a * x0 * x0, c * x0, b], 'y')}`, `f(${neg(x0)}, y) = ${P([b, c * x0, a * x0], 'y')}`],
+    `A section keeps one variable fixed. Substitute x = ${neg(x0)}: ${a}·${par(x0)}<sup>2</sup> ${sg(c)}·${par(x0)}·y ${sg(b)}y<sup>2</sup> = <b>${right}</b>, a function of y only.`, 'Lecture 17 · Sections; Problem Set I · I2') });
+add(17, () => { const y0 = nz(-3, 3);
+  return mc(`Consider f(x, y) = x·e<sup>xy</sup>. Determine the section y = ${neg(y0)}.`, `f(x, ${neg(y0)}) = x·e<sup>${y0 === 1 ? '' : y0 === -1 ? '−' : neg(y0)}x</sup>`,
+    [`f(x, ${neg(y0)}) = e<sup>${cn(y0)}x</sup>`, `f(x, ${neg(y0)}) = ${neg(y0)}·e<sup>x</sup>`, `f(x, ${neg(y0)}) = x·e<sup>x ${sg(y0)}</sup>`, `f(x, ${neg(y0)}) = ${neg(y0)}x·e<sup>x</sup>`],
+    `Fix y = ${neg(y0)}: f(x, ${neg(y0)}) = x·e<sup>x·(${neg(y0)})</sup> = <b>x·e<sup>${cn(y0)}x</sup></b>.`, 'Problem Set I · I2 (c)') });
+add(17, () => { const k = pk([-6, -4, -3, -2, 2, 3, 4, 6]);
+  return mc(`What is the level curve f(x, y) = ${neg(k)} of the function f(x, y) = x·y?`, `A hyperbola y = ${neg(k)}/x in quadrants ${k > 0 ? 'I and III' : 'II and IV'}`,
+    [`A hyperbola y = ${neg(k)}/x in quadrants ${k > 0 ? 'II and IV' : 'I and III'}`, `A circle of radius √${Math.abs(k)}`, `The line y = ${neg(k)}x`],
+    `x·y = ${neg(k)} → y = ${neg(k)}/x: a hyperbola. With k ${k > 0 ? '> 0, x and y have the same sign → <b>quadrants I and III</b>' : '< 0, x and y have opposite signs → <b>quadrants II and IV</b>'}.`, 'Lecture 17 · Level curves, example 2') });
+add(17, () => { const r = ri(2, 7);
+  return num(`The level curves of f(x, y) = x<sup>2</sup> + y<sup>2</sup> are circles centred at the origin. What is the radius of the level curve f(x, y) = ${r * r}?`, r, 2, '',
+    `x<sup>2</sup> + y<sup>2</sup> = ${r * r} is a circle of radius √${r * r} = <b>${r}</b>.`, 'Lecture 17 · Level curves, example 1') });
+add(17, () => { const a = nz(-5, 5), b = nz(-4, 4), k = nz(-10, 10), m = -a / b;
+  return num(`The level curve f(x, y) = ${neg(k)} of f(x, y) = ${lin(a)} ${cs(b)}y is a straight line. What is its slope?`, m, 2, '',
+    `${lin(a)} ${cs(b)}y = ${neg(k)} → y = (${neg(k)} ${cs(-a)}x)/${par(b)} → slope = ${neg(-a)}/${par(b)} = <b>${F(m)}</b>.`, 'Lecture 17 · Level curves') });
+add(17, () => { const a = ri(1, 6), b = ri(0, 5), z1 = a + b, z2 = 1 + b, rt = n => Number.isInteger(Math.sqrt(n)) ? String(Math.sqrt(n)) : '√' + n;
+  return num(`Consider f(x, y) = √(ax<sup>2</sup> + y + b) / (x + y). The graph passes through A = (1, 0, ${rt(z1)}) and B = (0, 1, ${rt(z2)}). Determine the value of a.`, a, 2, '',
+    `B: f(0, 1) = √(1 + b)/1 = ${rt(z2)} → 1 + b = ${z2} → b = ${b}.<br>A: f(1, 0) = √(a + b)/1 = ${rt(z1)} → a + ${b} = ${z1} → <b>a = ${a}</b>.`, 'Problem Set I · I3') });
+
+/* ============ LECTURE 18 · More: partial derivatives, Hessian matrix, stationary points (Lecture 18 exercises, Problem Set I) ============ */
+add(18, () => { const a = nz(-3, 3), A = a === 1 ? '' : a === -1 ? '−' : neg(a);
+  return mc(`Compute ∂f/∂x for f(x, y) = e<sup>${A}xy</sup>.`, `${A}y·e<sup>${A}xy</sup>`, [`${A}x·e<sup>${A}xy</sup>`, `e<sup>${A}xy</sup>`, `${A}xy·e<sup>${A}xy</sup>`],
+    `Chain rule, y constant: the derivative of the exponent ${A}xy with respect to x is ${A}y → <b>∂f/∂x = ${A}y·e<sup>${A}xy</sup></b>.`, 'Problem Set I · I4 (c)') });
+add(18, () => { const a = ri(1, 4), b = nz(-3, 3), c = ri(1, 3);
+  const M = (p, q, r, s) => `[[${p}, ${q}], [${r}, ${s}]]`;
+  return mc(`Compute the Hessian matrix of f(x, y) = ${a === 1 ? '' : a}x<sup>2</sup> ${cs(b)}xy + ${c === 1 ? '' : c}y<sup>3</sup>.`, M(2 * a, neg(b), neg(b), 6 * c + 'y'),
+    [M(2 * a, neg(b), neg(b), 3 * c + 'y<sup>2</sup>'), M(a, neg(b), neg(b), 6 * c + 'y'), M(2 * a, 0, 0, 6 * c + 'y'), M(2 * a + 'x', neg(b), neg(b), 6 * c + 'y')],
+    `f<sub>x</sub> = ${2 * a}x ${cs(b)}y, f<sub>y</sub> = ${cn(b)}x + ${3 * c}y<sup>2</sup>.<br>f<sub>xx</sub> = ${2 * a}, f<sub>xy</sub> = f<sub>yx</sub> = ${neg(b)} (Clairaut), f<sub>yy</sub> = ${6 * c}y.<br>H = <b>${M(2 * a, neg(b), neg(b), 6 * c + 'y')}</b>.`, 'Lecture 18 · Exercise II; Problem Set I · I4') });
+add(18, () => { let a, b, c; do { a = ri(1, 3); c = ri(1, 3); b = nz(-3, 3) } while (4 * a * c - b * b === 0);
+  const p = nz(-3, 3), q = nz(-3, 3), d = -(2 * a * p + b * q), e = -(b * p + 2 * c * q), wx = Math.random() < .5;
+  return num(`Find the stationary point of f(x, y) = ${a === 1 ? '' : a}x<sup>2</sup> ${cs(b)}xy + ${c === 1 ? '' : c}y<sup>2</sup> ${cs(d)}x ${cs(e)}y. What is its ${wx ? 'x' : 'y'}-coordinate?`, wx ? p : q, 2, '',
+    `f<sub>x</sub> = ${2 * a}x ${cs(b)}y ${sg(d)} = 0 and f<sub>y</sub> = ${cn(b)}x + ${2 * c}y ${sg(e)} = 0.<br>Solving the system: x = ${neg(p)}, y = ${neg(q)} → stationary point <b>(${neg(p)}, ${neg(q)})</b>.`, 'Lecture 18 · Stationary points; Problem Set I · I5') });
+add(18, () => { const k = ri(1, 4), K = k * k;
+  return mc(`Determine the stationary points of f(x, y) = e<sup>y(x<sup>2</sup> − ${K})</sup>.`, `(${k}, 0) and (−${k}, 0)`, [`(0, 0) only`, `(${k}, 0) only`, `(0, ${k}) and (0, −${k})`, `(${k}, 1) and (−${k}, 1)`],
+    `f<sub>x</sub> = 2xy·e<sup>y(x<sup>2</sup> − ${K})</sup>, f<sub>y</sub> = (x<sup>2</sup> − ${K})·e<sup>y(x<sup>2</sup> − ${K})</sup>. The exponential is never 0.<br>f<sub>y</sub> = 0 → x = ±${k}. Then f<sub>x</sub> = 2·(±${k})·y = 0 → y = 0.<br>Stationary points: <b>(${k}, 0) and (−${k}, 0)</b>.`, 'Problem Set I · I5 (c)') });
+add(18, () => { const m = ri(2, 4), x0 = pk([0.5, 1, 2, 3]), v = m * x0 ** (m - 1) + 1 + 1 / x0;
+  return num(`Consider f(x, y) = y·x<sup>${m}</sup> + e<sup>xy</sup> + y·ln(x) + 3. Let g(x) = f″<sub>xy</sub>(x, 0) be the mixed second derivative on the section y = 0. Compute g(${F(x0)}) (3 decimals).`, v, 3, '',
+    `f<sub>x</sub> = ${m}y·x<sup>${m - 1}</sup> + y·e<sup>xy</sup> + y/x.<br>f<sub>xy</sub> = ${m}x<sup>${m - 1}</sup> + e<sup>xy</sup> + xy·e<sup>xy</sup> + 1/x.<br>At y = 0: g(x) = ${m}x<sup>${m - 1}</sup> + 1 + 1/x → g(${F(x0)}) = <b>${F(v, 3)}</b>.`, 'Problem Set I · I7; Final Exam 24-25 P2') });
+add(18, () => { const a = nz(-4, 4), x0 = nz(-3, 3), y0 = nz(-3, 3), wx = Math.random() < .5, v = wx ? 2 * x0 + a * y0 : a * x0 + 2 * y0;
+  return num(`Let f(x, y) = x<sup>2</sup> ${cs(a)}xy + y<sup>2</sup>. Compute ∂f/∂${wx ? 'x' : 'y'} at the point (${neg(x0)}, ${neg(y0)}).`, v, 2, '',
+    `∂f/∂${wx ? 'x' : 'y'} = ${wx ? `2x ${cs(a)}y` : `${cn(a)}x + 2y`}.<br>At (${neg(x0)}, ${neg(y0)}): <b>${neg(v)}</b>. It is the rate of change of f in the ${wx ? 'x' : 'y'} direction at that point.`, 'Lecture 18 · Partial derivative at a point') });
+add(18, () => { const a = ri(1, 4), n = ri(2, 3), x0 = nz(-2, 2);
+  return num(`Let f(x, y) = ${a === 1 ? '' : a}x<sup>2</sup>·ln(y) + y<sup>${n}</sup>. Compute ∂f/∂x at (${neg(x0)}, e).`, 2 * a * x0, 2, '',
+    `y is a constant: ∂f/∂x = ${2 * a}x·ln(y) (the term y<sup>${n}</sup> does not depend on x).<br>At (${neg(x0)}, e): ${2 * a}·${par(x0)}·ln(e) = <b>${neg(2 * a * x0)}</b>.`, 'Lecture 18 · Exercise I') });
+
+/* ============ LECTURE 19 · Sets in R² (Lecture 19 exercises, Problem Set J) ============ */
+const SETS = [
+  r => [`{(x, y) : x<sup>2</sup> + y<sup>2</sup> ≤ ${r * r}}`, 3, `closed disc of radius ${r}: it contains its boundary circle and fits in a finite region`],
+  r => [`{(x, y) : x<sup>2</sup> + y<sup>2</sup> < ${r * r}}`, 1, `open disc: the circle x<sup>2</sup> + y<sup>2</sup> = ${r * r} is not included`],
+  r => [`{(x, y) : x ≥ 0, y ≥ ${r}}`, 2, 'it includes its boundary lines but extends to infinity'],
+  r => [`{(x, y) : x > 0, y > 0}`, 0, 'strict inequalities (boundary axes excluded) and it extends to infinity'],
+  r => [`{(x, y) : 0 ≤ x ≤ ${r}, −1 ≤ y ≤ ${r + 1}}`, 3, 'a rectangle including its sides'],
+  r => [`{(x, y) : 0 < x ≤ ${r}, 0 ≤ y ≤ 2}`, 1, 'the side x = 0 is excluded (strict inequality), but the set is finite'],
+  r => [`{(x, y) : x + y ≤ ${r}, x ≥ 0, y ≥ 0}`, 3, 'a closed triangle (Lecture 19 exercise 1)'],
+  r => [`{(x, y) : x − y ≥ ${r}, x ≥ 0}`, 2, 'non-strict inequalities, but y can grow without limit (Lecture 19 exercise 2)'],
+  r => [`{(x, y) : x ≥ 0}`, 2, 'a half-plane: closed but not bounded'],
+  r => [`{(x, y) : 0 < x < ${r}, 1 ≤ y ≤ 4}`, 1, 'the sides x = 0 and x = ' + r + ' are excluded']];
+const CLS = ['Neither closed nor bounded', 'Bounded but not closed', 'Closed but not bounded', 'Closed and bounded (compact)'];
+add(19, () => { const [s, k, why] = pk(SETS)(ri(2, 5));
+  return mc(`Classify the set S = ${s}.`, CLS[k], CLS.filter((_, i) => i !== k), `${CLS[k]}: ${why}. Remember: compact = closed and bounded.`, 'Lecture 19 · Exercise; Final Exam test questions') });
+add(19, () => { const k = ri(2, 4), c = ri(0, 2), x = ri(-1, k + 1), y = ri(-1, k + c + 1);
+  const ins = x >= 0 && x <= k && y <= x + c, strict = x > 0 && x < k && y < x + c, t = !ins ? 2 : strict ? 0 : 1;
+  const L = ['Interior point', 'Boundary point', 'Exterior point'];
+  return mc(`Let A = {(x, y) ∈ R<sup>2</sup> : 0 ≤ x ≤ ${k} ∧ y ≤ x + ${c}}. The point P = (${neg(x)}, ${neg(y)}) is:`, L[t], L.filter((_, i) => i !== t).concat(['None of the others']),
+    `Check the conditions at P: 0 ≤ ${neg(x)} ≤ ${k}? ${x >= 0 && x <= k ? 'yes' : 'no'}; ${neg(y)} ≤ ${neg(x)} + ${c} = ${neg(x + c)}? ${y <= x + c ? 'yes' : 'no'}.<br>` +
+    (t === 2 ? 'A condition fails → <b>exterior point</b>.' : t === 1 ? 'All hold, but at least one with equality (P is on a border line) → <b>boundary point</b>.' : 'All hold strictly → <b>interior point</b>.'), 'Lecture 19 · Types of points') });
+add(19, () => { const p = ri(2, 6), q = ri(2, 6), x = ri(0, p), y = ri(0, q), v = q * x + p * y - p * q;
+  const t = (x < 0 || y < 0 || v > 0) ? 2 : (x > 0 && y > 0 && v < 0) ? 0 : 1, L = ['Interior point', 'Boundary point', 'Exterior point'];
+  return mc(`Consider the closed triangle with vertices (0, 0), (${p}, 0) and (0, ${q}), defined by x ≥ 0, y ≥ 0, ${q}x + ${p}y ≤ ${p * q}. Is P = (${x}, ${y}) an interior, boundary or exterior point?`, L[t], L.filter((_, i) => i !== t).concat(['None of the others']),
+    `${q}·${x} + ${p}·${y} = ${q * x + p * y} ${v < 0 ? '<' : v === 0 ? '=' : '>'} ${p * q}; x = ${x}, y = ${y}.<br>` +
+    (t === 2 ? '→ outside: <b>exterior point</b>.' : t === 1 ? 'Every condition holds and at least one with equality → <b>boundary point</b>.' : 'Every condition holds strictly → <b>interior point</b>.'), 'Problem Set J · J4 (b)') });
+add(19, () => { const p = ri(2, 6), q = ri(2, 6);
+  return mc(`Which inequalities define the closed triangle with vertices O = (0, 0), A = (${p}, 0) and B = (0, ${q}), boundary included?`, `x ≥ 0, y ≥ 0, ${q}x + ${p}y ≤ ${p * q}`,
+    [`x ≥ 0, y ≥ 0, ${q}x + ${p}y ≥ ${p * q}`, `x > 0, y > 0, ${q}x + ${p}y < ${p * q}`, `x ≥ 0, y ≥ 0, ${p}x + ${q}y ≤ ${p * q}`],
+    `The line through (${p}, 0) and (0, ${q}) is x/${p} + y/${q} = 1 ↔ ${q}x + ${p}y = ${p * q}. The origin satisfies 0 ≤ ${p * q}, so the triangle is the side with “≤”; boundary included → non-strict inequalities.`, 'Problem Set J · J3') });
+
+/* ============ LECTURE 20 · Linear programming (Lecture 20 exercises, Problem Set J) ============ */
+add(20, () => { const k = ri(4, 12), a = ri(2, 9), b = ri(2, 9), v = Math.max(a, b) * k;
+  return num(`Maximise f(x, y) = ${a}x + ${b}y subject to x + y ≤ ${k}, x ≥ 0, y ≥ 0. What is the maximum value?`, v, 2, '',
+    `Vertices: (0, 0), (${k}, 0), (0, ${k}).<br>f = 0, ${a * k}, ${b * k} → maximum <b>${v}</b> at ${a > b ? `(${k}, 0)` : a < b ? `(0, ${k})` : `every point of the segment between (${k}, 0) and (0, ${k})`}.`, 'Lecture 20 · Exercise 1') });
+add(20, () => { const m1 = ri(2, 3), m2 = ri(2, 3), p = ri(2, 6), q = ri(2, 6), k1 = m1 * p + q, k2 = p + m2 * q, al = ri(2, 9), be = ri(2, 9);
+  const V = [[0, 0], [k1 / m1, 0], [p, q], [0, k2 / m2]], vals = V.map(([x, y]) => al * x + be * y), mx = Math.max(...vals), i = vals.indexOf(mx);
+  return num(`Maximise F(x, y) = ${al}x + ${be}y subject to ${m1}x + y ≤ ${k1}, x + ${m2}y ≤ ${k2}, x ≥ 0, y ≥ 0. What is the maximum value? (2 decimals if needed)`, mx, 2, '',
+    `Vertices: (0, 0), (${F(k1 / m1)}, 0), (${p}, ${q}) [intersection of both lines], (0, ${F(k2 / m2)}).<br>F = ${vals.map(v => F(v)).join(', ')} → maximum <b>${F(mx)}</b> at (${F(V[i][0])}, ${F(V[i][1])}).`, 'Lecture 20 · Graphical method; Problem Set J · J2') });
+add(20, () => { let A, B, H; do { A = ri(6, 12); B = ri(6, 12); H = A + 2 * ri(1, B - 1) } while (H <= 2 * B || H - 2 * B >= A);
+  const a = pk([4, 5, 6, 8]), b = pk([12, 15, 18, 20]), V = [[0, 0], [A, 0], [A, (H - A) / 2], [H - 2 * B, B], [0, B]], vals = V.map(([x, y]) => a * x + b * y), mx = Math.max(...vals), i = vals.indexOf(mx);
+  return num(`A crafts enthusiast decorates pitchers and vases. Each month he decorates at most ${A} pitchers and at most ${B} vases. A pitcher takes 1 hour and a vase 2 hours, and he has at most ${H} hours per month. He earns €${a} per pitcher and €${b} per vase. What is the maximum monthly profit?`, mx, 2, '€',
+    `x = pitchers, y = vases. Max ${a}x + ${b}y subject to x ≤ ${A}, y ≤ ${B}, x + 2y ≤ ${H}, x, y ≥ 0.<br>Vertices: ${V.map(v => `(${F(v[0])}, ${F(v[1])})`).join(', ')}.<br>Profit: ${vals.map(v => E(v)).join(', ')} → <b>${F(V[i][0])} pitchers and ${F(V[i][1])} vases, ${E(mx)}</b>.`, 'Problem Set J · J5') });
+add(20, () => { let S, T; do { S = ri(8, 14); T = ri(S + 1, 2 * S - 1) } while (false);
+  const V = [[0, 0], [T, 0], [2 * (T - S), 2 * S - T], [0, S]], vals = V.map(([x, y]) => 8 * x + 10 * y), mx = Math.max(...vals), i = vals.indexOf(mx);
+  return num(`A confectionery makes Imperial cakes (½ kg of sugar and 8 eggs, sold for €8) and Lime cakes (1 kg of sugar and 8 eggs, sold for €10). It has ${S} kg of sugar and ${8 * T} eggs. What is the maximum revenue?`, mx, 2, '€',
+    `x = Imperial, y = Lime. Max 8x + 10y subject to 0.5x + y ≤ ${S}, 8x + 8y ≤ ${8 * T} (↔ x + y ≤ ${T}), x, y ≥ 0.<br>Vertices: ${V.map(v => `(${v[0]}, ${v[1]})`).join(', ')}.<br>Revenue: ${vals.map(v => E(v)).join(', ')} → <b>${V[i][0]} Imperial and ${V[i][1]} Lime, ${E(mx)}</b>.`, 'Problem Set J · J6') });
+add(20, () => { const C = pk([600, 700, 800, 900, 1000]), y = 50 * ri(2, C / 50 - 2), x = C - y, B = 0.5 * C + 0.3 * y;
+  const V = [[0, 0], [C, 0], [x, y], [0, B / 0.8]], vals = V.map(([a, b]) => 0.08 * a + 0.1 * b), mx = Math.max(...vals), i = vals.indexOf(mx);
+  return num(`A merchant has €${F(B)} to buy oranges: type A at €0.50/kg and type B at €0.80/kg. His van carries at most ${C} kg. He will sell type A at €0.58/kg and type B at €0.90/kg. What is the maximum profit?`, mx, 2, '€',
+    `Profit per kg: A 0.08, B 0.10. Max 0.08x + 0.10y subject to 0.5x + 0.8y ≤ ${F(B)}, x + y ≤ ${C}, x, y ≥ 0.<br>Vertices: ${V.map(v => `(${F(v[0])}, ${F(v[1])})`).join(', ')}.<br>Profit: ${vals.map(v => E(v)).join(', ')} → <b>${F(V[i][0])} kg of A and ${F(V[i][1])} kg of B, ${E(mx)}</b>.`, 'Problem Set J · J7') });
+add(20, () => { const M = 15 * ri(20, 60), p1 = 10 * ri(20, 35), p2 = 10 * ri(20, 35), t = M / 1.5, c = M / 2.5;
+  const V = [[0, 0], [t, 0], [c, c], [0, t]], vals = V.map(([x, y]) => p1 * x + p2 * y), mx = Math.max(...vals), i = vals.indexOf(mx);
+  return num(`A goldsmith makes two types of jewellery. Type A needs 1 g of gold and 1.5 g of silver and sells for €${p1}; type B needs 1.5 g of gold and 1 g of silver and sells for €${p2}. There are ${M} g of each metal. What is the maximum revenue?`, mx, 2, '€',
+    `Max ${p1}x + ${p2}y subject to x + 1.5y ≤ ${M} (gold), 1.5x + y ≤ ${M} (silver), x, y ≥ 0.<br>Vertices: (0, 0), (${F(t)}, 0), (${F(c)}, ${F(c)}), (0, ${F(t)}).<br>Revenue: ${vals.map(v => E(v)).join(', ')} → <b>(${F(V[i][0])}, ${F(V[i][1])}), ${E(mx)}</b>.`, 'Lecture 20 · Exercise 2') });
+add(20, () => { const Mx = 2 * ri(8, 15), Ex = Mx + ri(0, 10), a = 10 * ri(10, 20), b = 10 * ri(8, 16);
+  const V = [[0, 0], [Mx / 2, Mx], [Mx, Mx]], vals = V.map(([e, m]) => a * e + b * m), mx = Math.max(...vals);
+  return num(`A car workshop hires electricians (x) and mechanics (y). There must be at least as many mechanics as electricians, and the mechanics cannot exceed twice the electricians. There are ${Ex} electricians and ${Mx} mechanics available. The profit per day is €${a} per electrician and €${b} per mechanic. What is the maximum daily profit?`, mx, 2, '€',
+    `Max ${a}x + ${b}y subject to y ≥ x, y ≤ 2x, x ≤ ${Ex}, y ≤ ${Mx}, x, y ≥ 0.<br>Vertices: (0, 0), (${Mx / 2}, ${Mx}) [y = 2x and y = ${Mx}], (${Mx}, ${Mx}) [y = x and y = ${Mx}].<br>Profit: ${vals.map(v => E(v)).join(', ')} → <b>${Mx} electricians and ${Mx} mechanics, ${E(mx)}</b>.`, 'Lecture 20 · Exercise 3') });
+add(20, () => { const k = ri(3, 8), a = k + ri(1, 4), b = k + ri(1, 4); let al = ri(2, 9), be = ri(2, 9); if (al === be) be++;
+  const V = [[k, 0], [a, 0], [a, b], [0, b], [0, k]], vals = V.map(([x, y]) => al * x + be * y), mn = Math.min(...vals), i = vals.indexOf(mn);
+  return num(`Minimise F(x, y) = ${al}x + ${be}y subject to x + y ≥ ${k}, x ≤ ${a}, y ≤ ${b}, x ≥ 0, y ≥ 0. What is the minimum value?`, mn, 2, '',
+    `Vertices: ${V.map(v => `(${v[0]}, ${v[1]})`).join(', ')}.<br>F = ${vals.join(', ')} → minimum <b>${mn}</b> at (${V[i][0]}, ${V[i][1]}).`, 'Problem Set J · J1') });
+add(20, () => { const s = ri(5, 10), a = ri(2, s - 2), c = ri(2, 5);
+  return mc(`The feasible region x + y ≤ ${s}, x ≤ ${a}, x ≥ 0, y ≥ 0 has vertices (0, 0), (${a}, 0), (${a}, ${s - a}) and (0, ${s}). Where does F(x, y) = ${c}x + ${c}y reach its maximum?`,
+    `At every point of the segment joining (${a}, ${s - a}) and (0, ${s})`, [`Only at (0, ${s})`, `Only at (${a}, ${s - a})`, `At (${a}, 0)`],
+    `F(0, 0) = 0, F(${a}, 0) = ${c * a}, F(${a}, ${s - a}) = ${c * s}, F(0, ${s}) = ${c * s}. Two vertices share the maximum ${c * s} → <b>the whole segment between them</b> is optimal (Lecture 20, fundamental theorem).`, 'Lecture 20 · Properties of extrema') });
+
+const NAMES = { 1: 'Percentages', 2: 'Sequences I', 3: 'Sequences II', 4: 'Simple and compound interest', 5: 'EAR', 6: 'Mortgages', 7: 'Introduction to one-variable functions', 8: 'Graph shifting', 9: 'Linear and exponential functions', 10: 'Polynomial functions', 11: 'Logarithmic functions', 12: 'Power and irrational functions', 13: 'Derivative function', 14: 'Derivative at a point and tangent line', 15: 'Stationary points and local optima', 16: 'Global minima and maxima', 17: 'Introduction to two-variable functions', 18: 'Partial derivatives', 19: 'Sets in R²', 20: 'Linear programming' };
 window.MATES = { G, NAMES, add, H: { ri, pk, shuf, nz, F, E, sg, neg, par, sup, P, lin, num, mc, iv, pay, bal, PER, MW },
   make(g) { for (let i = 0; i < 30; i++) { let q = null; try { q = g.fn() } catch (e) {} if (q && (q.type === 'mc' ? q.opts.length === 4 && q.a >= 0 : Number.isFinite(q.ans))) { q.lec = g.lec; return q } } return null } };
 })();
