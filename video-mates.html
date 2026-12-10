@@ -21,6 +21,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",syste
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mut);margin:0 0 18px}
 .pts.sm{gap:clamp(6px,1vw,12px) clamp(14px,2vw,26px)}.pts.sm li{font-size:clamp(13px,1.6vw,19px);line-height:1.3}
+.pts.cs{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(250px*var(--k,1))),1fr));gap:calc(clamp(5px,.8vw,9px)*var(--k,1))}
+.pts.cs li{font-family:"Cambria Math","Times New Roman",serif;font-size:calc(clamp(13px,1.35vw,17px)*var(--k,1));line-height:1.25;background:#1f1f1e;border-radius:8px;padding:4px 10px;border-left-color:var(--y);transition:background .35s}
+.pts.cs li i{display:block;font:italic 600 calc(clamp(10px,.95vw,12.5px)*var(--k,1))/1.3 "Open Sans",system-ui,sans-serif;color:var(--y);margin-bottom:1px}
+.pts.cs li.now{background:#33332f}
+.st:has(+ .pts.cs),.body:has(.pts.cs) .st{margin-bottom:clamp(6px,1vw,12px)}
 @media(min-width:700px){.pts.sm{grid-template-columns:1fr 1fr}}
 .screen{position:relative;background:var(--scr);color:#f4f4f1;border-radius:14px;min-height:clamp(380px,52vw,680px);overflow:hidden;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;gap:12px;padding:18px 24px 0;font-size:14px;color:#b9b9b4}
@@ -182,6 +187,7 @@ Object.assign(FIGS,{
  resil:()=>{const d=[['Safety stock','inventario extra'],['Dual sourcing','2 proveedores'],['Nearshoring','producir cerca'],['Supplier mapping','ver más allá del 1.er nivel']];return `<path d="M200 20 L330 60 Q330 200 200 280 Q70 200 70 60 Z" fill="#1f1f1e" stroke="${Y}" stroke-width="2"/>`+d.map((v,i)=>`<text x="200" y="${96+i*44}" text-anchor="middle" class="y" style="font-weight:700">${v[0]}</text><text x="200" y="${113+i*44}" text-anchor="middle" style="font-size:12px">${v[1]}</text>`).join('')}
 });
 /* Cada punto: [lo que se ve, lo que dice la voz, 1 si es fórmula]. Sale de las Lectures 1–20 de AulaESCI. */
+const HAND=true; /* vídeo de mates: una mano escribe cada punto y subraya lo clave ([[así]]) */
 const T=[
 {n:'El examen',tag:'EX',lab:'Examen',s:[
  {h:'Cómo es el examen final',p:[
@@ -374,50 +380,140 @@ const T=[
   ['Máximo global 19 en x = 3 · mínimo global −1 en x = −2 y x = 1','El máximo global es diecinueve en tres, y el mínimo global es menos uno, en menos dos y en uno.']]}
 ]},
 {n:'Functions of two variables',tag:'L17',lab:'Lecture 17',s:[
- {h:'L17 · Funciones de dos variables',p:[
-  ['z = f(x, y): a cada (x, y) le toca un z','Lecture diecisiete. Una función de dos variables da un valor z para cada pareja x, y. Se dibuja en tres dimensiones.'],
-  ['f(x, y) = 3x + 2y → f(1, 2) = 3 + 4 = 7','Ejemplo: tres x más dos y en el punto uno dos vale siete.'],
-  ['Curva de nivel: f(x, y) = k','Una curva de nivel son los puntos donde la función vale lo mismo, k. Es como un mapa topográfico.'],
-  ['x² + y² = k → círculos de radio √k','Para x al cuadrado más y al cuadrado, las curvas de nivel son círculos de radio raíz de k.'],
-  ['x·y = k → hipérbolas','Para x por y, son hipérbolas.'],
-  ['Sección: fijas una variable · x² + y² con y = 1 → x² + 1','Una sección es fijar una variable. Si en x al cuadrado más y al cuadrado fijas y igual a uno, queda la parábola x al cuadrado más uno.']]}
+ {h:'L17 · Qué es una función de dos variables',p:[
+  ['z = f(x, y): entra una pareja (x, y) y sale un número z','Lecture diecisiete. Una función de dos variables funciona como una máquina: le das dos números, x e y, y te devuelve un número z. Se dibuja en tres dimensiones.'],
+  ['Imagen de un punto = sustituir x e y','Calcular la imagen de un punto es solo sustituir la x y la y por sus valores.'],
+  ['f(x, y) = x² + 2y² − 1 en B = (1, −2)','Ejemplo del seminario I: f igual a x al cuadrado más dos y al cuadrado menos uno, en el punto B, uno menos dos.'],
+  ['1² + 2·(−2)² − 1 = 1 + 8 − 1 = [[8]]','Uno al cuadrado es uno. Menos dos al cuadrado es cuatro, por dos, ocho. Uno más ocho menos uno: la imagen es ocho.'],
+  ['Cuidado: (−2)² = 4, pero −2² = −4','Cuidado con los signos: menos dos entre paréntesis al cuadrado es cuatro positivo. Pon siempre paréntesis al sustituir un número negativo.']]},
+ {h:'L17 · Cuándo NO existe la imagen',p:[
+  ['No existe si: dividir entre 0 · raíz de un negativo · ln de 0 o de un negativo','La imagen no existe en tres casos: si divides entre cero, si haces la raíz cuadrada de un número negativo, o si haces el logaritmo de cero o de un negativo.'],
+  ['(2xy + 1)/(2x + y) en A = (0, 0): 1/0 → [[no existe]]','Ejemplo: dos x y más uno, entre dos x más y. En el punto cero cero queda uno entre cero: no existe.'],
+  ['√(x² + y² − 1) en (0, 0): √(−1) → [[no existe]]','Otro: la raíz de x al cuadrado más y al cuadrado menos uno. En cero cero queda la raíz de menos uno: no existe.'],
+  ['La misma en C = (−2, −5): √(4 + 25 − 1) = [[√28]]','En cambio, en menos dos menos cinco queda la raíz de cuatro más veinticinco menos uno, raíz de veintiocho, que sí existe.'],
+  ['Test (Recuperación 25-26): ¿qué punto no está en el dominio de 3x + 4y + √(xy)?','Esto cae en el test. Por ejemplo: qué punto no pertenece al dominio de tres x más cuatro y más la raíz de x por y.'],
+  ['(−3, 2): x·y = −6 < 0 → raíz de un negativo → [[no está]]','En menos tres dos, x por y da menos seis, negativo, y no hay raíz. Ese punto no está en el dominio. Los demás dan x por y positivo o cero.']]},
+ {h:'L17 · Secciones',p:[
+  ['Sección x = 2: pones 2 en lugar de x → queda una función solo de y','Una sección es fijar una de las dos variables. Si te piden la sección x igual a dos, cambias la x por dos y queda una función normal, solo de y.'],
+  ['x² + 2y² − 1 con x = 2: 4 + 2y² − 1 = [[2y² + 3]]','Ejemplo: x al cuadrado más dos y al cuadrado menos uno, con x igual a dos. Queda cuatro más dos y al cuadrado menos uno: dos y al cuadrado más tres.'],
+  ['La misma con y = −1: x² + 2 − 1 = [[x² + 1]]','La misma función con y igual a menos uno: x al cuadrado más dos menos uno, x al cuadrado más uno.'],
+  ['x·e^(xy) con y = −1: [[x·e^(−x)]]','Si la función es x por e elevado a x y, la sección y igual a menos uno es x por e elevado a menos x.'],
+  ['Una sección es una función de una variable: se deriva y se optimiza como en L13–16','Lo importante: una sección ya es una función de una sola variable. La puedes derivar y buscarle máximos y mínimos como en las lectures trece a dieciséis. El final del año pasado lo hizo así.']]},
+ {h:'L17 · Curvas de nivel',p:[
+  ['Curva de nivel k: todos los (x, y) con f(x, y) = k','Una curva de nivel son todos los puntos donde la función vale lo mismo, k. Es como las líneas de un mapa de montaña.'],
+  ['x² + y² = 9 → círculo de centro (0, 0) y radio √9 = [[3]]','Para x al cuadrado más y al cuadrado igual a nueve sale un círculo de centro cero cero y radio raíz de nueve, tres.'],
+  ['x·y = 4 → y = 4/x: hipérbola en los cuadrantes [[I y III]]','Para x por y igual a cuatro, y es cuatro entre x: una hipérbola. Como el cuatro es positivo, x e y tienen el mismo signo: cuadrantes uno y tres.'],
+  ['x·y = −4 → hipérbola en los cuadrantes [[II y IV]]','Si es menos cuatro, x e y tienen signos distintos: cuadrantes dos y cuatro.'],
+  ['3x + 2y = 6 → recta y = 3 − 1,5x (pendiente [[−1,5]])','Si la función es lineal, tres x más dos y igual a seis, la curva de nivel es una recta. Despejas y: tres menos uno coma cinco x. Pendiente menos uno coma cinco.']]},
+ {h:'L17 · Hallar parámetros (Problem Set I, I3)',q:'«la función pasa por el punto…»',p:[
+  ['f = √(ax² + y + b) / (x + y) pasa por A = (1, 0, 2) y B = (0, 1, √2)','Ejercicio del seminario I. La función raíz de a x al cuadrado más y más b, entre x más y, pasa por A uno cero dos y por B cero uno raíz de dos. Hay que hallar a y b.'],
+  ['«Pasa por (x, y, z)» significa f(x, y) = z','La clave: que pase por el punto x y z significa que f de x y es igual a z.'],
+  ['B: f(0, 1) = √(1 + b) / 1 = √2 → 1 + b = 2 → [[b = 1]]','Empieza por B, que solo tiene b. f de cero uno es raíz de uno más b, entre uno. Igual a raíz de dos, así que uno más b es dos y b es uno.'],
+  ['A: f(1, 0) = √(a + 1) / 1 = 2 → a + 1 = 4 → [[a = 3]]','Ahora A. f de uno cero es raíz de a más uno. Igual a dos: elevas al cuadrado, a más uno es cuatro, y a es tres.']]}
 ]},
 {n:'Partial derivatives',tag:'L18',lab:'Lecture 18',s:[
- {h:'L18 · Derivadas parciales',p:[
-  ['∂f/∂x: derivas en x tratando y como un número','Lecture dieciocho. La derivada parcial respecto a x se hace derivando en x y tratando la y como si fuera un número.'],
-  ['f = x² + 3xy + y² → f_x = 2x + 3y · f_y = 3x + 2y','Ejemplo: x al cuadrado más tres x y más y al cuadrado. Respecto a x: dos x más tres y. Respecto a y: tres x más dos y.'],
-  ['f = x²y + eʸ → f_x = 2xy · f_y = x² + eʸ','Otro: x al cuadrado y más e a la y. Respecto a x, dos x y; respecto a y, x al cuadrado más e a la y.'],
-  ['En un punto: x² + y² en (1, 2) → f_x = 2 · f_y = 4','Para evaluarla en un punto, sustituyes: en uno dos salen dos y cuatro.'],
-  ['Clairaut: f_xy = f_yx','Las derivadas cruzadas son iguales: da igual el orden.']]},
- {h:'L18 · Hessiana y puntos estacionarios',p:[
-  ['H = [f_xx  f_xy ; f_yx  f_yy]','La matriz hessiana tiene las segundas derivadas: arriba f x x y f x y, abajo f y x y f y y.',1],
-  ['x² + 3xy + y² → H = [2 3 ; 3 2]','Para x al cuadrado más tres x y más y al cuadrado, la hessiana es dos tres, tres dos.'],
-  ['Estacionario: f_x = 0 y f_y = 0 a la vez','Un punto estacionario es donde las dos parciales valen cero a la vez.'],
-  ['3x² + 2xy + y²: 6x + 2y = 0 y 2x + 2y = 0 → (0, 0)','Ejemplo: tres x al cuadrado más dos x y más y al cuadrado. Resuelves el sistema y sale el punto cero cero.'],
-  ['H = [6 2 ; 2 2] · det = 12 − 4 = 8 > 0 y f_xx > 0 → mínimo','Su hessiana es seis dos, dos dos. Si el examen pide clasificarlo: el determinante es ocho, positivo, y f x x también: es un mínimo.']]}
+ {h:'L18 · La regla de oro de las parciales',p:[
+  ['∂f/∂x: derivas en x y la y es un número fijo (como si fuera un 5)','Lecture dieciocho. Para la derivada parcial respecto a x, derivas como siempre en x, y la y la tratas como un número fijo, como si fuera un cinco.'],
+  ['∂f/∂y: derivas en y y la x es un número fijo','Para la parcial respecto a y, al revés: derivas en y y la x es el número fijo.'],
+  ['f = x²y³ → f_x = [[2xy³]] · f_y = [[3x²y²]]','Ejemplo: x al cuadrado por y al cubo. Respecto a x: dos x por y al cubo. Respecto a y: x al cuadrado por tres y al cuadrado.'],
+  ['f = x² + 5y → f_x = 2x (5y es constante: su derivada es 0)','Otro: x al cuadrado más cinco y. Respecto a x, cinco y es una constante y su derivada es cero: queda dos x.'],
+  ['f = x² + 3xy + y² → f_x = [[2x + 3y]] · f_y = [[3x + 2y]]','Y el de clase: x al cuadrado más tres x y más y al cuadrado. Respecto a x: dos x más tres y. Respecto a y: tres x más dos y.']]},
+ {h:'L18 · Parciales con e y ln (tipo examen)',p:[
+  ['f = e^(xy) → f_x = [[y·e^(xy)]] · f_y = [[x·e^(xy)]]','Con exponenciales usas la regla de la cadena. e elevado a x y: respecto a x, sale y por e elevado a x y; respecto a y, x por e elevado a x y.'],
+  ['f = y·ln x → f_x = [[y / x]] · f_y = [[ln x]]','y por logaritmo de x: respecto a x, y entre x; respecto a y, logaritmo de x.'],
+  ['f = x·eʸ → f_x = eʸ → f_xx = [[0]]','x por e a la y: la parcial en x es e a la y, y si vuelves a derivar en x da cero, porque e a la y no tiene x.'],
+  ['En un punto: f = x² + 3xy en (1, 2) → f_x = 2x + 3y = 2 + 6 = [[8]]','Para evaluar en un punto, primero derivas y luego sustituyes. x al cuadrado más tres x y en uno dos: la parcial en x es dos x más tres y, que da dos más seis, ocho.']]},
+ {h:'L18 · Segundas derivadas y matriz Hessiana',p:[
+  ['H = [ f_xx  f_xy ; f_yx  f_yy ]','La matriz hessiana tiene las cuatro segundas derivadas: arriba f x x y f x y; abajo f y x y f y y.',1],
+  ['f = x² + y³ − 4x − 3y → f_x = 2x − 4 · f_y = 3y² − 3','Ejemplo del seminario I: x al cuadrado más y al cubo menos cuatro x menos tres y. Las primeras: dos x menos cuatro, y tres y al cuadrado menos tres.'],
+  ['f_xx = 2 · f_xy = 0 · f_yy = 6y → H = [[[2  0 ; 0  6y]]]','Derivas otra vez: f x x es dos, la cruzada es cero, y f y y es seis y. La hessiana es dos cero, cero seis y.'],
+  ['Clairaut: f_xy = f_yx (las dos esquinas de H son iguales)','Por el teorema de Clairaut, las dos derivadas cruzadas son iguales. Las esquinas de la hessiana siempre coinciden.'],
+  ['Test (Final 25-26): f = e^(xy) → f_xy = [[(1 + xy)·e^(xy)]]','Pregunta del test del final del año pasado: la derivada cruzada de e elevado a x y. f x es y por e a la x y. Derivas en y con la regla del producto: e a la x y más x y por e a la x y. Respuesta: uno más x y, por e a la x y.']]},
+ {h:'L18 · Puntos estacionarios paso a paso',p:[
+  ['1) f_x = 0 · 2) f_y = 0 · 3) resolver las dos a la vez','Un punto estacionario es donde las dos parciales valen cero a la vez. Pasos: igualas f x a cero, igualas f y a cero, y resuelves.'],
+  ['f = x² + y³ − 4x − 3y: 2x − 4 = 0 → x = 2','Con la función de antes: dos x menos cuatro igual a cero da x igual a dos.'],
+  ['3y² − 3 = 0 → y² = 1 → y = ±1','Tres y al cuadrado menos tres igual a cero: y al cuadrado es uno, así que y es uno o menos uno.'],
+  ['Puntos estacionarios: [[(2, 1) y (2, −1)]]','Juntas las dos cosas: hay dos puntos estacionarios, dos uno y dos menos uno.'],
+  ['Si sale un sistema: 3x² + 2xy + y² → 6x + 2y = 0 y 2x + 2y = 0 → [[(0, 0)]]','Si las ecuaciones tienen x e y mezcladas, es un sistema. Por ejemplo, seis x más dos y igual a cero y dos x más dos y igual a cero. Restando, cuatro x es cero: x es cero, y luego y es cero.'],
+  ['En los finales de otros años solo se piden los puntos, no clasificarlos con la Hessiana','En los finales de los dos últimos años no se pide clasificar los puntos con la hessiana: basta con encontrarlos y saber escribir la matriz.']]},
+ {h:'L18 · Problema tipo examen (Final 24-25, P2)',q:'P2 del final',p:[
+  ['f(x, y) = y·x³ + e^(xy) + y·ln x + 3','Este fue el problema dos del final del año pasado. La función es y por x al cubo, más e elevado a x y, más y por logaritmo de x, más tres.'],
+  ['f_x = 3yx² + y·e^(xy) + y/x','Primero la parcial en x, con y fija: tres y x al cuadrado, más y por e a la x y, más y entre x.'],
+  ['f_xy = 3x² + e^(xy) + xy·e^(xy) + 1/x','Ahora derivas eso respecto a y: tres x al cuadrado, más e a la x y más x y por e a la x y por la regla del producto, más uno entre x.'],
+  ['En y = 0: g(x) = [[3x² + 1 + 1/x]] · dominio x > 0','En la sección y igual a cero, e elevado a cero es uno y el término con y desaparece: g de x es tres x al cuadrado más uno más uno entre x. Por el logaritmo, x tiene que ser positiva.'],
+  ['g′ = 6x − 1/x² = 0 → x³ = 1/6 → x = ∛(1/6) ≈ 0,55 · g″ = 6 + 2/x³ > 0 → [[mínimo]]','Derivas g: seis x menos uno entre x al cuadrado. Igualas a cero: x al cubo es un sexto, x es la raíz cúbica de un sexto, cero coma cincuenta y cinco. La segunda derivada es positiva: es un mínimo.'],
+  ['En [0,5, 2]: g(0,5) = 3,75 · g(0,55) ≈ 3,73 · g(2) = 13,5 → mín. ≈ 3,73 · máx. [[13,5]]','Para los globales en el intervalo de cero coma cinco a dos, evalúas el estacionario y los extremos: tres coma setenta y cinco, tres coma setenta y tres y trece coma cinco. Mínimo global en el estacionario, máximo global trece coma cinco en x igual a dos.']]},
+ {h:'L18 · Hallar parámetros (Problem Set I, I6)',p:[
+  ['f = ax² + y³ + bx + c · f(0, 0) = −1 · B = (1, 0) estacionario con imagen −2','Ejercicio seis del seminario. f es a x al cuadrado más y al cubo más b x más c. La imagen de cero cero es menos uno, y uno cero es un punto estacionario con imagen menos dos.'],
+  ['f(0, 0) = c = −1 → [[c = −1]]','En cero cero todo se anula menos c: c es menos uno.'],
+  ['Estacionario en (1, 0): f_x = 2ax + b = 0 → 2a + b = 0','Que sea estacionario quiere decir que la parcial en x vale cero: dos a x más b, en x igual a uno, da dos a más b igual a cero.'],
+  ['f(1, 0) = a + b − 1 = −2 → a + b = −1','Y que su imagen sea menos dos: a más b menos uno igual a menos dos, o sea, a más b igual a menos uno.'],
+  ['Restas las dos: a = 1 → b = −2 → [[a = 1, b = −2, c = −1]]','Restas las dos ecuaciones: a es uno. Entonces b es menos dos. Solución: a uno, b menos dos, c menos uno.']]}
 ]},
 {n:'Sets in R²',tag:'L19',lab:'Lecture 19',s:[
- {h:'L19 · Conjuntos en el plano',p:[
-  ['Interior: un entorno entero dentro','Lecture diecinueve. Un punto interior tiene un entorno entero dentro del conjunto.'],
-  ['Exterior: un entorno entero fuera · Frontera: siempre toca dentro y fuera','Uno exterior tiene un entorno entero fuera, y uno frontera siempre toca dentro y fuera.'],
-  ['Cerrado: contiene su frontera (≤, ≥) · Acotado: cabe en una región finita','Cerrado es que contiene su frontera, con menor o igual. Acotado es que no se va al infinito.'],
-  ['Compacto = cerrado + acotado','Compacto es cerrado y acotado a la vez.'],
-  ['x + y ≤ 2, x ≥ 0, y ≥ 0 → triángulo: compacto','Ejemplo: x más y menor o igual que dos, con x e y positivos, es un triángulo: compacto.'],
-  ['x − y ≥ 1, x ≥ 0 → cerrado pero no acotado','Y x menos y mayor o igual que uno con x positivo es cerrado, pero se va al infinito: no es acotado.']]}
+ {h:'L19 · Interior, frontera y exterior',p:[
+  ['Sustituye el punto en TODAS las desigualdades','Lecture diecinueve. Para saber qué tipo de punto es, lo sustituyes en todas las desigualdades del conjunto.'],
+  ['Todas se cumplen con < o > estricto → [[interior]]','Si se cumplen todas y de forma estricta, sin igualdad, es un punto interior.'],
+  ['Todas se cumplen y alguna con = → [[frontera]]','Si se cumplen todas pero alguna justo con igualdad, el punto está en el borde: es frontera.'],
+  ['Alguna falla → [[exterior]]','Si alguna no se cumple, está fuera: es exterior.'],
+  ['x + y ≤ 2, x ≥ 0, y ≥ 0: (0,5; 0,5) interior · (1, 1) frontera, porque 1 + 1 = 2 · (2,5; 1,8) exterior','Ejemplo: el triángulo x más y menor o igual que dos, con x e y positivos. Cero coma cinco, cero coma cinco es interior. Uno uno es frontera, porque uno más uno da justo dos. Y dos coma cinco, uno coma ocho es exterior.']]},
+ {h:'L19 · Cerrado, acotado y compacto',p:[
+  ['Cerrado: solo ≤ y ≥ (incluye su borde) · si hay < o > → no es cerrado','Cerrado quiere decir que contiene su borde. Mira las desigualdades: si todas son menor o igual o mayor o igual, es cerrado. Si hay alguna estricta, no lo es.'],
+  ['Acotado: cabe dentro de un círculo grande (no se va al infinito)','Acotado quiere decir que no se va al infinito: lo puedes meter dentro de un círculo.'],
+  ['Compacto = cerrado [[y]] acotado','Compacto es las dos cosas a la vez: cerrado y acotado.'],
+  ['x² + y² ≤ 1: [[compacto]] · x² + y² < 1: acotado, no cerrado · x ≥ 0: cerrado, no acotado','El disco con menor o igual es compacto. Con menor estricto es acotado pero no cerrado. Y el semiplano x mayor o igual que cero es cerrado pero no acotado.'],
+  ['−5 ≤ x ≤ 5, 0 ≤ y ≤ 1: cerrado y acotado → [[compacto]] (Recuperación 24-25, Q5)','Pregunta del test de la recuperación del año pasado: menos cinco menor o igual que x menor o igual que cinco, y cero menor o igual que y menor o igual que uno. Todo con igualdad y entre números: cerrado y acotado.']]},
+ {h:'L19 · Pregunta del test (Final 25-26, Q9)',q:'¿qué afirmación es falsa?',p:[
+  ['S: −1 < x < 3 · 0 ≤ y < 5 · y − 2x ≤ −1 · ¿qué es FALSO?','Esta pregunta salió en el test del final del año pasado. El conjunto es: x entre menos uno y tres, y entre cero y cinco, e y menos dos x menor o igual que menos uno. Hay que encontrar la afirmación falsa.'],
+  ['A) Q = (2, 1): 2 entre −1 y 3 ✓ · 1 entre 0 y 5 ✓ · 1 − 4 = −3 < −1 ✓ → interior: verdadera','Opción A, Q dos uno es interior. Dos está entre menos uno y tres, uno está entre cero y cinco, y uno menos cuatro es menos tres, menor que menos uno. Todo estricto: es interior. Verdadera.'],
+  ['B) Hay desigualdades estrictas → no es cerrado: verdadera','Opción B, no es cerrado. Hay desigualdades estrictas, así que es verdad.'],
+  ['C) x e y están entre números → acotado: verdadera','Opción C, es acotado. La x y la y están encerradas entre números: verdadera.'],
+  ['D) P = (0, 0): 0 − 0 = 0 ≤ −1 ✗ → exterior, no frontera → la falsa es la [[D]]','Opción D, cero cero es frontera. Pero cero menos cero es cero, que no es menor o igual que menos uno: falla, así que es exterior. La falsa es la D.']]},
+ {h:'L19 · Escribir las desigualdades de una región (J3)',p:[
+  ['Triángulo A(0, 0), B(1, 1), C(3, −2): una recta por cada lado','Ejercicio J tres: escribir las desigualdades del triángulo de vértices cero cero, uno uno y tres menos dos. Hay una recta por cada lado.'],
+  ['AB: y = x · C da −2 ≤ 3 → [[y ≤ x]]','El lado A B es la recta y igual a x. Para el signo, pruebas el vértice que no está en ella, C: menos dos es menor que tres, así que y menor o igual que x.'],
+  ['BC: pendiente (−2 − 1)/(3 − 1) = −1,5 → 2y + 3x = 5 · A da 0 ≤ 5 → [[2y + 3x ≤ 5]]','El lado B C tiene pendiente menos tres entre dos, menos uno coma cinco. La recta es dos y más tres x igual a cinco. Pruebas A: cero es menor que cinco, así que menor o igual.'],
+  ['CA: y = −⅔x → 3y + 2x = 0 · B da 5 ≥ 0 → [[3y + 2x ≥ 0]]','El lado C A es y igual a menos dos tercios de x, o sea tres y más dos x igual a cero. Pruebas B: cinco, mayor que cero, así que mayor o igual.'],
+  ['Truco: el signo lo decide el vértice que NO está en esa recta','El truco para no equivocarte: el signo de cada desigualdad lo decide el vértice que no está en esa recta. Y con borde incluido, siempre con igual.']]}
 ]},
 {n:'Linear programming',tag:'L20',lab:'Lecture 20',s:[
- {h:'L20 · Programación lineal',p:[
-  ['Máx. o mín. f(x, y) = ax + by con restricciones lineales','Lecture veinte. Se trata de maximizar o minimizar una función lineal con restricciones lineales.'],
-  ['Región factible: los puntos que cumplen todo','La región factible son los puntos que cumplen todas las restricciones.'],
-  ['Si es compacta, el óptimo está en un vértice','Si la región es compacta, el máximo y el mínimo están en un vértice.'],
-  ['Pasos: dibujar · vértices · evaluar f · elegir','Pasos: dibujas la región, buscas los vértices, evalúas la función en cada uno y eliges.'],
-  ['3x + 5y con x + y ≤ 6: (0,0)=0 · (0,6)=30 · (6,0)=18 → máx. 30','Ejemplo: tres x más cinco y con x más y menor o igual que seis. En los vértices vale cero, treinta y dieciocho: el máximo es treinta.']]},
+ {h:'L20 · El método en 5 pasos',p:[
+  ['1) Variables: x = …, y = … (escríbelo en el examen)','Lecture veinte, programación lineal. Es siempre el problema tres del final, y vale dos puntos. Paso uno: di qué son x e y. Escríbelo, que también puntúa.'],
+  ['2) Función objetivo: máx. o mín. F = ax + by','Paso dos: la función objetivo, lo que quieres maximizar o minimizar, por ejemplo el beneficio.'],
+  ['3) Restricciones: una por cada recurso + x ≥ 0, y ≥ 0','Paso tres: una restricción por cada recurso limitado, y no olvides x e y mayores o iguales que cero.'],
+  ['4) Dibujar la región y calcular los vértices (cortes de rectas)','Paso cuatro: dibujas la región factible y calculas sus vértices, que son los cortes entre las rectas.'],
+  ['5) Evaluar F en cada vértice → el mayor (o el menor) es la [[solución]]','Paso cinco: evalúas la función en cada vértice. El valor más grande es el máximo, y el más pequeño, el mínimo.'],
+  ['Si dos vértices empatan → todo el segmento entre ellos es óptimo','Y un detalle de teoría: si dos vértices dan el mismo valor óptimo, todos los puntos del segmento que los une también son solución.']]},
+ {h:'L20 · Final 24-25 (P3): la sastrería',q:'P3 del final',p:[
+  ['Chaqueta: 1 m de tela, 2 botones, 20 € · Pantalón: 2 m de tela, 1 botón, 1 cremallera, 30 €','Problema tres del final del año pasado. Una chaqueta necesita un metro de tela y dos botones, y da veinte euros. Un pantalón, dos metros de tela, un botón y una cremallera, y da treinta.'],
+  ['Hay 500 m de tela, 400 botones y 225 cremalleras','El taller tiene quinientos metros de tela, cuatrocientos botones y doscientas veinticinco cremalleras.'],
+  ['x = chaquetas · y = pantalones · máx. [[F = 20x + 30y]]','x son las chaquetas, y los pantalones. Maximizas veinte x más treinta y.'],
+  ['Tela: x + 2y ≤ 500 · Botones: 2x + y ≤ 400 · Cremalleras: y ≤ 225 · x, y ≥ 0','Restricciones: tela, x más dos y menor o igual que quinientos. Botones, dos x más y menor o igual que cuatrocientos. Cremalleras, y menor o igual que doscientos veinticinco. Y x e y positivas.'],
+  ['Vértices: (0, 0) · (200, 0) · (100, 200) · (50, 225) · (0, 225)','Los vértices son: cero cero; doscientos cero; cien doscientos, donde se cortan tela y botones; cincuenta doscientos veinticinco, donde se cortan tela y cremalleras; y cero doscientos veinticinco.'],
+  ['F = 0 · 4000 · [[8000]] · 7750 · 6750 → 100 chaquetas y 200 pantalones, 8000 €','Evalúas: cero, cuatro mil, ocho mil, siete mil setecientos cincuenta y seis mil setecientos cincuenta. El máximo es ocho mil euros, con cien chaquetas y doscientos pantalones.']]},
+ {h:'L20 · Cómo se calcula un vértice',p:[
+  ['Corte de x + 2y = 500 y 2x + y = 400','Así se calcula un vértice: es el punto donde se cortan dos rectas. Por ejemplo, x más dos y igual a quinientos, y dos x más y igual a cuatrocientos.'],
+  ['De la 1.ª: x = 500 − 2y','De la primera despejas x: quinientos menos dos y.'],
+  ['En la 2.ª: 2(500 − 2y) + y = 400 → 1000 − 3y = 400 → y = 200','Lo sustituyes en la segunda: dos por quinientos menos dos y, más y, igual a cuatrocientos. Queda mil menos tres y igual a cuatrocientos, y sale y igual a doscientos.'],
+  ['x = 500 − 2·200 = 100 → vértice [[(100, 200)]]','Entonces x es quinientos menos cuatrocientos, cien. El vértice es cien doscientos.'],
+  ['Comprueba que cumple las demás: y = 200 ≤ 225 ✓','Y comprueba siempre que el punto cumple las otras restricciones. Doscientos es menor que doscientos veinticinco: vale. Si no las cumple, no es un vértice de la región.']]},
+ {h:'L20 · Final 25-26 (P3): mesas y sillas',q:'P3 del final',p:[
+  ['Mesa: 8 kg de madera, 3 h, 50 € · Silla: 4 kg, 2 h, 30 € · Hay 600 kg y 240 h','El problema tres del último final. Una mesa usa ocho kilos de madera y tres horas, y da cincuenta euros. Una silla, cuatro kilos y dos horas, y da treinta. Hay seiscientos kilos y doscientas cuarenta horas.'],
+  ['máx. 50x + 30y · 8x + 4y ≤ 600 · 3x + 2y ≤ 240 · x, y ≥ 0','Maximizas cincuenta x más treinta y, con ocho x más cuatro y menor o igual que seiscientos, y tres x más dos y menor o igual que doscientos cuarenta.'],
+  ['Vértices: (0, 0) · (75, 0) · (60, 30) · (0, 120)','Los vértices son cero cero, setenta y cinco cero, sesenta treinta, que es el corte de las dos rectas, y cero ciento veinte.'],
+  ['F = 0 · 3750 · [[3900]] · 3600 → 60 mesas y 30 sillas, 3900 €','Evalúas: cero, tres mil setecientos cincuenta, tres mil novecientos y tres mil seiscientos. Lo mejor: sesenta mesas y treinta sillas, tres mil novecientos euros.'],
+  ['(b) Solo mesas y el mismo beneficio: como mucho 75 mesas → 3900 / 75 = [[52 € por mesa]]','Apartado b: si solo hicieran mesas, como mucho caben setenta y cinco por la madera. Para ganar lo mismo, cada mesa tendría que dar tres mil novecientos entre setenta y cinco, cincuenta y dos euros.']]},
+ {h:'L20 · Minimizar (Problem Set J, J1)',p:[
+  ['mín. F = 5x + 3y · x + 2y ≤ 16 · 5x + 4y ≥ 38 · 4y − x ≥ 2','Ejercicio J uno: minimizar cinco x más tres y, con x más dos y menor o igual que dieciséis, cinco x más cuatro y mayor o igual que treinta y ocho, y cuatro y menos x mayor o igual que dos.'],
+  ['Con ≥ la región queda al otro lado de la recta: prueba con (0, 0) para saber el lado','Con mayor o igual, la región está al otro lado de la recta. Para no liarte, prueba el punto cero cero: si cumple, la región está de su lado; si no, del otro.'],
+  ['Vértices: A = (6, 2) · B = (10, 3) · C = (2, 7)','Los vértices son A seis dos, B diez tres y C dos siete.'],
+  ['F(A) = 36 · F(B) = 59 · F(C) = [[31]] → mínimo en C = (2, 7)','Evalúas: treinta y seis, cincuenta y nueve y treinta y uno. Como piden el mínimo, eliges el más pequeño: treinta y uno, en C dos siete.']]},
  {h:'L20 · El orfebre',p:[
-  ['A: 1 g oro + 1,5 g plata, 250 € · B: 1,5 g oro + 1 g plata, 300 €','Ejercicio del orfebre. El tipo A usa un gramo de oro y uno y medio de plata, y se vende a doscientos cincuenta. El B, al revés, y se vende a trescientos.'],
-  ['Máx. 250x + 300y con x + 1,5y ≤ 750 y 1,5x + y ≤ 750','Hay setecientos cincuenta gramos de cada metal. Maximizas doscientos cincuenta x más trescientos y con esas dos restricciones.'],
-  ['Vértices: (0,0) · (500,0) · (0,500) · (300,300)','Los vértices son cero cero, quinientos cero, cero quinientos y trescientos trescientos, donde se cruzan las dos rectas.'],
-  ['125 000 · 150 000 · 165 000 → 300 de cada tipo','Evalúas: ciento veinticinco mil, ciento cincuenta mil y ciento sesenta y cinco mil. Lo mejor es hacer trescientas de cada tipo.'],
-  ['Taller: máx. 150x + 120y → (20, 20) = 5400 €','En el ejercicio del taller, el máximo es veinte electricistas y veinte mecánicos, con cinco mil cuatrocientos euros.']]},
+  ['A: 1 g oro + 1,5 g plata, 250 € · B: 1,5 g oro + 1 g plata, 300 €','Ejercicio del orfebre, de clase. El tipo A usa un gramo de oro y uno y medio de plata, y se vende a doscientos cincuenta. El B, al revés, y se vende a trescientos.'],
+  ['máx. 250x + 300y · x + 1,5y ≤ 750 · 1,5x + y ≤ 750','Hay setecientos cincuenta gramos de cada metal. Maximizas doscientos cincuenta x más trescientos y con esas dos restricciones.'],
+  ['Vértices: (0, 0) · (500, 0) · (300, 300) · (0, 500)','Los vértices son cero cero, quinientos cero, trescientos trescientos, donde se cruzan las dos rectas, y cero quinientos.'],
+  ['F = 0 · 125 000 · [[165 000]] · 150 000 → 300 de cada tipo','Evalúas: cero, ciento veinticinco mil, ciento sesenta y cinco mil y ciento cincuenta mil. Lo mejor es hacer trescientas joyas de cada tipo.'],
+  ['Taller (clase): máx. 150x + 120y → (20, 20) = [[5400 €]]','En el ejercicio del taller de clase, el máximo es veinte electricistas y veinte mecánicos, con cinco mil cuatrocientos euros.']]},
  {h:'Fin del repaso',p:[
   ['Lo más importante: fórmulas de interés, derivadas y programación lineal','Fin. Lo más importante: las fórmulas de interés e hipotecas, las derivadas con sus máximos y mínimos, y la programación lineal.'],
   ['¡Mucha suerte!','Mucha suerte en el examen.']]}
@@ -447,11 +543,15 @@ Object.assign(FIGS,{
  m_cubic:()=>{const a=axr(-3,3,-3,6,1,2);return a.s+curve(a,x=>x**3-3*x+2,-2.4,2.2,`stroke="${Y}" stroke-width="2.5"`)+pt(a,-1,4,'máx. (−1, 4)',L,-40,-12)+pt(a,1,0,'mín. (1, 0)',L,10,-10)+`<text x="${a.X(1.2)}" y="${a.Y(5.4)}">x³ − 3x + 2</text>`},
  m_glob:()=>{const a=axr(-2.5,3.5,-3,20,1,4);return a.s+curve(a,x=>x**3-3*x+1,-2,3,`stroke="${Y}" stroke-width="2.5"`)+pt(a,-2,-1,'−1',L,-26,6)+pt(a,-1,3,'3',L,-6,-10)+pt(a,1,-1,'−1',L,-8,20)+pt(a,3,19,'máx. 19',Y,-64,4)+`<text x="${a.X(-2.4)}" y="${a.Y(18)}" style="font-size:12px">[−2, 3]: estacionarios + extremos</text>`},
  m_level:()=>{const a=axr(-3.5,3.5,-3.5,3.5,1,1);let s=a.s;[1,2,3].forEach((r,i)=>s+=`<ellipse cx="${a.X(0)}" cy="${a.Y(0)}" rx="${a.X(r)-a.X(0)}" ry="${a.Y(0)-a.Y(r)}" fill="none" stroke="${i===1?Y:L}" stroke-width="2"/><text x="${a.X(r*.72)+4}" y="${a.Y(r*.72)-4}" ${i===1?'class="y"':''} style="font-size:12px">k = ${r*r}</text>`);return s+`<text x="${a.X(-3.3)}" y="${a.Y(3.1)}" style="font-size:12px">x² + y² = k → radio √k</text>`},
- m_hess:()=>tbl(['','f_x','f_y'],[['x² + 3xy + y²','2x + 3y','3x + 2y'],['x²y + eʸ','2xy','x² + eʸ'],['x² + y² en (1,2)','2','4'],['Hessiana de x²+3xy+y²','[2  3]','[3  2]']]),
- m_set:()=>{const a=axr(-0.8,3.2,-0.8,3,1,1);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(2)},${a.Y(0)} ${a.X(0)},${a.Y(2)}" fill="#ffe60022" stroke="${Y}" stroke-width="2.5"/>`+pt(a,0.5,0.5,'interior',L,8,4)+pt(a,1,1,'frontera',Y,8,-4)+pt(a,2.5,1.8,'exterior',G,-24,-10)+`<text x="${a.X(1.1)}" y="${a.Y(2.6)}" class="y">x + y ≤ 2, x ≥ 0, y ≥ 0</text><text x="${a.X(1.1)}" y="${a.Y(2.3)}">cerrado y acotado → compacto</text>`},
+ m_hess:()=>tbl(['f(x, y)','f_x','f_y'],[['x²y³','2xy³','3x²y²'],['e^(xy)','y·e^(xy)','x·e^(xy)'],['y·ln x','y / x','ln x'],['x² + y³ − 4x − 3y','2x − 4','3y² − 3']],3),
+ m_sec:()=>{const a=axr(-3.2,3.2,-1,12,1,2);return a.s+curve(a,y=>2*y*y+3,-2.1,2.1,`stroke="${Y}" stroke-width="2.5"`)+curve(a,x=>x*x+1,-3.1,3.1,`stroke="${L}" stroke-width="2"`)+`<text x="${a.X(1.2)}" y="${a.Y(11.2)}" class="y">x = 2 → 2y² + 3</text><text x="${a.X(-3.1)}" y="${a.Y(6.2)}">y = −1 → x² + 1</text><text x="${a.X(-3.1)}" y="${a.Y(-0.6)}" style="font-size:11px">sección = función de una variable</text>`},
+ m_q9:()=>{const a=axr(-1.6,3.6,-0.8,5.8,1,1);return a.s+`<polygon points="${a.X(0.5)},${a.Y(0)} ${a.X(3)},${a.Y(0)} ${a.X(3)},${a.Y(5)}" fill="#ffe60022"/><line x1="${a.X(0.5)}" y1="${a.Y(0)}" x2="${a.X(3)}" y2="${a.Y(0)}" stroke="${Y}" stroke-width="2.5"/><line x1="${a.X(0.5)}" y1="${a.Y(0)}" x2="${a.X(3)}" y2="${a.Y(5)}" stroke="${Y}" stroke-width="2.5"/><line x1="${a.X(3)}" y1="${a.Y(0)}" x2="${a.X(3)}" y2="${a.Y(5)}" stroke="${Y}" stroke-width="2.5" stroke-dasharray="6 5"/>`+pt(a,2,1,'Q interior',Y,8,4)+pt(a,0,0,'P exterior',G,-20,-10)+`<text x="${a.X(-1.5)}" y="${a.Y(5.3)}" style="font-size:12px">y ≤ 2x − 1 (recta sólida)</text><text x="${a.X(-1.5)}" y="${a.Y(4.6)}" style="font-size:12px">x < 3 (discontinua: no incluida)</text>`},
+ m_tri:()=>{const a=axr(-0.8,3.6,-2.6,1.8,1,1);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(1)},${a.Y(1)} ${a.X(3)},${a.Y(-2)}" fill="#ffe60022" stroke="${Y}" stroke-width="2.5"/>`+pt(a,0,0,'A',L,-16,-6)+pt(a,1,1,'B',L,8,-4)+pt(a,3,-2,'C',L,8,4)+`<text x="${a.X(-0.6)}" y="${a.Y(1.5)}" class="y" style="font-size:12px">y ≤ x</text><text x="${a.X(2.1)}" y="${a.Y(0.6)}" class="y" style="font-size:12px">2y + 3x ≤ 5</text><text x="${a.X(0.1)}" y="${a.Y(-1.7)}" class="y" style="font-size:12px">3y + 2x ≥ 0</text>`},
+ m_lp2:()=>{const a=axr(-25,290,-25,290,50,50);const ln=(x1,y1,x2,y2)=>`<line x1="${a.X(x1)}" y1="${a.Y(y1)}" x2="${a.X(x2)}" y2="${a.Y(y2)}" stroke="${G}" stroke-width="1.5"/>`;return a.s+ln(0,250,290,105)+ln(80,240,200,0)+ln(0,225,290,225)+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(200)},${a.Y(0)} ${a.X(100)},${a.Y(200)} ${a.X(50)},${a.Y(225)} ${a.X(0)},${a.Y(225)}" fill="#ffe60022" stroke="${Y}" stroke-width="2"/>`+pt(a,200,0,'4000',L,-14,-10)+pt(a,100,200,'8000 ✓',Y,10,0)+pt(a,50,225,'7750',L,4,-10)+pt(a,0,225,'6750',L,6,-10)+`<text x="${a.X(130)}" y="${a.Y(270)}" style="font-size:12px">máx. 20x + 30y</text>`},
+ m_lp3:()=>{const a=axr(-10,135,-10,135,25,25);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(75)},${a.Y(0)} ${a.X(60)},${a.Y(30)} ${a.X(0)},${a.Y(120)}" fill="#ffe60022" stroke="${Y}" stroke-width="2"/>`+pt(a,75,0,'3750',L,-10,-10)+pt(a,60,30,'3900 ✓',Y,10,-4)+pt(a,0,120,'3600',L,8,4)+`<text x="${a.X(40)}" y="${a.Y(125)}" style="font-size:12px">mesas (x) · sillas (y)</text><text x="${a.X(40)}" y="${a.Y(110)}" style="font-size:12px">máx. 50x + 30y</text>`}, m_set:()=>{const a=axr(-0.8,3.2,-0.8,3,1,1);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(2)},${a.Y(0)} ${a.X(0)},${a.Y(2)}" fill="#ffe60022" stroke="${Y}" stroke-width="2.5"/>`+pt(a,0.5,0.5,'interior',L,8,4)+pt(a,1,1,'frontera',Y,8,-4)+pt(a,2.5,1.8,'exterior',G,-24,-10)+`<text x="${a.X(1.1)}" y="${a.Y(2.6)}" class="y">x + y = 2, x = 0, y = 0</text><text x="${a.X(1.1)}" y="${a.Y(2.3)}">cerrado y acotado ? compacto</text>`},
  m_lp:()=>{const a=axr(-40,560,-40,560,100,100);return a.s+`<polygon points="${a.X(0)},${a.Y(0)} ${a.X(500)},${a.Y(0)} ${a.X(300)},${a.Y(300)} ${a.X(0)},${a.Y(500)}" fill="#ffe60022" stroke="${Y}" stroke-width="2"/>`+pt(a,0,0,'0',L,6,16)+pt(a,500,0,'125 000',L,-30,-12)+pt(a,0,500,'150 000',L,8,-6)+pt(a,300,300,'165 000 ✓',Y,8,-8)+`<text x="${a.X(200)}" y="${a.Y(540)}" style="font-size:12px">máx. 250x + 300y</text>`}
 });
-const FIG={'L1 · Cambios seguidos':'m_pct','L2 · Sucesiones aritméticas y geométricas':'m_seq','L4 · Interés simple y compuesto':'m_int','L7 · Dominio':'m_dom','L8 · Desplazar gráficas':'m_shift','L9 · Recta por dos puntos':'m_line','L9 · Función exponencial':'m_exp','L10 · Dibujar un polinomio factorizado':'m_poly','L11 · Logaritmos':'m_log','L12 · Potencias y raíces':'m_pow','L14 · Recta tangente':'m_tan','L15 · Ejemplo completo':'m_cubic','L16 · Máximos y mínimos globales':'m_glob','L17 · Funciones de dos variables':'m_level','L18 · Derivadas parciales':'m_hess','L19 · Conjuntos en el plano':'m_set','L20 · El orfebre':'m_lp'};
+const FIG={'L1 · Cambios seguidos':'m_pct','L2 · Sucesiones aritméticas y geométricas':'m_seq','L4 · Interés simple y compuesto':'m_int','L7 · Dominio':'m_dom','L8 · Desplazar gráficas':'m_shift','L9 · Recta por dos puntos':'m_line','L9 · Función exponencial':'m_exp','L10 · Dibujar un polinomio factorizado':'m_poly','L11 · Logaritmos':'m_log','L12 · Potencias y raíces':'m_pow','L14 · Recta tangente':'m_tan','L15 · Ejemplo completo':'m_cubic','L16 · Máximos y mínimos globales':'m_glob','L17 · Secciones':'m_sec','L17 · Curvas de nivel':'m_level','L18 · Parciales con e y ln (tipo examen)':'m_hess','L19 · Interior, frontera y exterior':'m_set','L19 · Pregunta del test (Final 25-26, Q9)':'m_q9','L19 · Escribir las desigualdades de una región (J3)':'m_tri','L20 · Final 24-25 (P3): la sastrería':'m_lp2','L20 · Final 25-26 (P3): mesas y sillas':'m_lp3','L20 · El orfebre':'m_lp'};
 const VOZKEY='voz-business';
 const S=[];T.forEach((t,ti)=>t.s.forEach(s=>S.push({...s,ti,fig:FIG[s.h]})));
 let figFor=-1;
@@ -483,7 +583,7 @@ $('seek').max=String(Math.round(FL.D*10));
 $('marks').innerHTML=T.map((t,i)=>{const f=S.findIndex(s=>s.ti===i);return `<i style="left:${tAt(f,0)/FL.D*100}%" title="${t.n}"><b>${t.tag||'T'+(i+1)}</b></i>`}).join('');
 /* En pantalla completa los controles se esconden si no mueves el ratón */
 let idleT=null;
-function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&playing&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if(playing&&!dragging)p.classList.add('idle')},2500)}
+function wake(){const p=$('player');p.classList.remove('idle');clearTimeout(idleT);if(p.classList.contains('full')&&(playing||S[si].cs)&&!$('dock').matches(':hover'))idleT=setTimeout(()=>{if((playing||S[si].cs)&&!dragging)p.classList.add('idle')},2500)}
 ['mousemove','touchstart','keydown','click'].forEach(ev=>$('player').addEventListener(ev,wake,{passive:true}));
 let dragging=false;
 $('seek').addEventListener('input',()=>{dragging=true;const sec=+$('seek').value/10,it=FL.filter(x=>x.t<=sec).pop()||FL[0],s=S[it.si],r=+$('rate').value;
@@ -494,7 +594,7 @@ function flash(sym){const f=$('flash');f.textContent=sym;f.style.fontSize=sym.le
 $('scr').addEventListener('click',e=>{if(e.target.closest('button'))return;flash(playing?'❚❚':'▶');play()});
 function fitRot(){const p=$('player');p.classList.toggle('rot',p.classList.contains('fb')&&innerHeight>innerWidth*1.15)}
 addEventListener('resize',fitRot);addEventListener('orientationchange',()=>setTimeout(fitRot,200));
-function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle','rot');document.documentElement.classList.toggle('fbon',on&&p.classList.contains('fb'));fitRot();if(on&&document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
+function setFull(on){const p=$('player');p.classList.toggle('full',on);if(!on)p.classList.remove('fb','idle','rot');document.documentElement.classList.toggle('fbon',on&&p.classList.contains('fb'));fitRot();setTimeout(fitCs,120);if(on&&document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});setTimeout(wake,0);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa')}
 function toggleFull(){const p=$('player');
   if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
   if(p.classList.contains('fb')){setFull(false);return}
@@ -506,15 +606,66 @@ $('fs').onclick=toggleFull;
 $('chap').innerHTML=T.map((t,i)=>`<button type="button" data-t="${i}"><b>${t.tag?t.tag.replace(/^T/,''):i+1}</b><span>${t.n}<small>${t.s.length} diapositivas</small></span></button>`).join('');
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;go(S.findIndex(s=>s.ti===i),true)});
 
+/* ---- Mano que escribe (solo si los datos ponen HAND = true) ----
+   Cada punto nuevo aparece escrito de izquierda a derecha, línea a línea, con una mano y un lápiz siguiendo el trazo;
+   después la mano subraya en amarillo lo clave: lo marcado [[así]] o, si no hay marca, el resultado tras la última «→». */
+const HANDON=typeof HAND!=='undefined'&&!!HAND&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let wgen=0;
+function km(t,f){
+  if(typeof HAND==='undefined'||!HAND)return t.replace(/\[\[|\]\]/g,'');
+  if(t.includes('[['))return t.replace(/\[\[(.*?)\]\]/g,'<span class="k">$1</span>');
+  if(f)return t;const i=t.lastIndexOf('→');if(i<0)return t;const tail=t.slice(i+1);
+  if(/[<>]/.test(tail)||!tail.trim())return t;const m=tail.match(/^(\s*)(.*?)(\s*)$/);
+  return t.slice(0,i+1)+m[1]+'<span class="k">'+m[2]+'</span>'+m[3]}
+if(typeof HAND!=='undefined'&&HAND){
+  const st=document.createElement('style');
+  st.textContent=`.pts .k{background:linear-gradient(var(--y),var(--y)) no-repeat 0 100%/0% 3px;padding-bottom:2px;transition:background-size .45s ease-out}
+  .pts li.kd .k,.pts .k.ul{background-size:100% 3px}
+  #hand{position:absolute;left:0;top:0;width:clamp(46px,5.2vw,74px);height:auto;pointer-events:none;z-index:6;opacity:0;transition:opacity .25s;will-change:transform;filter:drop-shadow(0 4px 6px #0008)}`;
+  document.head.appendChild(st);
+  const h=document.createElement('div');h.id='hand';h.setAttribute('aria-hidden','true');
+  /* lápiz con la punta abajo a la izquierda (0, 100 %) y una mano que lo sujeta */
+  h.innerHTML=`<svg viewBox="0 0 80 80" width="100%"><polygon points="2,78 9,63 17,71" fill="#f3d9a4"/><polygon points="2,78 5,72 8,75" fill="#222"/><polygon points="9,63 47,25 55,33 17,71" fill="#ffe600" stroke="#7a6a00" stroke-width="1.2"/><polygon points="47,25 53,19 61,27 55,33" fill="#ff8fb3"/><path d="M38 40c-6-3-4-10 2-9l8 2c3-6 9-11 16-11 9 0 14 7 14 15 0 10-8 17-17 17-6 0-10-3-13-6l-6 2c-5 1-8-5-4-8z" fill="#f1c7a3" stroke="#a9765a" stroke-width="1.4"/><path d="M44 40c4-1 8 0 10 3M47 46c3 0 6 1 7 3" fill="none" stroke="#a9765a" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  $('scr').appendChild(h)}
+function lineBoxes(el){const r=document.createRange();r.selectNodeContents(el);const out=[];
+  [...r.getClientRects()].filter(x=>x.width>1&&x.height>1).forEach(x=>{const L=out.find(l=>Math.abs(l.top-x.top)<x.height*.5);if(L){L.left=Math.min(L.left,x.left);L.right=Math.max(L.right,x.right);L.bottom=Math.max(L.bottom,x.bottom)}else out.push({top:x.top,bottom:x.bottom,left:x.left,right:x.right})});
+  return out.sort((a,b)=>a.top-b.top)}
+function write(li){
+  if(!HANDON||!li||!$('hand'))return;
+  const my=++wgen,hand=$('hand'),rate=+$('rate').value||1;li.classList.remove('kd');
+  const lr=li.getBoundingClientRect(),lines=lineBoxes(li);if(!lines.length){li.classList.add('kd');return}
+  const W=lines.reduce((a,l)=>a+l.right-l.left,0),D=Math.min(2600,Math.max(650,li.textContent.length*30))/rate,t0=performance.now();
+  const place=(x,y,now)=>{const sr=$('scr').getBoundingClientRect(),hh=hand.offsetHeight||60;hand.style.transform=`translate(${(x-sr.left).toFixed(1)}px,${(y-sr.top-hh+Math.sin(now/55)*1.6).toFixed(1)}px)`};
+  li.style.clipPath='polygon(0 0,0 0,0 0,0 0)';hand.style.opacity='1';
+  const frame=now=>{if(my!==wgen){li.style.clipPath='';return}
+    const p=Math.min(1,(now-t0)/D);let rem=p*W,k=0;while(k<lines.length-1&&rem>lines[k].right-lines[k].left){rem-=lines[k].right-lines[k].left;k++}
+    const L=lines[k],x=Math.min(L.right,L.left+rem),X=v=>(v-lr.left).toFixed(1)+'px',Yv=v=>(v-lr.top).toFixed(1)+'px';
+    const pv=lines[k-1],nx=lines[k+1],yT=pv?(pv.bottom+L.top)/2:L.top-3,yB=nx?Math.min(L.bottom+5,(L.bottom+nx.top)/2):L.bottom+5;
+    li.style.clipPath=`polygon(0 0,100% 0,100% ${Yv(yT)},${X(x)} ${Yv(yT)},${X(x)} ${Yv(yB)},0 ${Yv(yB)})`;
+    place(x,L.bottom-2,now);
+    if(p<1){requestAnimationFrame(frame);return}
+    li.style.clipPath='';underline([...li.querySelectorAll('.k')],0,my,place,li)};
+  requestAnimationFrame(frame)}
+function underline(ks,i,my,place,li){
+  const hand=$('hand');if(my!==wgen)return;
+  if(i>=ks.length){li.classList.add('kd');setTimeout(()=>{if(my===wgen)hand.style.opacity='0'},350);return}
+  const k=ks[i],bs=lineBoxes(k);if(!bs.length){underline(ks,i+1,my,place,li);return}
+  const rate=+$('rate').value||1,D=450/rate,t0=performance.now();k.classList.add('ul');
+  const fr=now=>{if(my!==wgen)return;const p=Math.min(1,(now-t0)/D),b=bs[bs.length-1],first=bs[0];
+    const x=bs.length>1?first.left+(b.right-first.left)*p:b.left+(b.right-b.left)*p;place(x,b.bottom+3,now);
+    if(p<1)requestAnimationFrame(fr);else setTimeout(()=>underline(ks,i+1,my,place,li),120)};
+  requestAnimationFrame(fr)}
+
 function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function render(){
   const s=S[si],t=T[s.ti];
   $('tp').innerHTML=`<b>${t.lab||'Tema '+(s.ti+1)}</b> · ${t.n}`;
   $('cnt').textContent=`${si+1} / ${S.length}`;
-  {const st=$('st');st.textContent=s.h;if(s.q){const q=document.createElement('small');q.className='sq';q.textContent='Pregunta tipo: '+s.q;st.append(' ',q)}}$('pts').classList.toggle('sm',!!s.sm);
+  {const st=$('st');st.textContent=s.h;if(s.q){const q=document.createElement('small');q.className='sq';q.textContent='Pregunta tipo: '+s.q;st.append(' ',q)}}$('pts').classList.toggle('sm',!!s.sm);$('pts').classList.toggle('cs',!!s.cs);
   if(figFor!==si){figFor=si;const f=s.fig&&FIGS[s.fig];$('body').classList.toggle('hasfig',!!f);$('fig').hidden=!f;
     if(f){try{$('fig').innerHTML=`<svg viewBox="-4 -4 408 308" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica: ${s.h}">${f()}</svg>`}catch(e){$('fig').hidden=true;$('body').classList.remove('hasfig')}}else $('fig').innerHTML=''}
-  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi?'on ':''}${i===pi?'now':''}">${p[0]}</li>`).join('');
+  wgen++;if($('hand'))$('hand').style.opacity='0';
+  $('pts').innerHTML=s.p.map((p,i)=>`<li class="${p[2]?'f ':''}${i<=pi||s.cs?'on kd ':''}${i===pi?'now':''}">${km(p[0],p[2])}</li>`).join('');fitCs();
   const now=tAt(si,pi),r=+$('rate').value;
   $('time').textContent=`${fmt(now/r)} / ${fmt(FL.D/r)}`;
   if(!dragging)$('seek').value=String(Math.round(now*10));
@@ -560,7 +711,7 @@ function say(text,done){
 function step(){
   if(!playing)return;
   const s=S[si];
-  if(pi<s.p.length-1){pi++;render();say(s.p[pi][1],step)}
+  if(pi<s.p.length-1){pi++;render();write($('pts').children[pi]);say(s.p[pi][1],step)}
   else if(si<S.length-1){si++;pi=-1;render();timer=setTimeout(step,500)}
   else{setPlay(false)}
 }
@@ -578,6 +729,10 @@ $('rate').onchange=restart;
 $('mute').onclick=()=>{muted=!muted||!sy;$('mute').textContent=muted?'🔇 Sin voz':'🔊 Voz';$('mute').setAttribute('aria-pressed',String(muted));restart()};
 document.addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('select,input'))return;if(e.code==='Space'){e.preventDefault();flash(playing?'❚❚':'▶');play()}else if(e.key==='ArrowRight'){e.preventDefault();jump(5)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-5)}else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'&&$('player').classList.contains('fb'))setFull(false)});
 if(!sy){$('mute').textContent='🔇 Sin voz';$('note').textContent='Este navegador no tiene voz: el vídeo avanza solo, en silencio.'}
+/* Chuleta de fórmulas: si no cabe en la pantalla (pantalla completa), se encoge hasta que quepa */
+function fitCs(){const p=$('pts'),sc=document.querySelector('.screen');if(!p.classList.contains('cs')){p.style.removeProperty('--k');return}
+  let k=1;p.style.setProperty('--k',k);while(sc.scrollHeight>sc.clientHeight+1&&k>.5){k-=.05;p.style.setProperty('--k',k.toFixed(2))}}
+addEventListener('resize',()=>setTimeout(fitCs,50));document.addEventListener('fullscreenchange',()=>setTimeout(fitCs,100));
 render();
 }
 </script>
