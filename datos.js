@@ -61,24 +61,26 @@ window.DATOS = {
 
   /* Calificaciones. media: solo cuando el aula ya da una media calculada; si no, se calcula la media simple de lo calificado. */
   notas: [
-    { asig: 'mates', media: 8.43, mediaTxt: 'Avaluació continuada, calculada por AulaESCI',
+    { asig: 'mates', media: 8.09, mediaTxt: 'Nota final estimada: evaluación continua (4,2 de 5) + 50 % del examen (7,77). Las notas de los finales te las dieron el 19 dic; aún no leídas del aula',
       items: [
         { n: 'Problem Set B', nota: 8.0 },
         { n: 'Problem Set F', nota: 9.0 },
         { n: 'Problem Set H', nota: 6.0 },
         { n: 'Examen parcial 1', nota: 9.5, det: 'P1 3,5 + P2 3,0 + P3 3,0' },
-        { n: 'Examen parcial 2', nota: 7.33, det: 'Nota del test' }
+        { n: 'Examen parcial 2', nota: 7.33, det: 'Nota del test' },
+        { n: 'Examen final', nota: 7.77, det: '50 % de la nota (mínimo 4: aprobado). Con la evaluación continua sale aprox. un 8,1 final' }
       ],
-      pend: ['Problem Sets A, C, D, E, G e I', 'Examen final'] },
-    { asig: 'francais', media: 8.38, mediaTxt: 'Evaluación continua del trimestre (40 %): 3,35 de 4 según AulaESCI',
+      pend: ['Problem Sets A, C, D, E, G e I'] },
+    { asig: 'francais', media: 8.45, mediaTxt: 'Nota del 1.er trimestre: continua 3,35 de 4 (AulaESCI) + 60 % del examen (8,5)',
       items: [
         { n: 'Examen parcial 1', nota: 9.5, det: '10 % del trimestre 1' },
         { n: 'Examen parcial 2', nota: 8.0, det: '10 % del trimestre 1' },
         { n: 'Treball autònom', nota: 8.0, det: '10 % del trimestre 1' },
-        { n: 'Participació i tasques', nota: 8.0, det: '10 % del trimestre 1' }
+        { n: 'Participació i tasques', nota: 8.0, det: '10 % del trimestre 1' },
+        { n: 'Examen trimestral', nota: 8.5, det: '60 % del trimestre: 3,35 + 0,6 × 8,5 = 8,45 de nota del trimestre' }
       ],
-      pend: ['Examen trimestral (60 %)'] },
-    { asig: 'business',
+      pend: [] },
+    { asig: 'business', media: 7.1, mediaTxt: 'Estimación: 60 % la media de las actividades (7,69) + 40 % el examen (6,2)',
       items: [
         { n: 'Seminar 2', nota: 6.5 },
         { n: 'Individual Reflection activity 1', nota: 9.3 },
@@ -91,17 +93,19 @@ window.DATOS = {
         { n: 'Self-assessment', nota: 6.0, det: 'Class Participation' },
         { n: 'Class Discussion · 4 de noviembre', nota: 8.0 },
         { n: 'Final Project · documento', nota: 8.0, det: 'Fuerte en incentive conflicts y decisiones con incertidumbre; flojo en definir la estructura de Zara y en recomendaciones medibles' },
-        { n: 'Final Project · presentación (PPT)', nota: 7.2 }
+        { n: 'Final Project · presentación (PPT)', nota: 7.2 },
+        { n: 'Final Exam', nota: 6.2, det: '40 % de la nota; pedía un 5 mínimo: aprobado. Final aprox. 7,1 (60 % la media del curso, 7,7)' }
       ],
-      pend: ['Final Exam (40 %)'] },
-    { asig: 'communication', media: 6.9, mediaTxt: 'Continuous evaluation (fórmula 80/20), calculada por AulaESCI: cada actividad vale un 33,33 %',
+      pend: [] },
+    { asig: 'communication', media: 6.12, mediaTxt: 'Estimación del bloque de Communication: 40 % evaluación continua (6,90, AulaESCI) + 60 % examen (5,6)',
       items: [
         { n: 'Activity 1: Internship letter', nota: 6.5 },
         { n: 'Activity 2: Communicator analyses', nota: 6.0 },
         { n: 'Activity 3: Andy Coles 1', nota: 8.2 },
         { n: 'Activity 4: Essay', nota: 4.2, det: 'Descartada en el aula (peso 0 %): no cuenta en el 6,90' },
-        { n: 'Final Presentations', nota: 6.0, det: 'AulaESCI la cuenta aparte, no entra en el 6,90' }
+        { n: 'Final Presentations', nota: 6.0, det: 'AulaESCI la cuenta aparte, no entra en el 6,90' },
+        { n: 'Final Exam', nota: 5.6, det: '60 % del bloque de Communication; supera el 4 mínimo' }
       ],
-      pend: ['Final Exam (communication block)'] }
+      pend: [] }
   ]
 };
